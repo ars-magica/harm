@@ -47,15 +47,13 @@ import ArM.Debug.Trace
 -- to `GameStart`, `entryTime` is set if possible, and the confidence trait
 -- is inferred and added.
 prepareCharacter :: Character -> Character
-prepareCharacter c
-    | isNothing a = finaliseCharGen c
-    | otherwise = trace ts $ prepareCharacter c''
+prepareCharacter c = maybe (finaliseCharGen c) f (mhead as)
     where as = pregameAdvancement c
-          a = mhead as
-          c'' = c' { pregameDesign = aa:pregameDesign c'
-                   , pregameAdvancement = mtail as }
-          (aa,c') = applyCharGenAdv (fromJust a) c
-          ts = "CharGen: " ++ name c ++ " (" ++ advancementmode (fromJust a) ++ ")"
+          f ad = trace ts $ prepareCharacter c''
+             where ts = "CharGen: " ++ name c ++ " (" ++ advancementmode ad ++ ")"
+                   c'' = c' { pregameDesign = aa:pregameDesign c'
+                            , pregameAdvancement = mtail as }
+                   (aa,c') = applyCharGenAdv ad c
 
 -- | Finalising CharGen implies setting the state time to `GameStart`, set the
 -- entry time if possible, and add the confidence trait.

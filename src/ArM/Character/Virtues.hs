@@ -34,7 +34,6 @@ import ArM.Helper
 import ArM.GameRules
 
 import qualified Data.Map as Map
-import Data.Maybe
 
 -- import ArM.Debug.Trace
 
@@ -142,7 +141,7 @@ laterLifeXP' (vf:vfs) (x,y) = laterLifeXP' vfs $ (x'+x,f y y')
 
 laterLifeSQ' :: Augmented Advancement -> (XPType,XPType) -> XPType
 laterLifeSQ' a (x,y) = t
-   where t | isJust (sourceQuality ad) = fromJust (sourceQuality ad)
+   where t | Just q <- sourceQuality ad = q
            | otherwise = x+y*yy
          yy = fromIntegral (years ad)
          ad = contractAdvancement a

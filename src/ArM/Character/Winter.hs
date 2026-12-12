@@ -45,10 +45,10 @@ ageValidation c a
           -- check for aging roll is made if required
           pt = find ( (AgeKey ==) . traitKey ) $ changes ad
           -- Update stats
-          agingOb | isNothing pt = Nothing
-                      | otherwise = aging $ fromJust pt
-          yl | ageOb == Nothing = trace "No age object" 35
-             | otherwise = ageLimit $ fromJust ageOb
+          agingOb | Just p <- pt = aging p
+                   | otherwise = Nothing
+          yl | Just ob <- ageOb = ageLimit ob
+             | otherwise = trace "No age object" 35
 
           -- Validation
           addVal = validateAging (y >* yl) agingOb  

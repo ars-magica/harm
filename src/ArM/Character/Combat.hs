@@ -66,8 +66,8 @@ data SoakLine = SoakLine
 -- | Compute a single line for the Combat Stats table
 computeCombatLine :: WeaponDB -> Character -> CombatOption -> CombatLine
 computeCombatLine db cs co
-   | isNothing ab = f $ implicitAbility db cs co df
-   | otherwise    = f $ explicitAbility db cs co (fromJust ab) df
+   | Nothing <- ab = f $ implicitAbility db cs co df
+   | Just ab' <- ab = f $ explicitAbility db cs co ab' df
      where ab = combatAbility co
            f = addCharacteristics cs 
            df = defaultCL { combatLabel = combatName co }
@@ -100,8 +100,8 @@ sheetWeapon db cs w | ws /= [] = ws
           ws' = sheetWeapon2 db w
 
 sheetWeapon2 :: WeaponDB -> String -> [ Weapon ]
-sheetWeapon2 db w | isNothing r = []
-                  | otherwise = [ fromJust r ]
+sheetWeapon2 db w | Just x <- r = [ x ]
+                  | otherwise = []
     where r = M.lookup w db
 
 sheetWeapon1 :: WeaponDB -> Character -> String -> [ Weapon ]
@@ -121,8 +121,8 @@ implicitAbility db cs co df = f $ sheetWeapon db cs wstr
 addShield :: WeaponDB -> Character -> String -> Maybe String -> CombatLine -> CombatLine
 addShield _ _ _ Nothing df = df
 addShield db cs ab (Just sstr) df 
-    | isNothing sh' = df { combatComment = "Shield not found" }
-    | otherwise = df 
+    | Nothing <- sh' = df { combatComment = "Shield not found" }
+    | Just sh <- sh' = df 
     { combatInit  = combatInit df + weaponInit sh
     , combatAtk   = fmap (+( fromMaybe 0 $ atk sh)) $ combatAtk df
     , combatDef   = fmap (+( fromMaybe 0 $ def sh)) $ combatDef df
@@ -131,14 +131,13 @@ addShield db cs ab (Just sstr) df
     } 
     where shs = sheetWeapon db cs sstr
           sh' = find ( (ab==) . weaponAbility ) shs
-          sh = fromJust sh'
 
 -- |
 -- Compute the CombatLine from a CombatOption with explicit ability
 explicitAbility :: WeaponDB -> Character -> CombatOption -> String -> CombatLine -> CombatLine
 explicitAbility db cs co ab df
-  | isNothing w' = df { combatComment = "No weapon" }
-  | otherwise = addShield db cs ab sstr $ df
+  | Nothing <- w' = df { combatComment = "No weapon" }
+  | Just w <- w' = addShield db cs ab sstr $ df
         { combatInit  = weaponInit w 
         , combatAtk   = fmap (+abscore) $ atk w 
         , combatDef   = fmap (+abscore) $ def w  
@@ -148,18 +147,17 @@ explicitAbility db cs co ab df
         , combatComment = absp
         } 
    where (absc,abspec) = sheetAbilityScore cs $ AbilityKey ab
-         (abscore,absp)
-             | isNothing abspec = (absc,"")
-             | absp' == wstr = (absc+1,"Speciality applied")
-             | abspec == sstr = (absc+1,"Speciality applied")
-             | absp' == combatName co = (absc+1,"Speciality applied")
-             | otherwise = (absc,"Spec. "++absp'++" not applied")
-             where absp' = fromJust abspec
+         (abscore,absp) = case abspec of
+             Nothing -> (absc,"")
+             Just absp'
+                 | absp' == wstr -> (absc+1,"Speciality applied")
+                 | Just absp' == sstr -> (absc+1,"Speciality applied")
+                 | absp' == combatName co -> (absc+1,"Speciality applied")
+                 | otherwise -> (absc,"Spec. "++absp'++" not applied")
          wstr = combatWeapon co
          sstr = combatShield co
          ws = sheetWeapon db cs wstr
          w' = find ( (ab==) . weaponAbility ) ws
-         w =  fromJust w'
 
 
 -- | Compute the table of combat stas from a list of `CombatOption` objects

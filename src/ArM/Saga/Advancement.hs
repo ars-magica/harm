@@ -35,7 +35,6 @@ module ArM.Saga.Advancement ( advanceSaga
                         , Validation(..)
                         ) where
 
-import Data.Maybe
 import Data.List
 import qualified Data.Map as M
 
@@ -236,13 +235,11 @@ updateMembership' ch _ _ = ch
 
 -- | Update the `memberOf` attribute of a `Character` object.
 updateCharMembership :: HarmKey -> Character -> Character
-updateCharMembership (CovenantKey k) ch
-    | isNothing m = ch { memberOf = Just k }
-    | otherwise   =  addCharacterValidation val ch
-    where val = [ValidationError $ "Character is member of two covenants: "
-                ++ k ++ " and " ++ fromJust m  ++ "."
-                ]
-          m = memberOf  ch
+updateCharMembership (CovenantKey k) ch = f (memberOf ch)
+    where f Nothing = ch { memberOf = Just k }
+          f (Just m) = addCharacterValidation
+               [ ValidationError $ "Character is member of two covenants: "
+                 ++ k ++ " and " ++ m ++ "." ] ch
 updateCharMembership _ ch = addCharacterValidation val ch
    where val = [ValidationError "Programming error: Non-covenant key for character."]
 

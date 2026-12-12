@@ -96,22 +96,19 @@ sheetPossession cs k = ( findTrait k . characterPossessions ) cs
 
 -- | Get the score and speciality in a given ability.
 sheetAbilityScore :: Character -> TraitKey -> (Int,Maybe String)
-sheetAbilityScore cs k | isNothing x = (0,Nothing)
-                     | otherwise = (abilityScore x', speciality x') 
-     where x = ( findTrait k . abilityList ) cs
-           x' = fromJust x
+sheetAbilityScore cs k | Just x <- t = (abilityScore x, speciality x)
+                     | otherwise = (0,Nothing)
+     where t = ( findTrait k . abilityList ) cs
 -- | Get a given art score 
 sheetArtScore :: Character -> TraitKey -> Int
-sheetArtScore cs k | isNothing x = 0
-                 | otherwise = artScore x'
-     where x = ( findTrait k . artList ) cs
-           x' = fromJust x
+sheetArtScore cs k | Just x <- t = artScore x
+                 | otherwise = 0
+     where t = ( findTrait k . artList ) cs
 -- | Get a given characteristic score 
 sheetCharacteristicScore :: Character -> TraitKey -> Int
-sheetCharacteristicScore cs k | isNothing x = 0
-                 | otherwise = charScore x'
-     where x = ( findTrait k . charList ) cs
-           x' = fromJust x
+sheetCharacteristicScore cs k | Just x <- t = charScore x
+                 | otherwise = 0
+     where t = ( findTrait k . charList ) cs
 
 
 -- | Helper for `castingScore`
@@ -144,19 +141,16 @@ castingScore :: SpellDB    -- ^ Spell DB with general descriptions of the spells
              -> Character  -- ^ Current character sheet
              -> Spell      -- ^ the spell
              -> Int        -- ^ Computed casting score
-castingScore db cs spell | isNothing rec' =   0
-                     | isNothing sp' =   0
-                     | otherwise =  castingScore' cs ts fs + mf (getTrait sp) + rb
-   where sp' = findTrait k (traits cs)
-         sp = fromJust sp'
+castingScore db cs spell = f (findSpellRecord db spell) (findTrait k (traits cs))
+   where f Nothing _ = 0
+         f _ Nothing = 0
+         f (Just rec) (Just sp) = castingScore' cs ts fs + mf (getTrait sp) + rb
+            where ts = (ArtKey $ technique rec):(map ArtKey $ techniqueReq rec)
+                  fs = (ArtKey $ form rec):(map ArtKey $ formReq rec)
+                  rb | isRitual rec = ritualCastingBonus cs
+                     | otherwise = 0
          mf Nothing = 0
          mf (Just x) = masteryScore x
-         rec' = findSpellRecord db spell
-         rec = fromJust rec'
-         ts = (ArtKey $ technique rec):(map ArtKey $ techniqueReq rec)
-         fs = (ArtKey $ form rec):(map ArtKey $ formReq rec)
-         rb | isRitual rec = ritualCastingBonus cs
-            | otherwise = 0
          k = traitKey spell
 
 spellsWithScores :: SpellDB -> Character -> [ Spell ]
@@ -262,8 +256,8 @@ visList :: Character -> [Possession]
 visList = filter (isJust . visArt) . characterPossessions
 
 xVis :: Possession -> (String,Int)
-xVis p | isNothing (visArt p) = ("",0)
-       | otherwise = (fromJust $ visArt p,itemCount p)
+xVis p | Just a <- visArt p = (a,itemCount p)
+       | otherwise = ("",0)
 
 addVis :: [(String,Int)] -> [(String,Int)]
 addVis [] = []
