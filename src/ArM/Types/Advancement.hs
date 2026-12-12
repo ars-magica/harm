@@ -10,6 +10,12 @@
 --
 -- Description :  The Advancement types representing Character improvement.
 --
+-- This module is a facade for the advancement type family; the
+-- constituent modules define `ProtoTrait` (the trait change format),
+-- `TraitAdvance` (applying trait changes), `Validation` (the report
+-- type), and `CovAdvancement` (covenant advancement), and are
+-- re-exported here.
+--
 -- Advancement is tricky because there are many different modes of study
 -- and many special cases.  The basic structure uses two main types:
 -- + Advancement is the changes defined by the user. 
@@ -65,8 +71,10 @@ module ArM.Types.Advancement ( Advancement(..)
                              ) where
 
 import ArM.Helper
+import ArM.Types.Advancement.CovAdvancement
 import ArM.Types.Advancement.ProtoTrait
 import ArM.Types.Advancement.TraitAdvance
+import ArM.Types.Advancement.Validation
 import ArM.Story
 import ArM.Trait
 import ArM.GameRules
@@ -409,63 +417,11 @@ fmlmax f aa = inf `max` exa
    where exa =  f (explicitAdv aa)
          inf =  f (inferredAdv aa)
 
--- ** Validation
-
--- |
--- A Validation is a message reporting either an error or a successful test.
-data Validation = ValidationError String 
-                | Validated String 
-                | ValidationWarning String
-   deriving (Eq,Generic)
-
-instance Show Validation where
-    show (ValidationError x) = "ERROR: " ++ x
-    show (Validated x) = "Validated: " ++ x
-    show (ValidationWarning x) = "Warning: " ++ x
-
-instance ToJSON Validation
-instance FromJSON Validation
-
 -- * Covenant Advancement 
-
--- | Advancement (changes) to a covenant.
-data CovAdvancement = CovAdvancement 
-     { caSeason :: SeasonTime    -- ^ season or development stage
-     , caStory :: [ Story ]   -- ^ freeform description of the activities
-     , caChanges :: [ OtherTrait ]
-     , newTraits :: [ OtherTrait ]
-     , bhChanges :: [ VF ]
-     , joining :: [ HarmKey ]
-     , leaving :: [ HarmKey ]
-     , bookFile :: Maybe String
-     , acquired :: [ Possession ]
-     , lost :: [ Possession ]
-     , caType :: String
-     }
-   deriving (Eq,Generic,Show)
-
-
--- | Empty `CovAdvancement` object for use as a default
-noCovAdvancement :: CovAdvancement
-noCovAdvancement = CovAdvancement NoTime [] [] [] [] [] [] Nothing [] [] "No Advancement"
-
-instance ToJSON CovAdvancement
-instance FromJSON CovAdvancement where
-    parseJSON = withObject "CovAdvancement" $ \v -> CovAdvancement
-        <$> fmap parseSeasonTime ( v .:? "season" )
-        <*> v `parseCollapsedList` "story" 
-        <*> v `parseCollapsedList` "changes" 
-        <*> v `parseCollapsedList` "traits" 
-        <*> v `parseCollapsedList` "boonhook" 
-        <*> fmap ( map CharacterKey ) ( v `parseCollapsedList` "joining" )
-        <*> fmap ( map CharacterKey ) ( v `parseCollapsedList` "leaving" )
-        <*> v .:? "bookFile"
-        <*> v `parseCollapsedList` "acquired"
-        <*> v `parseCollapsedList` "lost"
-        <*> v .:? "type" .!= "In Game"
-
-instance Timed CovAdvancement where
-   season = caSeason
+--
+-- The `CovAdvancement` type is defined in
+-- "ArM.Types.Advancement.CovAdvancement"; its class instances are
+-- here, next to the corresponding instances for `Advancement`.
 
 instance ContractAdvancement CovAdvancement where
   contractAdvancement aug  = CovAdvancement

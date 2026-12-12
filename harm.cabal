@@ -160,8 +160,10 @@ common harm-deps
                        , ArM.Types.Harm.Covenant
                        , Data.KeyPair
                        , ArM.Types.Advancement
+                       , ArM.Types.Advancement.CovAdvancement
                        , ArM.Types.Advancement.ProtoTrait
                        , ArM.Types.Advancement.TraitAdvance
+                       , ArM.Types.Advancement.Validation
                        , ArM.Trait
                        , ArM.Trait.Book
                        , ArM.Trait.Possession
