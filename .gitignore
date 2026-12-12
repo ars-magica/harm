@@ -32,6 +32,7 @@ test.md
 !/test/Main.hs
 !/test/Golden.hs
 !/test/golden/
+!/test/Test/
 *.log
 charactersheet.*
 *.diff

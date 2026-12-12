@@ -233,6 +233,12 @@ test-suite harm-test
   main-is:            test/Main.hs
   hs-source-dirs:     ./src, ./test
   other-modules:      Golden
+                     , Test.Common
+                     , Test.GameRules
+                     , Test.Calendar
+                     , Test.HList
+                     , Test.Data
+                     , Test.DB
   build-tool-depends: harm:harm
   build-depends:       QuickCheck >= 2.14
                       , vector >= 0.13
