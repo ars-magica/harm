@@ -15,7 +15,6 @@ module ArM.DB.CSV where
 
 import ArM.Trait
 
-import ArM.Debug.Trace
 
 import qualified Data.Map as M
 import qualified Data.CSV as CSV
@@ -108,8 +107,8 @@ instance ArMCSV Weapon where
 instance ArMCSV Armour where
    fromCSVline (x1:x2:x3:x4:_) =
       defaultObject { armourName = x1 
-                , armourLoad = trace ("x2 = " ++ x2) $ read x2
-                , armourProtection = trace ("x3 = " ++ x3) $ read x3
+                , armourLoad = read x2
+                , armourProtection = read x3
                 , armourCost = x4
                 }
    fromCSVline _ = defaultObject

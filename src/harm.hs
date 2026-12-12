@@ -32,23 +32,18 @@ module Main (main) where
 
 import System.Environment
 import System.Console.GetOpt
+import System.Exit ( exitFailure )
+import System.IO ( hPutStrLn, stderr )
 
-import ArM.Helper (putStrLns)
 import ArM.Debug.Time
 import ArM.IO
 
-import Data.Maybe (fromJust)
-
--- import ArM.Debug.Trace
-
 data Options = Options 
   { sagaFile :: Maybe String
-  , spellDBFile :: Maybe String
 } deriving (Show)
 defaultOptions :: Options
 defaultOptions = Options 
   { sagaFile = Nothing
-  , spellDBFile = Nothing
 }
 
 
@@ -57,38 +52,38 @@ options =
     [ Option ['s']     ["saga"] (ReqArg 
             (\arg opt -> opt { sagaFile = Just arg })
             "FILE") "saga file"
-    , Option ['S']     ["spells"] (ReqArg 
-            (\arg opt -> opt { spellDBFile = Just arg })
-            "FILE") "input file for spell database"
     ]
 
 armcharOpts :: [String] -> IO (Options, [String])
 armcharOpts argv =
       case getOpt Permute options argv of
          (o,n,[]  ) -> return (foldl (flip id) defaultOptions o, n)
-         (_,_,errs) -> ioError (userError (concat errs ++ usageInfo header options))
-     where header = "Usage: armchar [OPTION...] "
+         (_,_,errs) -> hPutStrLn stderr (concat errs ++ usageInfo header options)
+                     >> exitFailure
+     where header = "Usage: harm [OPTION...] "
 
 -- | The program will read the given saga file and constituent files and
 -- generate all the character and covenant sheets requested by the saga file.
 main :: IO ()
 main = do 
      putStrLn "Starting: harm ..."
-     putStrLn "Testing 1 Aug 2026"
      printTime
      args <- getArgs
      (opt,n) <- armcharOpts args
-     putStrLns n
-     -- putStrLn $ "Options: " ++ show opt
+     if not (null n)
+       then hPutStrLn stderr ("Warning: ignoring non-option arguments: " ++ unwords n)
+       else return ()
 
      main' opt
 
 main' :: Options -> IO ()
-main' opts | sagaFile opts /= Nothing = do 
-     saga <- readSaga $ fromJust $ sagaFile opts
-     case saga of
-        Nothing -> error "Could not read Saga file"
-        (Just s1) -> do
-               writeSaga s1
-               return ()
-main' _ | otherwise = error "Not implemented!" 
+main' opts = case sagaFile opts of
+    Nothing -> hPutStrLn stderr "ERROR: no saga file given.  Use -s FILE."
+            >> hPutStrLn stderr (usageInfo "Usage: harm [OPTION...] " options)
+            >> exitFailure
+    Just fn -> do
+       saga <- readSaga fn
+       case saga of
+          Nothing -> hPutStrLn stderr ("ERROR: could not read saga file: " ++ fn)
+                  >> exitFailure
+          (Just s1) -> writeSaga s1
