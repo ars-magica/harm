@@ -12,14 +12,18 @@
 -- exposed from "ArM.Markdown".
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.Spell where
+module ArM.Markdown.Spell (
+          textH
+         , effectH
+         , spellH
+         , spellDescH
+       ) where
 
 import ArM.Trait
 import ArM.Story
 import ArM.GameRules
 import ArM.Helper
 import ArM.Markdown.HList
-import Data.OList
 import Data.HList
 -- import Data.Maybe
 
@@ -38,10 +42,6 @@ effectH x = HList ( spellSignatureMD x ) ( effectDetails x )
 spellH :: SpellRecord -> HList
 spellH x = HList ( spellSignatureMD x ) ( map f $ spellDetails x )
     where f y = HList y []
-
--- | Render the lab text in markdown OList format.
-textMD :: LabText -> OList
-textMD = fromHList . textH
 
 -- | Render the details of a 'MagicEffect' (auxiliary for 'textH').
 effectDetails :: MagicEffect -> [ HList ]
@@ -105,15 +105,6 @@ coreSpellRecordH sp = filterNothing hs
 masteryH :: Spell -> Maybe HList
 masteryH s | 0 == masteryScore s && 0 == spellExcessXP s = Nothing
            | otherwise = jhlist
-                          $ "Mastery: " ++ show (masteryScore s)
-                          ++ " (" ++ showNum (spellExcessXP s) ++ "xp) "
-                          ++ showStrList (masteryOptions s)
-
--- | Set all information from mastery on one line.
--- This includes mastery score, xp, and mastery options.
-masteryMD :: Spell -> OList
-masteryMD s | 0 == masteryScore s && 0 == spellExcessXP s = OList []
-            | otherwise = OString
                           $ "Mastery: " ++ show (masteryScore s)
                           ++ " (" ++ showNum (spellExcessXP s) ++ "xp) "
                           ++ showStrList (masteryOptions s)

@@ -9,14 +9,18 @@
 -- Description :  The magus part of the character sheet.
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.Magus where
+module ArM.Markdown.Magus (
+          printCastingTotals
+         , printLabTotals
+         , artVisH
+         , totalLevels
+       ) where
 
 import ArM.Character 
 import ArM.Types.Harm
 import ArM.Trait
 import ArM.GameRules
 
-import Data.OList
 import Data.HList
 
 import ArM.Debug.Trace
@@ -54,12 +58,6 @@ artVisH c | isMagus c = HList "" $ map hlist $ artVisMD' c
 
 
 -- | Render art scores and vis stocks as a table
-artVisMD :: Character
-      -> OList
-artVisMD c | isMagus c = toOList $ artVisMD' c
-        | otherwise = OList []
-
--- | Render art scores and vis stocks as a table
 artVisMD' :: Character
           -> [ String ]
 artVisMD' = ("":) . (h1:) . (h2:) . artVisBody
@@ -91,7 +89,7 @@ mergeArt ((x1,x2,x3,x4):xs) ((y1,y2):ys)
            f _ = trace "ERROR: Not an art in mergeArt." ""
 
 
--- | Auxiliary for 'artVisMD', rendering a single line in the table
+-- | Auxiliary for 'artVisMD'', rendering a single line in the table
 artVisLine :: (TraitKey,String,Int,XPType,Int) -> String
 artVisLine (_,s,i1,i2,i3) = 
         "| " ++ s  ++ " | " ++ show i1 ++ " | " ++ showNum i2 ++ " | " ++ show i3 ++ " |"

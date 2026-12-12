@@ -18,7 +18,13 @@
 -- and this is handled by the `ArM.Advancement` module.
 --
 -----------------------------------------------------------------------------
-module ArM.Covenant.Covenant where
+module ArM.Covenant.Covenant (
+          covGen
+         , stepCovState
+         , stepCovenFolk
+         , stepBH
+         , stepPossessions
+       ) where
 
 import ArM.Types.Harm
 import ArM.Types.Advancement

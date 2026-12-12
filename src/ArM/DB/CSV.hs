@@ -11,7 +11,9 @@
 -- This is an internal module. The 'ArMCSV' class is exposed from "ArM.DB".
 --
 -----------------------------------------------------------------------------
-module ArM.DB.CSV where
+module ArM.DB.CSV (
+          ArMCSV(..)
+       ) where
 
 import ArM.Trait
 

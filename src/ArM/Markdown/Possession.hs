@@ -11,7 +11,12 @@
 -- This is an internal module.
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.Possession where
+module ArM.Markdown.Possession (
+          printPossessionH
+         , printPossessionsH
+         , printBookH
+         , printEnchantedH
+       ) where
 
 import ArM.Markdown.Spell
 import ArM.Markdown.HList
@@ -147,10 +152,6 @@ bookH ob =  (f . bookTexts) ob
             f [x] = Just $ printBookH x
             f xs =  Just $ HList "Antology of" $ map printBookH xs
 
-bookHsimple :: Possession -> Maybe HList
-bookHsimple ob = fmap (appendToHList xtra) $ bookH ob
-   where xtra = genEntries ob
-
 -- | Render lab texts in a possession.
 labtextH :: Possession -> Maybe HList
 labtextH = f . labTexts
@@ -207,9 +208,6 @@ visH ob | pawns ob == 0 = Nothing
 visrcH :: Possession -> Maybe HList
 visrcH ob | isVisSrc ob = Just $ hlist (visrc ob) 
           | otherwise = Nothing
-
-vistimeH :: Possession -> Maybe HList
-vistimeH = fmap (hlist . ("(Harveste in " ++) . show) . visTime
 
 -- | One line description of a vis source.
 visrc :: Possession -> String

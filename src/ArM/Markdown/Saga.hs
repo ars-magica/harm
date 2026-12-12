@@ -12,7 +12,10 @@
 --
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.Saga where
+module ArM.Markdown.Saga (
+          ErrorList(..)
+         , VList
+       ) where
 
 import Data.List 
 

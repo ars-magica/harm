@@ -11,7 +11,9 @@
 -- This is an internal module.
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.VF where
+module ArM.Markdown.VF (
+          vfH
+       ) where
 
 import ArM.Markdown.HList
 import ArM.Trait

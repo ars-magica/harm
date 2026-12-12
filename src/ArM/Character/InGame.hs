@@ -12,7 +12,19 @@
 --
 --
 -----------------------------------------------------------------------------
-module ArM.Character.InGame where
+module ArM.Character.InGame (
+          initAdvancement
+         , noAdvT
+         , noAdv
+         , prepareAdvancement
+         , chgCurrentAdv
+         , chgStep
+         , chgValidate
+         , chgBook
+         , addBook
+         , chgSQ
+         , chgRepeat
+       ) where
 
 import ArM.Types.Harm
 import ArM.Types.Advancement

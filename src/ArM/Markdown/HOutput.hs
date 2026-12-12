@@ -9,7 +9,10 @@
 -- Description :  Rendering data as 'HList' objects.
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.HOutput where
+module ArM.Markdown.HOutput (
+          HOutput(..)
+         , sagaStateH
+       ) where
 
 import Data.HList
 import Data.KeyPair
@@ -173,15 +176,6 @@ conceptPrintH dir c = Just $ HList ("# " ++ nm )
                     | otherwise = hlist imgfn
                 imgfn = ("![" ++ nm ++ "](" ++ dir ++ fromJust (portrait c) ++ ")")
                 nm = fullConceptName c 
-
---
--- | Render the char gen design.
--- This is a list of all the pregame advancement objects.
-chargenH :: Character -> Maybe HList
-chargenH c | as == [] = Nothing
-           | otherwise = Just $ HList "## Char Gen Advancements"
-                              $ filterNothing $ map printH as
-           where as = pregameAdvancement c
 
 -- ** Combat 
 

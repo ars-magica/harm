@@ -12,7 +12,14 @@
 --
 --
 -----------------------------------------------------------------------------
-module ArM.Trait.SpellRecord where
+module ArM.Trait.SpellRecord (
+          SpellLike(..)
+         , SpellRecord(..)
+         , MagicEffect(..)
+         , StoryObject(..)
+         , defaultSpellRecord
+         , isRitual
+       ) where
    -- SpellRecord(..), MagicEffect(..), defaultSpellRecord, isRitual, rdt
 
 import GHC.Generics

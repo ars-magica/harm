@@ -11,14 +11,31 @@
 -- The functions in this module have nothing to do with Ars magica.
 --
 -----------------------------------------------------------------------------
-module ArM.Helper where
+module ArM.Helper (
+          trim
+         , (//)
+         , (-=)
+         , showstat
+         , maybeList
+         , passMaybe
+         , maybeShow
+         , showBonus
+         , showSigned
+         , countRepetitions
+         , filterNothing
+         , uniqueSort
+         , pagesLink
+         , commaList
+         , showStrList
+         , mtail
+         , mhead
+         , italic
+       ) where
 
 import Data.Maybe (fromMaybe)
 import Data.List (sort)
 import qualified Network.URI.Encode as URI
-import Data.OList
 import Data.Char
-import System.IO as IO 
 
 -- |
 -- Trim away whitespace from the head and tail of the string.
@@ -51,11 +68,6 @@ showstat (Just x) = show x
 -- | Get a list from a maybe-list, mapping Nothing to the empty list.
 maybeList :: Maybe [a] -> [a]
 maybeList = fromMaybe []
-
--- | Add maybe-integers, treating Nothing as zero.
-maybeAdd :: Num a => Maybe a -> Maybe a -> Maybe a
-maybeAdd Nothing Nothing = Nothing 
-maybeAdd x y = Just $ fromMaybe 0 x + fromMaybe 0 y
 
 
 -- | Skip Nothing values and apply the give function on Just-objects.
@@ -111,24 +123,12 @@ uniqueSort = f . sort
 
 -- * Convenience functions for Markdown
 
--- | Set a markdown link, escaping spaces in the link.
-markdownLink :: String -> String -> String
-markdownLink txt lnk = "[" ++ txt ++ "](" ++ URI.encode lnk ++ ")"
-
 -- | Set a link for github pages
 --
 -- This works for Jupyter Books, but other Markdown dialects
 -- may require different formatting.
 pagesLink :: String -> String
 pagesLink lnk = "[](" ++ URI.encode lnk ++ ")"
-
--- | Set a wikilink
-wikiLink :: String -> String
-wikiLink txt = "[[" ++ txt ++ "]]"
-
--- | Set an item for a description list in markdown 
-markdownDL :: String -> String -> OList
-markdownDL t d = OList [ OString t, OString (": "++d), OString "" ]
 
 -- * Plain Text Rendering
 
@@ -142,11 +142,6 @@ showStrList :: [String] -> String
 showStrList [] = ""
 showStrList (x:xs) = foldl (++) x $ map (", "++) xs
 
--- | Write a list of strings to stdout
-putStrLns :: [ String ] -> IO ()
-putStrLns [] = return ()
-putStrLns (x:xs) = IO.putStrLn x >> putStrLns xs
-
 -- | Return the tail of the list, or the empty list if the list is empty.
 mtail :: [a] -> [a]
 mtail [] = []
@@ -156,14 +151,6 @@ mtail (_:xs) = xs
 mhead :: [a] -> Maybe a
 mhead [] = Nothing
 mhead (x:_) = Just x
-
--- | This is a bit clonky.  
--- StoryObject usually assumes that comments and narratives are lists of strings,
--- but for 'SpellRecord', it is just a string, and `prependString` is just a workaround
--- for this.
-prependString :: [String] -> String -> String
-prependString [] s = s
-prependString (x:xs) s = prependString xs (s ++ "\n\n" ++ x)
 
 -- | Enclose the string in asterixes, indicating italics in Markdown.
 -- The idea is to be able to override this function for other output formats.

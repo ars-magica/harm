@@ -15,7 +15,11 @@
 --
 -----------------------------------------------------------------------------
 
-module ArM.Debug.Trace where
+module ArM.Debug.Trace (
+          trace
+         , ttrace
+         , strace
+       ) where
 
 import qualified Debug.Trace as T
 

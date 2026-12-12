@@ -18,7 +18,9 @@
 -- and this is handled by the `ArM.Advancement` module.
 --
 -----------------------------------------------------------------------------
-module ArM.Covenant.Validation where
+module ArM.Covenant.Validation (
+          covAddValidation
+       ) where
 
 import ArM.Types.Advancement
 import ArM.Covenant.CostBP

@@ -13,7 +13,16 @@
 -- so existing IO functions can be used.
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.HList where
+module ArM.Markdown.HList (
+          effectMP
+         , narrativeH
+         , commentH
+         , paragraphsH
+         , dlMaybeH
+         , characterIndexH
+         , covenantIndexH
+         , hheader
+       ) where
 
 import Data.HList
 import ArM.Types.Harm
@@ -37,10 +46,6 @@ commentH = effectMP "Comment" . comment
 
 paragraphsH :: [ String ] -> HList
 paragraphsH = HList "" . map (\x -> HList "" [ hlist x ] )
-
--- | Render a description list item
-dlH :: String -> String -> HList
-dlH x y = HList x [ hlist (':':' ':y), hlist "" ]
 
 -- | Render a description list item
 dlMaybeH :: String -> Maybe String -> HList

@@ -14,7 +14,12 @@
 -- persistence in JSON and advancement.
 --
 -----------------------------------------------------------------------------
-module ArM.Types.Harm.Character where
+module ArM.Types.Harm.Character (
+          Character(..)
+         , CharacterType(..)
+         , CharacterConcept(..)
+         , fullConceptName
+       ) where
 
 import GHC.Generics
 import Data.Aeson
@@ -49,20 +54,6 @@ data Character = Character
 instance HarmObject Character 
 instance StoryObject Character where
     name = fullConceptName . concept
-
--- | Default (empty) character object.
-defaultCharacter :: Character 
-defaultCharacter = Character { charID = "N/A"
-                             , concept = defaultConcept
-                             , charTime = NoTime
-                             , memberOf = Nothing
-                             , traits = [ ]
-                             , entryTime = NoTime
-                             , pregameDesign = [ ]
-                             , pregameAdvancement = [ ]
-                             , pastAdvancement = [ ]
-                             , futureAdvancement = [ ]
-                             }  
 
 instance Show Character where
    show = show . concept 
@@ -128,21 +119,6 @@ data CharacterConcept = CharacterConcept
          , charGlance :: KeyPairList
          , charData :: KeyPairList
        }  deriving (Eq,Generic)
-
--- | Default (empty) character concept object.
-defaultConcept :: CharacterConcept 
-defaultConcept = CharacterConcept { charName = "John Doe"
-                                  , charType = Magus
-                                  , briefConcept = Nothing
-                                  , quirk = Nothing
-                                  , appearance = Nothing
-                                  , born = Nothing
-                                  , player = Nothing
-                                  , house = Nothing
-                                  , portrait = Nothing
-                                  , charGlance = KeyPairList []
-                                  , charData = KeyPairList []
-       }  
 
 instance ToJSON CharacterConcept where
     -- For efficiency - Not required

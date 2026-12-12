@@ -12,7 +12,13 @@
 --
 --
 -----------------------------------------------------------------------------
-module ArM.Covenant.InGame where
+module ArM.Covenant.InGame (
+          initCovAdvancement
+         , noAdvT
+         , noAdv
+         , cvgCovenFolk
+         , cvgStep
+       ) where
 
 import ArM.Types.Harm
 import ArM.Types.Advancement

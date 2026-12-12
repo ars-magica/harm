@@ -12,7 +12,22 @@
 --
 --
 -----------------------------------------------------------------------------
-module ArM.Trait.Lab where
+module ArM.Trait.Lab (
+          Lab(..)
+         , LabState(..)
+         , LabVirtue(..)
+         , LabBonus(..)
+         , totalBonus
+         , safety
+         , gq
+         , health
+         , warping
+         , getLabArt
+         , usedSize
+         , baseSafety
+         , labVirtueLimit
+         , labSafety
+       ) where
 
 import GHC.Generics
 import Data.Aeson
@@ -161,16 +176,6 @@ data LabAdvancement = LabAdvancement
      , labRefine :: Int
      }
    deriving (Eq,Generic,Show)
-defaultLabAdv :: LabAdvancement 
-defaultLabAdv = LabAdvancement 
-     { labSeason = NoTime
-     , labNarrative = []
-     , acquireVirtue = []
-     , loseVirtue = []
-     , newSize = Nothing
-     , labRefine = 0
-     }
-
 -- * Access function to lab traits
 --
 -- ** Basic traits
@@ -191,8 +196,6 @@ totalBonus = totalBonus' . labVirtues . labState
 
 artSpecialisations  :: Lab -> [ LabBonus ]
 artSpecialisations  = filter ( (=="Art") . labTrait ) . totalBonus
-activitySpecialisations  :: Lab -> [ LabBonus ]
-activitySpecialisations  = filter ( (=="Activity") . labTrait ) . totalBonus
 getLabScore :: String -> Lab -> Int
 getLabScore s = fromMaybe 0 . fmap labScore . find ( (==s) . labTrait ) . totalBonus
 safety  :: Lab -> Int
@@ -201,13 +204,8 @@ gq  :: Lab -> Int
 gq  = getLabScore "General Quality"
 health  :: Lab -> Int
 health  = getLabScore "Health"
-aestetics  :: Lab -> Int
-aestetics  = getLabScore "Aestetics"
 warping  :: Lab -> Int
 warping  = getLabScore "Warping"
-upkeep  :: Lab -> Int
-upkeep  = getLabScore "Upkeep"
-
 getLabArt :: String -> Lab -> Int
 getLabArt s = fromMaybe 0 . fmap labScore . find ( (==s) . labSpecialisation ) . artSpecialisations
 

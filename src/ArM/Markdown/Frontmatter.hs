@@ -11,7 +11,9 @@
 --
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.Frontmatter where
+module ArM.Markdown.Frontmatter (
+          frontmatter
+       ) where
 
 import ArM.Story
 

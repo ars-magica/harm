@@ -10,7 +10,10 @@
 -- This module is an internal module used by `ArM.IO`.
 --
 -- This module is an internal module used by `ArM.IO`.
-module ArM.IO.Read where
+module ArM.IO.Read (
+          readSagaFile
+         , loadSaga
+       ) where
 
 import Data.Aeson (FromJSON)
 import Data.Aeson.Generic (readObject)

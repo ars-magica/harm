@@ -13,7 +13,30 @@
 -- such as casting totals.
 --
 -----------------------------------------------------------------------------
-module ArM.Character.CharacterSheet where
+module ArM.Character.CharacterSheet (
+          CharacterLike(..)
+         , vfList
+         , abilityList
+         , artList
+         , spellList
+         , reputationList
+         , ptList
+         , charList
+         , confList
+         , otherList
+         , characterPossessions
+         , combatList
+         , characterLab
+         , sheetPossession
+         , sheetAbilityScore
+         , sheetArtScore
+         , sheetCharacteristicScore
+         , ceremonialCastingBonus
+         , spellsWithScores
+         , labTotals
+         , castingTotals
+         , sheetVis
+       ) where
 
 import ArM.Types.Advancement
 import ArM.Types.Harm
@@ -255,14 +278,4 @@ sheetVis = sortOn fst . map f . addVis . sort . map xVis . visList
 -- | 
 -- = Derived stats 
 
--- |
--- Calculate the Source Quality the character generates as a teacher.
-charTeacherSQ :: Character -> Int
-charTeacherSQ cs = 3 + com + tch
-    where com = sheetCharacteristicScore cs (CharacteristicKey "Com")
-          (tch,_) = sheetAbilityScore cs (CharacteristicKey "Teaching")
-          -- add good teacher
-          -- subtract flaws
-          -- add speciality
-          -- add one/two student bonus
 -- Teacher SQ +

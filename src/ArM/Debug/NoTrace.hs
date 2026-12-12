@@ -14,7 +14,11 @@
 --
 -----------------------------------------------------------------------------
 
-module ArM.Debug.NoTrace where
+module ArM.Debug.NoTrace (
+          trace
+         , ttrace
+         , strace
+       ) where
 
 
 trace :: String -> a -> a

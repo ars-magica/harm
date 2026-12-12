@@ -18,7 +18,14 @@
 -- There are also a few simple convenience functions
 --
 -----------------------------------------------------------------------------
-module ArM.Processing where
+module ArM.Processing (
+          addCovenantValidation
+         , updateCharacterAdv
+         , addCharacterValidation
+         , setAdvancement
+         , getAA
+         , covenant
+       ) where
 
 import ArM.Story
 import ArM.Trait
@@ -52,17 +59,6 @@ updateCharacterAdv f s
     | otherwise = s { pastAdvancement = f (fromJust x):xs }
     where x = mhead $ pastAdvancement s
           xs = mtail $ pastAdvancement s
-
--- | Apply the given function to the Character
-updateCharacterInf :: ( Advancement -> Advancement ) 
-                  -> Character -> Character
-updateCharacterInf f s 
-    | isNothing x = error "Updating non-existent covenant advancement"
-    | otherwise = s { pastAdvancement = x':xs }
-    where x = mhead $ pastAdvancement s
-          xs = mtail $ pastAdvancement s
-          adv = inferredAdv $ fromJust x
-          x' = (fromJust x) { inferredAdv = f adv }
 
 -- | Add validation errors and notices to the character, i.e. to the
 -- advancement currently being processed and stored at the head of past 

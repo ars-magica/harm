@@ -9,7 +9,11 @@
 -- Description :  Character advancement validation.
 --
 -----------------------------------------------------------------------------
-module ArM.Character.Validation where
+module ArM.Character.Validation (
+          primaryXPTrait
+         , primaryXPProtoTrait
+         , validateXP
+       ) where
 
 import ArM.Types.Advancement
 import ArM.Trait

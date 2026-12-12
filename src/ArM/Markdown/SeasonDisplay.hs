@@ -9,7 +9,9 @@
 -- Description :  Joint season logs for all characters and covenants.
 --
 -----------------------------------------------------------------------------
-module ArM.Markdown.SeasonDisplay where
+module ArM.Markdown.SeasonDisplay (
+          sagaAnnals
+       ) where
 
 import ArM.Types.Advancement
 import ArM.Types.Harm 

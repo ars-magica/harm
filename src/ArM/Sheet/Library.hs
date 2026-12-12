@@ -12,7 +12,12 @@
 -- and categorise books.
 --
 -----------------------------------------------------------------------------
-module ArM.Sheet.Library where
+module ArM.Sheet.Library (
+          Library(..)
+         , addBooks
+         , addBook
+         , getLibrary
+       ) where
 
 import ArM.Trait
 import ArM.Types.Harm
@@ -82,11 +87,6 @@ data Library = Library { libraryName :: String
 -- | Empty library
 defaultLibrary :: Library
 defaultLibrary = Library "Anonymous Library" NoTime [] [] [] [] [] [] []
-
--- | Sort a list of possessions into an organised library, ignoring non-book
--- possessions.
-groupBooks :: [ Possession ] -> Library
-groupBooks = addBooks defaultLibrary 
 
 -- | Sort a list of possessions into an the given 'Library' object,
 -- ignoring non-book possessions.

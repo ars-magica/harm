@@ -13,7 +13,9 @@
 --
 -----------------------------------------------------------------------------
 
-module ArM.Debug.Time where
+module ArM.Debug.Time (
+          printTime
+       ) where
 
 import Numeric
 import System.CPUTime

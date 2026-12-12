@@ -12,7 +12,10 @@
 --
 --
 -----------------------------------------------------------------------------
-module ArM.Trait.Weapon where
+module ArM.Trait.Weapon (
+          Weapon(..)
+         , Armour(..)
+       ) where
 
 import GHC.Generics
 import Data.Aeson
