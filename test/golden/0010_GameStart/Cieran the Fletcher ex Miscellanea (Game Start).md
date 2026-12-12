@@ -53,9 +53,9 @@ Size
 
 + **Confidence**: 1 (3)
 
-+ **Characteristics:** Int +3, Per -1, Pre 0, Com -1, Str +2, Sta +3, Dex +2, Qik -3, 
-+ **Personality Traits:** Carefree 3, Meddler 6, Villager 2, 
-+ **Virtues and Flaws:** Affinity with (art) [Imaginem] (1), Book Learner (1), Carefree (-1), Craft Magic (0), Flawless Magic (3), Meddler (major) (-3), Minor Magical Focus [magical arrows] (1), Mistaken Identity (-3), Second Sight (0), Short-Range Magic (-3), Skilled Parens (1), Spell Foci (0), Strong Faerie Blood [Ettin blood] (3), Weak Spontaneous Magic (0), 
++ **Characteristics:** Int +3, Per -1, Pre 0, Com -1, Str +2, Sta +3, Dex +2, Qik -3
++ **Personality Traits:** Carefree 3, Meddler 6, Villager 2
++ **Virtues and Flaws:** Affinity with (art) [Imaginem] (1), Book Learner (1), Carefree (-1), Craft Magic (0), Flawless Magic (3), Meddler (major) (-3), Minor Magical Focus [magical arrows] (1), Mistaken Identity (-3), Second Sight (0), Short-Range Magic (-3), Skilled Parens (1), Spell Foci (0), Strong Faerie Blood [Ettin blood] (3), Weak Spontaneous Magic (0)
 + **Abilities:**
     + Area Lore: Ireland [Legends] 1 (0xp)
     + Area Lore: Munster [Hiding Places] 1 (0xp)

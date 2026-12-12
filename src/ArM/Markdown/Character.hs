@@ -66,10 +66,9 @@ sheetAdv c | isGameStart c = trace ("[sheetAdv] designH "++name c) $ designH c
 
 -- | Render a list of objects as a comma-separated list on a single
 -- line/paragraph.  This works for any instance of 'Show'.
--- A trailing separator is kept, faithful to the original output.
 showlistH :: Show a => String -> [a] -> Maybe HList
 showlistH _ [] = Nothing
-showlistH s xs = jhlist $ s ++ intercalate ", " (map show xs) ++ ", "
+showlistH s xs = jhlist $ s ++ commaList xs
 
 printAgeH :: Character -> HList
 printAgeH c | isNothing ag' = hlist "**Age** undefined"
