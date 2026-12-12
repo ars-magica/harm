@@ -28,11 +28,6 @@ __pycache__
 log
 test.md
 *.pdf
-/test/*
-!/test/Main.hs
-!/test/Golden.hs
-!/test/golden/
-!/test/Test/
 *.log
 charactersheet.*
 *.diff
