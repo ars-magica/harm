@@ -280,7 +280,8 @@ instance TraitClass ProtoTrait where
        | lab p /= Nothing = traitKey $ fromJust $ lab p
        | combat p /= Nothing = traitKey $ fromJust $ combat p
        | aging p /= Nothing = AgeKey
-       | otherwise  = trace (show p) $ error "No Trait for this ProtoTrait (traitKey)"
+       | otherwise  = error ("No Trait for this ProtoTrait (traitKey): "
+                              ++ show p)
 
    toTrait p = fromJust $ foldr mplus err [ f p | f <- computeList ]
             where err = error "No Trait for this ProtoTrait (toTrait)" 

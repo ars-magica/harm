@@ -179,8 +179,9 @@ isLabText p = labTexts p /= []
 
 -- | Resolve the book reference of a possession against the central
 -- book database.  The referenced book is added to the item's texts
--- and the reference is cleared.  Unknown keys are reported and the
--- reference left in place.
+-- and the reference is cleared.  References that cannot be resolved
+-- are left in place; the loader reports them, see
+-- "ArM.IO.Read" and 'ArM.IO.Read.loadSaga'.
 resolveBookRef :: M.Map String Book -- ^ book database
                -> Possession
                -> Possession
@@ -188,5 +189,4 @@ resolveBookRef db p = case bookRef p of
     Nothing -> p
     Just k -> case M.lookup k db of
         Just b -> p { bookTexts = bookTexts p ++ [b], bookRef = Nothing }
-        Nothing -> trace ("WARNING [resolveBookRef] no book with ID " ++ k
-                             ++ " in the database") p
+        Nothing -> p

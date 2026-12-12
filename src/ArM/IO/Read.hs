@@ -17,6 +17,7 @@ module ArM.IO.Read (
 
 import Data.Aeson (FromJSON)
 import Data.Aeson.Generic (readObject)
+import Data.List ( nub )
 import qualified Data.Map as M
 
 import ArM.Story
@@ -48,6 +49,7 @@ loadSaga saga = do
    cov <- mapM readArM ( covenantFiles saga )
    let covs = filterNothing cov
        catalog = registerBooks bdb covs
+   warnUnresolvedRefs catalog covs
    return $ trace "Saga" $ Saga
            { sagaFile = saga
            , seasonTime = GameStart
@@ -99,6 +101,19 @@ resolveBookRefs db cov = cov
            { acquired = map (resolveBookRef db') (acquired ad)
            , lost = map (resolveBookRef db') (lost ad)
            }
+
+-- | Print a warning for every book reference that the catalogue
+-- cannot resolve, once per book ID.
+warnUnresolvedRefs :: BookDB    -- ^ the catalogue
+                   -> [ Covenant ]
+                   -> IO ()
+warnUnresolvedRefs db covs = mapM_ warn $ nub
+      [ k | p <- concatMap allCovPossessions covs
+          , Just k <- [ bookRef p ]
+          , not (M.member k db) ]
+  where
+    warn k = putStrLn ("WARNING [loadSaga] no book with ID "
+                        ++ k ++ " in the database")
 
 
 -- ** Read Character and Covenant Data

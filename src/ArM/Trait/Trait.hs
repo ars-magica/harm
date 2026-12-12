@@ -467,10 +467,10 @@ instance FromJSON Staff where
         where specialist "servant" = pure Servant
               specialist "teamster" = pure Teamster
               specialist "labourer" = pure Labourer
-              specialist x = trace ("Unrecognised staff " ++ x ) mzero
+              specialist x = fail ("Unrecognised staff: " ++ x)
     parseJSON (Object v) = (Specialist <$> v .: "specialist")
                          <|> (CovenGrog <$> v .: "grog" )
-    parseJSON _ = trace "Staff JSON fallback" mzero
+    parseJSON _ = mzero
 
 instance Show Possession where
     show p = name p ++ cnt

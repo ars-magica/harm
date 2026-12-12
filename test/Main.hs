@@ -507,7 +507,8 @@ prop_readDBs_nokey = do
         Right _ -> False
 
 -- | The book reference of a possession is resolved against the
--- catalogue; unknown keys are reported and kept.
+-- catalogue; unknown keys are kept in place for the loader to
+-- report at load time.
 prop_resolveBookRef :: Bool
 prop_resolveBookRef =
        case resolveBookRef db (ref "X") of
