@@ -177,7 +177,6 @@ stepSaga hist saga0 = foldl step (bumpSagaSeason saga0) steps
                   , covenMap cvgStep            -- advance individual covenants
                   , charMap chgStep              -- advance individual characters
                   , charMap chgValidate          -- validate characters individually
-                  , stepValCov                  -- validate covenants individually
                   ]
 
 -- | Advance the saga forward by one season.
@@ -246,9 +245,6 @@ updateCharMembership (CovenantKey k) ch
           m = memberOf  ch
 updateCharMembership _ ch = addCharacterValidation val ch
    where val = [ValidationError "Programming error: Non-covenant key for character."]
-
-stepValCov :: AdvContext -> Saga -> Saga
-stepValCov _ = trace "Not implemented: stepValCov"
 
 
 -- |
