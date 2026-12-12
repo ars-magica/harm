@@ -27,7 +27,7 @@
 -- they are wrapped as `Possession` object which may represent antologies.  The same
 -- is the case for `LabText` objects.
 --
------------------------------------Types.------------------------------------------
+-----------------------------------------------------------------------------
 module ArM.Trait ( 
          -- * The Trait Type
          Trait(..)
