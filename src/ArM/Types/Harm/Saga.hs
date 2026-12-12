@@ -114,7 +114,7 @@ instance FromJSON SagaFile where
        <*> v .:? "covenantFiles" .!= []
        <*> v .:? "characterFiles" .!= []
        <*> v .:? "imageDir"
-       <*> v .:? "spellFile" .!= "spells.csv"
+       <*> v .:? "spellFile" .!= "spells.yaml"
        <*> v .:? "weaponFile" .!= "weapons.csv"
        <*> v .:? "armourFile" .!= "armour.csv"
        <*> v .:? "libraryFiles" .!= []

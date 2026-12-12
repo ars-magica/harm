@@ -29,6 +29,6 @@ rootDirectory: pages/
 seasons:
 - Spring 1222
 - Spring 1221
-spellFile: Data/spells.csv
+spellFile: Data/spells.yaml
 title: Demo Saga
 weaponFile: Data/weapons.csv
