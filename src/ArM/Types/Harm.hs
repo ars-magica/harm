@@ -26,6 +26,7 @@ module ArM.Types.Harm ( HarmSagaObject(..)
                       -- * Saga
                       , Saga(..)
                       , SagaFile(..)
+                      , MystConfig(..)
                       , rootDir
                       , stateSeasons
                       , advSeasons

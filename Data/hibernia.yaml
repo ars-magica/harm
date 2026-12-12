@@ -10,6 +10,15 @@ description:
 - This is a sample saga set up with the harm character generator.
   The saga may have several covenants and characters.
 - Some of the contents is borrowed from a real saga that played for years.
+myst:
+  project:
+    id: 8759726d-5273-45a1-9016-85e3fbe41e32
+    keywords:
+      - testing
+      - Ars Magica
+    github: https://github.com/ars-magica/harm
+  site:
+    template: book-theme
 narrative:
   - "In 1220, the founders at Elk's Run are approaching a century, and they 
     see a need for fresh blood to take the covenant forward.

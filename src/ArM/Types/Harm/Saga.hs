@@ -14,6 +14,7 @@
 -----------------------------------------------------------------------------
 module ArM.Types.Harm.Saga ( Saga(..)
                     , SagaFile(..)
+                    , MystConfig(..)
                     , rootDir
                     , stateSeasons
                     , advSeasons
@@ -29,6 +30,7 @@ import qualified Data.Map as M
 import ArM.Story
 import ArM.Types.Harm.Covenant
 import ArM.Types.Harm.Character
+import ArM.Types.Myst
 import ArM.DB
 
 -- |
@@ -75,6 +77,9 @@ instance HarmObject Saga where
 -- | A Saga as it is stored on file.
 -- The main purpose here is to identify all the files used for characters and
 -- other data in the saga.
+--
+-- The optional @myst@ key provides configuration for the 'myst.yml'
+-- file which is written for Jupyter Book v2; see "ArM.Types.Myst".
 data SagaFile = SagaFile 
          { title :: String
          , seasons :: [ SeasonTime ]
@@ -88,6 +93,7 @@ data SagaFile = SagaFile
          , spellFile :: String
          , weaponFile :: String
          , armourFile :: String
+         , mystConfig :: Maybe MystConfig
        }  deriving (Eq,Generic,Show)
 
 instance ToJSON SagaFile 
@@ -105,6 +111,7 @@ instance FromJSON SagaFile where
        <*> v .:? "spellFile" .!= "spells.csv"
        <*> v .:? "weaponFile" .!= "weapons.csv"
        <*> v .:? "armourFile" .!= "armour.csv"
+       <*> v .:? "myst"
 
 instance StoryObject SagaFile where
    name = title

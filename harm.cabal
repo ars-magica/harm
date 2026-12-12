@@ -197,8 +197,12 @@ common harm-deps
                        , ArM.IO
                        , ArM.IO.Read
                        , ArM.IO.Write
+                       , ArM.IO.Myst
+                       , ArM.Types.Myst
                        , ArM.Helper
                        , Data.Aeson.Generic
+                       , Data.Aeson.Yaml
+                       , Data.UUID
                        , Data.OList
                        , Data.HList
   build-depends:       cassava >= 0.5.4
@@ -223,7 +227,11 @@ test-suite harm-test
   other-modules:      Data.OList
                      , Data.HList
                      , Data.KeyPair
+                     , Data.Aeson.Yaml
+                     , Data.UUID
+                     , ArM.Types.Myst
                      , ArM.Story.Calendar
   build-depends:       QuickCheck >= 2.14
+                      , vector >= 0.13
   ghc-options:         -Wall
 

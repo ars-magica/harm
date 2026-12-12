@@ -16,6 +16,7 @@ module ArM.IO (readSaga,writeSaga) where
 
 import ArM.IO.Read
 import ArM.IO.Write
+import ArM.IO.Myst
 
 import System.Directory
 import System.FilePath
@@ -49,6 +50,7 @@ writeSaga saga = do
 
       writeSagaStates sagas
       writeSagaAnnals'  sagas
+      writeMystProject  sagas
       return () 
   where
      writeSagaAnnals' [] = error "Empty list of sagas" 

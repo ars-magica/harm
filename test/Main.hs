@@ -21,17 +21,26 @@
 -----------------------------------------------------------------------------
 module Main (main) where
 
+import Data.Char (isHexDigit)
 import Data.List (sortOn)
 import qualified Data.Aeson as Aeson
+import qualified Data.Aeson.Key as Key
+import qualified Data.Aeson.KeyMap as KM
 import qualified Data.Text as T
+import qualified Data.Text.Encoding as TE
+import qualified Data.Vector as Vector
+import qualified Data.Yaml as Yaml
 import System.Exit (exitFailure, exitSuccess)
 import Test.QuickCheck
 
 import ArM.GameRules
 import ArM.Story.Calendar
+import ArM.Types.Myst
+import Data.Aeson.Yaml
 import Data.HList
 import Data.KeyPair
 import Data.OList
+import Data.UUID
 
 -- |
 -- = Auxiliary functions
@@ -275,6 +284,101 @@ prop_keypair_show :: Bool
 prop_keypair_show = show (KeyPair "label" (IntValue 5)) == "label:\t5\n"
 
 -- |
+-- = Data.UUID
+
+-- | The name UUID has the standard 8-4-4-4-12 format, with version 5
+-- and a valid variant nibble.
+prop_uuid_format :: String -> Bool
+prop_uuid_format s = and
+    [ length u == 36
+    , map (u !!) [8, 13, 18, 23] == "----"
+    , u !! 14 == '5'
+    , u !! 19 `elem` ("89ab" :: String)
+    , all isHexDigit (filter (/= '-') u)
+    ]
+  where u = uuidFromName s
+
+-- | Distinct names give distinct UUIDs.
+prop_uuid_injective :: Property
+prop_uuid_injective =
+    forAll ((,) <$> genString <*> genString) $ \(a, b) ->
+        a == b || uuidFromName a /= uuidFromName b
+
+-- |
+-- = Data.Aeson.Yaml
+
+-- | A generator for aeson values, limited to strings that are safe
+-- in YAML and JSON.
+genScalarValue :: Gen Aeson.Value
+genScalarValue = oneof
+    [ Aeson.String . T.pack <$> genString
+    , Aeson.Bool <$> arbitrary
+    , Aeson.Number . fromIntegral <$> (arbitrary :: Gen Int)
+    , pure Aeson.Null ]
+
+genValue :: Gen Aeson.Value
+genValue = sized $ \n ->
+    if n <= 1 then genScalarValue else frequency
+        [ (3, genScalarValue)
+        , (2, Aeson.Array . Vector.fromList
+                <$> listOf (resize (n `div` 3) genValue))
+        , (2, Aeson.Object . KM.fromList
+                <$> listOf (resize (n `div` 3) genEntry))
+        ]
+
+-- | One key/value pair for a generated object.
+genEntry :: Gen (Key.Key, Aeson.Value)
+genEntry = do
+    k <- genString
+    v <- genValue
+    return (Key.fromString k, v)
+
+-- | Parse a YAML document and compare it with the expected value.
+yamlParsesTo :: String -> Aeson.Value -> Bool
+yamlParsesTo doc expect =
+    either (const Nothing) Just
+        (Yaml.decodeEither' (TE.encodeUtf8 (T.pack doc)))
+    == Just expect
+
+-- | The emitted YAML parses back to the same value.
+prop_yaml_roundtrip :: Property
+prop_yaml_roundtrip = forAll genValue $ \v ->
+    emitYaml [("root", fromValue v)] `yamlParsesTo`
+        Aeson.Object (KM.fromList [(Key.fromString "root", v)])
+
+-- | Strings which need escaping survive the round trip.
+prop_yaml_escapes :: Bool
+prop_yaml_escapes = all roundtrip
+    [ "a\"b", "back\\slash", "line\nbreak", "tab\there"
+    , "123", "true", "null", "", "- dash", "colon: space" ]
+  where
+    roundtrip s = emitYaml [("x", YString s)] `yamlParsesTo`
+        Aeson.Object (KM.fromList [(Key.fromString "x", Aeson.String (T.pack s))])
+
+-- |
+-- = ArM.Types.Myst
+
+-- | The myst section is split into project, site, and other entries.
+prop_myst_parse :: Bool
+prop_myst_parse = case Aeson.decode sampleDoc of
+    Just (MystConfig (Just p) (Just s) o) -> and
+        [ KM.member (Key.fromString "id") p
+        , KM.member (Key.fromString "template") s
+        , KM.member (Key.fromString "exports") o
+        , not (KM.member (Key.fromString "project") o)
+        , not (KM.member (Key.fromString "site") o) ]
+    _ -> False
+  where
+    sampleDoc = Aeson.encode $ Aeson.Object $ KM.fromList
+        [ kv "project" $ Aeson.Object $ KM.fromList
+            [ kv "id" (str "uuid"), kv "keywords" (str "test") ]
+        , kv "site" $ Aeson.Object $ KM.fromList
+            [ kv "template" (str "book-theme") ]
+        , kv "exports" (Aeson.Array Vector.empty) ]
+    kv k v = (Key.fromString k, v)
+    str = Aeson.String . T.pack
+
+-- |
 -- = Test runner
 
 tests :: [(String, Property)]
@@ -308,6 +412,11 @@ tests =
     , ("Data.KeyPair: JSON round trip", property prop_keypair_roundtrip)
     , ("Data.KeyPair: object values round trip", property prop_keypair_objectvalues)
     , ("Data.KeyPair: show format", property prop_keypair_show)
+    , ("Data.UUID: name UUID format", property prop_uuid_format)
+    , ("Data.UUID: distinct names give distinct UUIDs", property prop_uuid_injective)
+    , ("Data.Aeson.Yaml: emitted YAML parses back", property prop_yaml_roundtrip)
+    , ("Data.Aeson.Yaml: strings are escaped", property prop_yaml_escapes)
+    , ("ArM.Types.Myst: parsing the myst section", property prop_myst_parse)
     ]
 
 runTest :: (String, Property) -> IO Bool

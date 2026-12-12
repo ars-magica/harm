@@ -47,3 +47,32 @@ these are not used at present.  The only use case supported is the
 generation of web pages (markdown) from a collection of files defined
 by the saga file specified by `-s`.
 
+## Jupyter Book
+
+The output is a complete Jupyter Book v2 (MyST MD) project.  In
+addition to the markdown pages, `harm` writes a `myst.yml` project file
+in the root output directory, with a table of contents covering the
+index page, the annals, and every season with its character, covenant,
+and library sheets.  The book can be built with `jupyter book build` or
+`myst build` run in the output directory.
+
+The `myst.yml` file can be configured from the saga file, using the
+optional `myst` key:
+
+```yaml
+myst:
+  project:
+    keywords:
+      - Ars Magica
+    github: https://github.com/ars-magica/harm
+  site:
+    template: book-theme
+```
+
+Entries under `project` and `site` are merged into the corresponding
+sections of `myst.yml`, overriding the keys which harm generates
+(`project.id`, `project.title`, `project.toc`, and `site.template`);
+any other keys are copied to the top level of `myst.yml`.  See the
+`ArM.Types.Myst` module for details and `Data/hibernia.yaml` for an
+example.
+
