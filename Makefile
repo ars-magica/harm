@@ -11,7 +11,7 @@ O=--allow-newer=base --allow-newer=template-haskell
 run: .force
 	cabal run harm  $O
 test: .force
-	cabal run yamltest $O
+	cabal test $O
 
 repl: .force
 	cabal repl harm $O

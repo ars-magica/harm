@@ -215,3 +215,15 @@ executable harm
     -threaded
     "-with-rtsopts=-N -s -hT -i0.1"
 
+test-suite harm-test
+  import:             deps
+  type:               exitcode-stdio-1.0
+  main-is:            test/Main.hs
+  hs-source-dirs:     ./src, ./test
+  other-modules:      Data.OList
+                     , Data.HList
+                     , Data.KeyPair
+                     , ArM.Story.Calendar
+  build-depends:       QuickCheck >= 2.14
+  ghc-options:         -Wall
+

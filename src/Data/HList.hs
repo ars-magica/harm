@@ -63,8 +63,8 @@ appendToHList ys (HList s xs) = HList s (xs++ys)
 
 
 -- | Convert a 'HList' to an 'OList'.
--- This aims to make `fromHList . indentHList` and `indentOList . fromHList`
--- equivalent.
+-- This is consistent with `indentHList`, which is equivalent to
+-- `indentOList . fromHList` also for the empty 'HList'.
 fromHList :: HList -> OList
 fromHList (HList "" []) = OList []
 fromHList (HList x []) = OString x
@@ -85,9 +85,14 @@ isEmptyHList (HList "" []) = True
 isEmptyHList _ = False
 
 
--- | Render an OList as a hierarchical markdown list
+-- | Render an OList as a hierarchical markdown list.
+-- The empty 'HList' renders as an empty 'OList', so that
+-- `indentHList` is equivalent to `indentOList . fromHList` in all
+-- cases, including the degenerate one.
 indentHList :: HList -> OList
-indentHList = fromHList . indentHList' "+ "
+indentHList h
+    | isEmptyHList h = OList []
+    | otherwise = fromHList $ indentHList' "+ " h
 
 indentHList' :: String -> HList -> HList
 indentHList' s (HList x ys) = HList x' ys'

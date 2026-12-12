@@ -28,7 +28,8 @@ __pycache__
 log
 test.md
 *.pdf
-test
+/test/*
+!/test/Main.hs
 *.log
 charactersheet.*
 *.diff
