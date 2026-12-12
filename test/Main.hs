@@ -37,6 +37,7 @@ import ArM.GameRules
 import ArM.Story.Calendar
 import ArM.Types.Myst
 import Data.Aeson.Yaml
+import Data.Aeson.YamlPos
 import Data.HList
 import Data.KeyPair
 import Data.OList
@@ -381,6 +382,85 @@ prop_myst_parse = case Aeson.decode sampleDoc of
     str = Aeson.String . T.pack
 
 -- |
+-- = Data.Aeson.YamlPos
+
+-- | YAML sample in the block style used by the harm data files,
+-- exercising nested mappings, sequences at the same indentation as
+-- their parent key, sequence items with a mapping starting on the
+-- dash line, multi-line quoted scalars, and block scalars.
+yamlPosSample :: String
+yamlPosSample = unlines
+    [ "title: Sample Saga"
+    , "design:"
+    , "- season: Spring 1220"
+    , "  reads:"
+    , "    book: RootHerbam"
+    , "    quote: \"a multi-"
+    , "      line quote\""
+    , "  changes:"
+    , "  - art: Mentem"
+    , "    xp: 13"
+    , "- season: Summer 1220"
+    , "  note: >"
+    , "    folded text"
+    , "  answer: 42"
+    ]
+
+-- | The error path of an aeson message is parsed into segments.
+prop_yamlpos_parseAesonPath :: Bool
+prop_yamlpos_parseAesonPath =
+    parseAesonPath "Error in $.design[1].answer: expected Number"
+        == Just ( [Key "design", Idx 1, Key "answer"]
+                 , "expected Number" )
+
+-- | Parsed paths render back in the aeson format.
+prop_yamlpos_showSegs :: Bool
+prop_yamlpos_showSegs = case parseAesonPath msg of
+    Just (segs, _) -> showSegs segs == "$.design[0].changes[1].xp"
+    Nothing -> False
+  where msg = "Error in $.design[0].changes[1].xp: bad value"
+
+-- | The failing field can be extracted from aeson error messages.
+prop_yamlpos_aesonField :: Bool
+prop_yamlpos_aesonField =
+       aesonField "key \"book\" not found" == Just "book"
+    && aesonField "failed to parse field labtext: whatever" == Just "labtext"
+    && aesonField "some other message" == Nothing
+
+-- | Paths resolve to the line of the value in the source text.
+prop_yamlpos_pathLine :: Bool
+prop_yamlpos_pathLine =
+       yamlPathLine yamlPosSample [Key "title"] == Just 1
+    && yamlPathLine yamlPosSample [Key "design", Idx 0, Key "reads", Key "book"]
+        == Just 5
+    && yamlPathLine yamlPosSample [Key "design", Idx 1, Key "answer"]
+        == Just 14
+
+-- | Paths into sequences at the parent indentation and into mappings
+-- starting on the dash line resolve correctly.
+prop_yamlpos_sameIndentSeq :: Bool
+prop_yamlpos_sameIndentSeq =
+       yamlPathLine yamlPosSample [Key "design", Idx 0, Key "changes", Idx 0, Key "art"]
+        == Just 9
+    && yamlFieldLine yamlPosSample [Key "design", Idx 0, Key "changes", Idx 0] "xp"
+        == Just 10
+
+-- | Multi-line quoted scalars and block scalars are skipped.
+prop_yamlpos_skipScalars :: Bool
+prop_yamlpos_skipScalars =
+       yamlPathLine yamlPosSample [Key "design", Idx 0, Key "changes"]
+        == Just 9
+    && yamlPathLine yamlPosSample [Key "design", Idx 1, Key "note"]
+        == Just 12
+
+-- | Paths that do not exist give Nothing, not a wrong line.
+prop_yamlpos_missingPath :: Bool
+prop_yamlpos_missingPath =
+       yamlPathLine yamlPosSample [Key "nokey"] == Nothing
+    && yamlPathLine yamlPosSample [Key "design", Idx 5] == Nothing
+    && yamlFieldLine yamlPosSample [Key "design", Idx 0] "nokey" == Nothing
+
+-- |
 -- = Test runner
 
 tests :: [(String, Property)]
@@ -419,6 +499,13 @@ tests =
     , ("Data.Aeson.Yaml: emitted YAML parses back", property prop_yaml_roundtrip)
     , ("Data.Aeson.Yaml: strings are escaped", property prop_yaml_escapes)
     , ("ArM.Types.Myst: parsing the myst section", property prop_myst_parse)
+    , ("Data.Aeson.YamlPos: aeson error paths are parsed", property prop_yamlpos_parseAesonPath)
+    , ("Data.Aeson.YamlPos: paths render back in aeson format", property prop_yamlpos_showSegs)
+    , ("Data.Aeson.YamlPos: failing field is extracted", property prop_yamlpos_aesonField)
+    , ("Data.Aeson.YamlPos: paths resolve to source lines", property prop_yamlpos_pathLine)
+    , ("Data.Aeson.YamlPos: same-indent sequences resolve", property prop_yamlpos_sameIndentSeq)
+    , ("Data.Aeson.YamlPos: quoted and block scalars are skipped", property prop_yamlpos_skipScalars)
+    , ("Data.Aeson.YamlPos: missing paths give Nothing", property prop_yamlpos_missingPath)
     ]
 
 runTest :: (String, Property) -> IO Bool

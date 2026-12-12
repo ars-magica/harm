@@ -202,6 +202,7 @@ common harm-deps
                        , ArM.Helper
                        , Data.Aeson.Generic
                        , Data.Aeson.Yaml
+                       , Data.Aeson.YamlPos
                        , Data.UUID
                        , Data.OList
                        , Data.HList
@@ -228,6 +229,7 @@ test-suite harm-test
                      , Data.HList
                      , Data.KeyPair
                      , Data.Aeson.Yaml
+                     , Data.Aeson.YamlPos
                      , Data.UUID
                      , ArM.Types.Myst
                      , ArM.Story.Calendar
