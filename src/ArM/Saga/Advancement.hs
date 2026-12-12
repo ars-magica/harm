@@ -198,28 +198,42 @@ stepCovenFolk ctx = covenMap f ctx
 
 -- | Update characters to reflect covenant affiliation
 stepMembership :: AdvContext -> Saga -> Saga
-stepMembership _ st = st { characters = ch }
-     where ch = updateMembership ch' $ M.elems $ covenants st
-           clear x = x { memberOf = Nothing }
-           ch' = M.map clear $ characters st
+stepMembership _ st = st { characters = ch, covenants = cvs }
+     where clear x = x { memberOf = Nothing }
+           ch0 = M.map clear $ characters st
+           (ch, cvs) = foldl f (ch0, covenants st) $ M.toList $ covenants st
+           f (ch', cvs') (k, x)
+              = ( updateMembership ch' (covenFolkID x) (harmKey x)
+                , M.adjust (addValidationCov $ badCovenFolk x) k cvs' )
 
--- | For each covenant in the list, update all its covenfolk with new `memberOf`
--- value.
-updateMembership :: M.Map String Character -> [Covenant] -> M.Map String Character
-updateMembership ch [] = ch
-updateMembership ch (x:xs) = updateMembership (updateMembership' ch y i) xs
-      where y = covenFolkID x
-            i = harmKey x
+-- | Validation errors for covenfolk keys that are not characters.
+badCovenFolk :: Covenant -> [ Validation ]
+badCovenFolk x = [ ValidationError
+                     ("Non-character key in covenfolk list: " ++ show k)
+                 | k <- covenFolkID x, not (isCharacterKey k) ]
+    where isCharacterKey (CharacterKey _) = True
+          isCharacterKey _ = False
 
-updateMembership' :: M.Map String Character -> [ HarmKey ] -> HarmKey
+-- | Add validation messages to a covenant.  A covenant without a
+-- current advancement, where there is nothing to attach the
+-- messages to, is left alone.
+addValidationCov :: [ Validation ] -> Covenant -> Covenant
+addValidationCov [] c = c
+addValidationCov vs c = addCovenantValidation vs c
+
+-- | Update all covenfolk of one covenant with new `memberOf` value.
+updateMembership :: M.Map String Character -> [ HarmKey ] -> HarmKey
+                 -> M.Map String Character
+updateMembership ch [] _ = ch
+updateMembership ch (k:ks) ck = updateMembership ch' ks ck
+    where ch' = updateMembership' ch k ck
+
+-- | Update one covenfolk with new `memberOf` value; keys that are
+-- not characters are reported by `badCovenFolk` and ignored here.
+updateMembership' :: M.Map String Character -> HarmKey -> HarmKey
                   -> M.Map String Character
-updateMembership' ch [] _ = ch
-updateMembership' ch (CharacterKey k:ks) ck = updateMembership' ch' ks ck
-    where ch' = M.adjust (updateCharMembership ck) k ch
-updateMembership' _ (_:ks) ck = updateMembership' ch'  ks ck
-    where ch' = error "Non-character key for covenfolk"
-    -- The error could have been put as a Validation, but then we would
-    -- have to rewrite the functions to have a covenant to put it into.
+updateMembership' ch (CharacterKey k) ck = M.adjust (updateCharMembership ck) k ch
+updateMembership' ch _ _ = ch
 
 -- | Update the `memberOf` attribute of a `Character` object.
 updateCharMembership :: HarmKey -> Character -> Character
