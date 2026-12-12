@@ -43,54 +43,20 @@ module ArM.Trait.Possession ( -- * Posessions
                             , LabText(..)
                             , wrapBooks
                             , textLevel
-                            -- * Unused -- to be reviewed
-                            , toPossession
                             , isTractatus
                             -- * The central book database
                             , resolveBookRef
                             ) where
 
-import ArM.Story
 import ArM.Trait.Trait
 import ArM.Trait.SpellRecord
 
 import Data.List ( intercalate )
 import qualified Data.Map as M
 
--- import GHC.Generics
-import Data.Aeson
-import Data.Aeson.Key
-import Data.Text.Lazy                            ( fromStrict, unpack )
-import Control.Monad
-import Control.Applicative ((<|>))
 import Data.Maybe
 
 import ArM.Debug.Trace
-
--- | A 'RawPossession' distinguishes between different kinds of possession,
--- representing easier syntax patterns for the YAML files.
--- It is was introduced to simplify parsing, but is not currently used.
-data RawPossession = CompositeItem Possession 
-                   | SimpleBook Book
-                   | SimpleItem String
-    deriving (Show)
-
-
-instance ToJSON RawPossession where
-    toJSON (CompositeItem ob) = object [(fromString "item",toJSON ob)]
-    toJSON (SimpleBook ob) = object [(fromString "book",toJSON ob)]
-    toJSON (SimpleItem ob) = toJSON ob
-
-instance FromJSON RawPossession where
-    parseJSON (String t) = pure $ SimpleItem (unpack (fromStrict t)) 
-    parseJSON (Object v) = (CompositeItem <$> v .: "item") 
-                         <|> (SimpleBook <$> v .: "book")
-    parseJSON _ = mzero
-
-toPossession :: RawPossession -> Possession
-toPossession (CompositeItem ob) = ob
-toPossession (SimpleBook ob) = wrapBook ob
-toPossession (SimpleItem st) = setName st defaultPossession
 
 -- | Advance an enchantment by adding new effects to greater invested devices
 -- or attunenemnts and vis preparation to talismans.
