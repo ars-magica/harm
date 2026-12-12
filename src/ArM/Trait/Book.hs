@@ -19,20 +19,16 @@ module ArM.Trait.Book (
          BookStats(..)
          , Book(..)
          , defaultBook
-         -- * CSV Reading
-         , readBookCSV
+         -- * Reading from File
+         , readBookFile
        ) where
 
 import ArM.Story
 import ArM.Trait.TraitKey
 import ArM.Helper
-import qualified ArM.Trait.RawBook as IB
-
-import ArM.Debug.Trace
+import Data.Aeson.Generic (readObject)
 
 import Data.Maybe
-import Data.Text       (splitOn, unpack, pack)
-import Text.Read             (readMaybe)
 
 import GHC.Generics
 import Data.Aeson
@@ -125,7 +121,8 @@ instance FromJSON Book where
         <*> v .:? "language"
         <*> v .:? "count"  .!= 1
 
--- | A default book object, providing defaults for fields not available in the CSV format.
+-- | A default book object, providing defaults for fields not
+-- available in the data files.
 defaultBook :: Book
 defaultBook = Book
      { bookID = ""
@@ -139,56 +136,13 @@ defaultBook = Book
      , bookLanguage = Nothing
      , bookCount = 1 }
 
--- * CSV Reading
+-- * Reading from File
 
--- | Translate from the `RawBook` format used by the CSV parser to
--- the `Book` format.
-fromRawBook :: IB.RawBook -> Book
-fromRawBook rb =
-      defaultBook { bookID = IB.key  rb
-                , bookTitle = IB.title rb
-                , bookStats = [ makeBookStats (IB.traittype rb) (IB.trait rb) (IB.stats rb) ]
-                , bookAuthor = IB.creator rb
-                , bookAnnotation = [ IB.comment rb ]
-                , bookCount = IB.copies rb
-                , bookLanguage = Just $ IB.language rb
-                }
-
--- | Parse the given file and return a list of books.
-readBookCSV :: String -> IO [Book]
-readBookCSV fn = IB.readBookCSV fn >>= return . map fromRawBook
-
--- * CSV helpers
-
-readStats :: String -> (Maybe Int, Maybe Int)
-readStats "" = trace "empty book stats" (Nothing, Nothing)
-readStats "Spell" = trace "empty book stats" (Nothing, Nothing)
-readStats (' ':xs) = readStats xs
-readStats ('Q':xs) = (Nothing, Just $ readMaybeInt xs)
-readStats ('L':xs) = (mhead ys, ql ys)
-        where ys = map ( readMaybeInt . unpack ) $ splitOn "Q" $ pack xs
-              ql (_:x:_) = Just x
-              ql _ = Nothing
-readStats x = trace ( "no parse: " ++ x ) (Nothing, Nothing)
-
-readMaybeInt :: String -> Int
-readMaybeInt = fromMaybe (-1) . readMaybe
-
-readTopic :: String -> String -> TraitKey
-readTopic x y = readTopic' (trim x) (trim y)
-readTopic' :: String -> String -> TraitKey
-readTopic' "Art" y  = ArtKey y
-readTopic' "Ability" y  = AbilityKey y
-readTopic' _ y  = AbilityKey $ trim y
-
-
-makeBookStats :: String   -- ^ trait type
-              -> String   -- ^ trait label
-              -> String   -- ^ Stat String
-              -> BookStats -- ^ Book stat object
-makeBookStats x y z = BookStats
-         { topic =  readTopic x y
-         , quality = q
-         , bookLevel = l
-         , reread = 1
-         } where (l,q) = readStats z
+-- | Read a list of books from a YAML or JSON file.
+readBookFile :: String -- ^ filename
+             -> IO [Book]
+readBookFile fn = do
+    r <- readObject fn
+    case r of
+        Nothing -> error ("Failed to read book database file: " ++ fn)
+        Just bs -> return bs

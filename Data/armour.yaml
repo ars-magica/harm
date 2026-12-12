@@ -1,0 +1,43 @@
+# Armour table for harm.
+# See the Armour type in ArM.Trait.Weapon for the fields.
+
+- name: "Chain Mail (full)"
+  protection: 9
+  load: 6
+  cost: "Exp."
+- name: "Chain Mail (partial)"
+  protection: 6
+  load: 4
+  cost: "Exp."
+- name: "Heavy Leather (partial)"
+  protection: 2
+  load: 3
+  cost: "Inexp."
+- name: "Leather Scale (full)"
+  protection: 5
+  load: 5
+  cost: "Std."
+- name: "Leather Scale (partial)"
+  protection: 3
+  load: 3
+  cost: "Std."
+- name: "Metal Reinf Leather (full)"
+  protection: 4
+  load: 4
+  cost: "Std."
+- name: "Metal Reinf Leather (partial)"
+  protection: 2
+  load: 2
+  cost: "Std."
+- name: "Metal Scale (full)"
+  protection: 7
+  load: 7
+  cost: "Std."
+- name: "Metal Scale (partial)"
+  protection: 4
+  load: 4
+  cost: "Std."
+- name: "Quilted/Fur (partial)"
+  protection: 1
+  load: 2
+  cost: "Inexp."

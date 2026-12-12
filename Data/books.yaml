@@ -1,0 +1,429 @@
+# Book database for harm.
+# See the Book type in ArM.Trait.Book for the fields.
+
+- bookID: "CreoL15Q14"
+  title: "Growing, Healing, and Creation"
+  stats:
+  - topic:
+      art: "Creo"
+    level: 15
+    quality: 14
+    reread: 1
+  creator: ""
+  comment:
+  - ""
+  language: ""
+  count: 1
+- bookID: "IntellegoL15Q13"
+  title: " Investigatione"
+  stats:
+  - topic:
+      art: "Intellego"
+    level: 15
+    quality: 13
+    reread: 1
+  creator: "Perceptivus of Guernicus"
+  comment:
+  - ""
+  language: ""
+  count: 1
+- bookID: "RootMuto"
+  title: " Transitiones "
+  stats:
+  - topic:
+      art: "Muto"
+    level: 6
+    quality: 20
+    reread: 1
+  creator: ""
+  comment:
+  - " Root of the art "
+  language: ""
+  count: 1
+- bookID: "RegoL10Q13"
+  title: " The Kingly Art "
+  stats:
+  - topic:
+      art: "Rego"
+    level: 10
+    quality: 13
+    reread: 1
+  creator: "Etimarian ex Tremere"
+  comment:
+  - " "
+  language: ""
+  count: 1
+- bookID: "RootRego"
+  title: " Wizard in Charge "
+  stats:
+  - topic:
+      art: "Rego"
+    level: 7
+    quality: 19
+    reread: 1
+  creator: "Reginius Savus ex Bonisagus"
+  comment:
+  - " Root of the art "
+  language: ""
+  count: 1
+- bookID: "AnimalL15Q14"
+  title: " The Beings of Eden "
+  stats:
+  - topic:
+      art: "Animal"
+    level: 15
+    quality: 14
+    reread: 1
+  creator: "Victoria of Merinita"
+  comment:
+  - " "
+  language: ""
+  count: 1
+- bookID: "AquamL7Q18"
+  title: "The Element of Water"
+  stats:
+  - topic:
+      art: "Aquam"
+    level: 7
+    quality: 18
+    reread: 1
+  creator: ""
+  comment:
+  - "Root of the art"
+  language: ""
+  count: 1
+- bookID: "AuramL6Q19"
+  title: " The Element of Air "
+  stats:
+  - topic:
+      art: "Auram"
+    level: 6
+    quality: 19
+    reread: 1
+  creator: "Tempestina of Merinita"
+  comment:
+  - " Root of the art "
+  language: ""
+  count: 1
+- bookID: "RootCorpus"
+  title: " The Basics of the Human Body "
+  stats:
+  - topic:
+      art: "Corpus"
+    level: 6
+    quality: 21
+    reread: 1
+  creator: "Hipolyta of Bonisagus"
+  comment:
+  - " Root of the art "
+  language: ""
+  count: 1
+- bookID: "CorpusQ11Bonaventure"
+  title: " Motion of Man "
+  stats:
+  - topic:
+      art: "Corpus"
+    quality: 11
+    reread: 1
+  creator: "Bonaventure of Mercere"
+  comment:
+  - " Tractatus "
+  language: ""
+  count: 1
+- bookID: "CorpusQ9Sebastian"
+  title: " Some more thoughts on the body "
+  stats:
+  - topic:
+      art: "Corpus"
+    quality: 9
+    reread: 1
+  creator: "Sebastian ex Bonisagus"
+  comment:
+  - " Tractatus "
+  language: ""
+  count: 1
+- bookID: "RootHerbam"
+  title: "Roots First"
+  stats:
+  - topic:
+      art: "Herbam"
+    level: 6
+    quality: 21
+    reread: 1
+  creator: "Horatio of Bonisagus"
+  comment:
+  - "Root of the art.  Written by a Diedne magus, this book was saved during the Schism book, and a clever magus recognising its quality rebound it with a false cover sheet. It was widely copied and distributed and gained a reputation as a Root of the Art, and nobody seems to know its dark secret."
+  language: ""
+  count: 1
+- bookID: "RootIgnem"
+  title: " Burning for Beginners "
+  stats:
+  - topic:
+      art: "Ignem"
+    level: 8
+    quality: 15
+    reread: 1
+  creator: "Elaine of Flambeau"
+  comment:
+  - " Root of the art "
+  language: ""
+  count: 1
+- bookID: "IgnemQ12Sakratus"
+  title: " Passion for Fire "
+  stats:
+  - topic:
+      art: "Ignem"
+    quality: 12
+    reread: 1
+  creator: "Sakratus ex Flambau"
+  comment:
+  - "Traded from Lambaird."
+  language: ""
+  count: 1
+- bookID: "RootImaginem"
+  title: "Appearances"
+  stats:
+  - topic:
+      art: "Imaginem"
+    level: 7
+    quality: 19
+    reread: 1
+  creator: "Apparatia of Jerbiton"
+  comment:
+  - " Root of the art "
+  language: ""
+  count: 1
+- bookID: "MentemL16Q13"
+  title: " The Mind's Eye "
+  stats:
+  - topic:
+      art: "Mentem"
+    level: 16
+    quality: 13
+    reread: 1
+  creator: "Sophia of Jerbiton"
+  comment:
+  - ""
+  language: ""
+  count: 1
+- bookID: "MentemQ14Maine"
+  title: " Hibernian Musings on the Hermetic Arts - Volume 8 Mentem "
+  stats:
+  - topic:
+      art: "Mentem"
+    quality: 14
+    reread: 1
+  creator: "Maine Chleitigh ex Bonisagus"
+  comment:
+  - " "
+  language: ""
+  count: 1
+- bookID: "TerramL11Q10"
+  title: " Artful Support to Mining "
+  stats:
+  - topic:
+      art: "Terram"
+    level: 11
+    quality: 10
+    reread: 1
+  creator: "Concetta ex Verditius"
+  comment:
+  - " "
+  language: ""
+  count: 1
+- bookID: "RootTerram"
+  title: " Grounding "
+  stats:
+  - topic:
+      art: "Terram"
+    level: 8
+    quality: 15
+    reread: 1
+  creator: "Agustus Terranus of Guernicus"
+  comment:
+  - " Root of the art "
+  language: ""
+  count: 1
+- bookID: "VimQ9Serafinus"
+  title: " Musings from the Edge of Twilight "
+  stats:
+  - topic:
+      art: "Vim"
+    quality: 9
+    reread: 1
+  creator: "Serafinus of Criamon"
+  comment:
+  - " "
+  language: ""
+  count: 1
+- bookID: "MagicTheoryL5Q12"
+  title: " New omnibus after Bonisagus "
+  stats:
+  - topic:
+      ability: "Magic Theory"
+    level: 5
+    quality: 12
+    reread: 1
+  creator: "Unknown"
+  comment:
+  - " "
+  language: ""
+  count: 1
+- bookID: "MaineMT"
+  title: " Magic Theory in Relation to Talisman "
+  stats:
+  - topic:
+      ability: "Magic Theory"
+    quality: 14
+    reread: 1
+  creator: "Maine Chleitigh ex Bonisagus"
+  comment:
+  - "  "
+  language: ""
+  count: 1
+- bookID: "MT12Ibhan1"
+  title: "Magic Theory in relation to scribing hermetic documents"
+  stats:
+  - topic:
+      ability: "Magic Theory"
+    quality: 12
+    reread: 1
+  creator: "Ibhan the scribe"
+  comment:
+  - "  "
+  language: ""
+  count: 1
+- bookID: "MT12Ibhan2"
+  title: "Laboratories, Familiars and Apprentices"
+  stats:
+  - topic:
+      ability: "Magic Theory"
+    quality: 12
+    reread: 1
+  creator: "Ibhan the scribe"
+  comment:
+  - "  "
+  language: ""
+  count: 1
+- bookID: "KalliasQ11Finesse"
+  title: " Fundamental Fast Casting"
+  stats:
+  - topic:
+      ability: "Finesse"
+    quality: 11
+    reread: 1
+  creator: "Kallias of Tremere"
+  comment:
+  - "Published only in 1209, one of the earliest works of the young Kallias, the noted Spell Master author of House Tremere. This copy is badly damaged, a gift Lucas brought with him from Lambaird."
+  language: ""
+  count: 1
+- bookID: "ElainePenetration2"
+  title: "Fire through the Parma "
+  stats:
+  - topic:
+      ability: "Penetration"
+    quality: 11
+    reread: 1
+  creator: "Elaine of Flambeau"
+  comment:
+  - ""
+  language: ""
+  count: 1
+- bookID: "CodeQ11Caelus"
+  title: " Wizard's War.  The Most Notable Cases. "
+  stats:
+  - topic:
+      ability: "Code of Hermes"
+    quality: 11
+    reread: 1
+  creator: "Caelus of Flambeau"
+  comment:
+  - "With a dedication to Lugardis from her pater,Justitiaan of Magvillus, dated 1158"
+  language: " "
+  count: 1
+- bookID: ""
+  title: " The Calamity of Mann "
+  stats:
+  - topic:
+      ability: "Isle of Mann Lore"
+    quality: 6
+    reread: 1
+  creator: "Uther Aix ex Tytalus"
+  comment:
+  - "Uther Aix was the one surviving magus from the last attempt to found a covenant on the Isle of Mann. He wrote down the little he got a chance to see on the island. The last chapter is, unsurprisingly, an apocalyptic horror story. This last chapter is quite a good read, just not very educational.  Evidently, Uther was a better storyteller than teacher."
+  language: ""
+  count: 1
+- bookID: "inventione"
+  title: " De inventione                         "
+  stats:
+  - topic:
+      ability: "Artes Liberales"
+    quality: 14
+    reread: 1
+  creator: "Priscian"
+  comment:
+  - "Comprised of three tractatus of the same quality - Cherished item"
+  language: ""
+  count: 1
+- bookID: ""
+  title: " "
+  stats:
+  - topic:
+      ability: "Artes Liberales"
+    quality: 6
+    reread: 1
+  creator: ""
+  comment:
+  - " "
+  language: ""
+  count: 1
+- bookID: ""
+  title: " The Bible                     "
+  stats:
+  - topic:
+      ability: "Church Lore"
+    level: 3
+    quality: 3
+    reread: 1
+  creator: "Various Authors"
+  comment:
+  - "              "
+  language: ""
+  count: 1
+- bookID: ""
+  title: "                                 "
+  stats:
+  - topic:
+      ability: "Intrigue"
+    quality: 9
+    reread: 1
+  creator: ""
+  comment:
+  - "              "
+  language: ""
+  count: 1
+- bookID: "LeadershipQ6"
+  title: "                                 "
+  stats:
+  - topic:
+      ability: "Leadership"
+    quality: 6
+    reread: 1
+  creator: ""
+  comment:
+  - "              "
+  language: ""
+  count: 1
+- bookID: "MedicineL3Q12"
+  title: " Causes And Cures (Causae Et Curae)"
+  stats:
+  - topic:
+      ability: "Medicine"
+    level: 3
+    quality: 12
+    reread: 1
+  creator: "Hildegard von Bingen"
+  comment:
+  - ""
+  language: ""
+  count: 1

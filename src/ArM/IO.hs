@@ -6,9 +6,8 @@
 -- Maintainer  :  hg+gamer@schaathun.net
 -- Description :  High-level functions to parse ArMChar files and generate markdown sheets.
 --
--- Some objects, like the weapon and armour databases, are stored in
--- CSV, others in JSON or YAML, including the Spell Database,
--- Characters, and Covenants.
+-- All input files are in YAML or JSON format, including the spell,
+-- weapon, and armour databases, the characters, and the covenants.
 --
 -- The submodules ArM.IO.* provide technical documentation for the
 -- constituent functions.  

@@ -20,7 +20,7 @@ design:
       - name: Castle
         cost: -3
   - type: Build Points
-    bookcsv: Data/books.csv
+    bookFile: Data/books.yaml
     acquired:
     - staff: labourer
       count: 3

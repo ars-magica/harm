@@ -107,7 +107,7 @@ module ArM.Trait (
          , LabText(..)
          , wrapBooks
          , textLevel
-         , readBookCSV
+         , readBookFile
          , isTractatus
 
          -- * Weapon

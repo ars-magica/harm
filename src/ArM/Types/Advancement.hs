@@ -436,11 +436,11 @@ data CovAdvancement = CovAdvancement
      , bhChanges :: [ VF ]
      , joining :: [ HarmKey ]
      , leaving :: [ HarmKey ]
-     , bookcsv :: Maybe String
+     , bookFile :: Maybe String
      , acquired :: [ Possession ]
      , lost :: [ Possession ]
      , caType :: String
-     } 
+     }
    deriving (Eq,Generic,Show)
 
 
@@ -458,7 +458,7 @@ instance FromJSON CovAdvancement where
         <*> v `parseCollapsedList` "boonhook" 
         <*> fmap ( map CharacterKey ) ( v `parseCollapsedList` "joining" )
         <*> fmap ( map CharacterKey ) ( v `parseCollapsedList` "leaving" )
-        <*> v .:? "bookcsv"
+        <*> v .:? "bookFile"
         <*> v `parseCollapsedList` "acquired"
         <*> v `parseCollapsedList` "lost"
         <*> v .:? "type" .!= "In Game"
@@ -475,7 +475,7 @@ instance ContractAdvancement CovAdvancement where
      , bhChanges = bhChanges aa ++ bhChanges ad
      , joining = joining aa ++ joining ad
      , leaving = leaving aa ++ leaving ad
-     , bookcsv = bookcsv aa
+     , bookFile = bookFile aa
      , acquired = acquired aa ++ acquired ad
      , lost = lost aa ++ lost ad
      , caType = caType aa

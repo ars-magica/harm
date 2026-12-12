@@ -39,8 +39,24 @@ data Armour = Armour
     , armourCost :: String
     } deriving ( Show, Ord, Eq, Generic )
 
-instance FromJSON Weapon 
-instance ToJSON Weapon 
-instance FromJSON Armour 
-instance ToJSON Armour 
+instance FromJSON Weapon where
+    parseJSON = withObject "Weapon" $ \v -> Weapon
+        <$> v .:? "name" .!= ""
+        <*> v .:? "ability" .!= ""
+        <*> v .:? "init" .!= 0
+        <*> v .:? "atk"
+        <*> v .:? "def"
+        <*> v .:? "dam"
+        <*> v .:? "str"
+        <*> v .:? "range"
+        <*> v .:? "load" .!= 0
+        <*> v .:? "cost" .!= "N/A"
+instance ToJSON Weapon
+instance FromJSON Armour where
+    parseJSON = withObject "Armour" $ \v -> Armour
+        <$> v .:? "name" .!= ""
+        <*> v .:? "load" .!= 0
+        <*> v .:? "protection" .!= 0
+        <*> v .:? "cost" .!= "N/A"
+instance ToJSON Armour
 

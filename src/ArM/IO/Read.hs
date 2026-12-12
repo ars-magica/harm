@@ -18,8 +18,6 @@ module ArM.IO.Read (
 import Data.Aeson (FromJSON)
 import Data.Aeson.Generic (readObject)
 
-import Data.Maybe 
-
 import ArM.Story
 import ArM.Saga
 import ArM.Types.Harm
@@ -41,20 +39,20 @@ readSagaFile = readObject
 -- | Load constituent objects for a saga.
 loadSaga :: SagaFile -> IO Saga
 loadSaga saga = do
-   db <- readDB $ spellFile saga
-   wdb <- readCSV $ weaponFile saga
-   adb <- readCSV $ armourFile saga
+   db <- readDB spellRecordName $ spellFile saga
+   wdb <- readDB weaponName $ weaponFile saga
+   adb <- readDB armourName $ armourFile saga
    cs <- mapM readArM $ characterFiles saga
    cov <- mapM readArM ( covenantFiles saga )
    return $ trace "Saga" $ Saga
           { sagaFile = saga
           , seasonTime = GameStart
-          , covenants = toDB $ filterNothing cov 
-          , characters = toDB $ filterNothing cs 
+          , covenants = toDB $ filterNothing cov
+          , characters = toDB $ filterNothing cs
           , imagePath = imageDir saga
-          , spells = db 
-          , weaponsDB = fromJust wdb
-          , armourDB = fromJust adb
+          , spells = db
+          , weaponsDB = wdb
+          , armourDB = adb
           }
 
 
@@ -64,7 +62,7 @@ loadSaga saga = do
 -- | The `ReadArM` class wraps loading of an object, loading of constituent
 -- files, and pregame advancement into one operaion.
 class (Advance t, FromJSON t) => ReadArM t  where
-    -- | Load constituent files, such as library CSV files for Covenants.
+    -- | Load constituent files, such as book database files for Covenants.
     loadArM :: Maybe t -> IO (Maybe t)
     loadArM = return
 
@@ -89,10 +87,10 @@ loadCov2 cov = mapM loadCovAdvancement (covenantDesign cov)
          >>= return . ( \x -> cov { covenantDesign = x } )
 
 loadCovAdvancement :: CovAdvancement -> IO (CovAdvancement)
-loadCovAdvancement ad = loadCovAdvancement' (bookcsv ad) ad 
+loadCovAdvancement ad = loadCovAdvancement' (bookFile ad) ad
 
 loadCovAdvancement' :: Maybe String -> CovAdvancement -> IO (CovAdvancement)
 loadCovAdvancement' Nothing ad = return ad
-loadCovAdvancement' (Just fn) ad = readBookCSV fn 
+loadCovAdvancement' (Just fn) ad = readBookFile fn
       >>= return . ( \ r -> ad { acquired = acquired ad ++ r } ) . wrapBooks
 

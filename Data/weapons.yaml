@@ -1,0 +1,358 @@
+# Weapon table for harm.
+# See the Weapon type in ArM.Trait.Weapon for the fields.
+
+- name: "Axe"
+  ability: "Single Weapon"
+  init: 1
+  atk: 4
+  def: 0
+  dam: 6
+  str: 0
+  load: 1
+  cost: "Std."
+- name: "Axe, Throwing"
+  ability: "Thrown Weapon"
+  init: 0
+  atk: 2
+  def: 0
+  dam: 6
+  range: 5
+  str: 0
+  load: 1
+  cost: "Std."
+- name: "Bludgeon"
+  ability: "Brawl"
+  init: 0
+  atk: 2
+  def: 0
+  dam: 2
+  str: -2
+  load: 1
+  cost: "Inexp."
+- name: "Bow, Long"
+  ability: "Bows"
+  init: -2
+  atk: 4
+  def: 0
+  dam: 8
+  range: 30
+  str: 2
+  load: 2
+  cost: "Exp."
+- name: "Bow, Short"
+  ability: "Bows"
+  init: -1
+  atk: 3
+  def: 0
+  dam: 6
+  range: 15
+  str: -1
+  load: 2
+  cost: "Std."
+- name: "Club"
+  ability: "Single Weapon"
+  init: 1
+  atk: 2
+  def: 1
+  dam: 3
+  str: -2
+  load: 1
+  cost: "Inexp."
+- name: "Cudgel"
+  ability: "Great Weapon"
+  init: 1
+  atk: 4
+  def: 1
+  dam: 7
+  str: 1
+  load: 2
+  cost: "Inexp."
+- name: "Dagger"
+  ability: "Brawl"
+  init: 0
+  atk: 2
+  def: 0
+  dam: 3
+  str: -3
+  load: 0
+  cost: "Inexp."
+- name: "Dodge"
+  ability: "Brawl"
+  init: 0
+  def: 0
+  load: 0
+  cost: "Nothing"
+- name: "Farm Implement"
+  ability: "Great Weapon"
+  init: 1
+  atk: 3
+  def: 1
+  dam: 5
+  str: 0
+  load: 2
+  cost: "Inexp."
+- name: "Fist"
+  ability: "Brawl"
+  init: 0
+  atk: 0
+  def: 0
+  dam: 0
+  load: 0
+  cost: "Nothing"
+- name: "Flail"
+  ability: "Great Weapon"
+  init: 1
+  atk: 3
+  def: 1
+  dam: 8
+  str: 0
+  load: 2
+  cost: "Inexp."
+- name: "Gauntlet"
+  ability: "Brawl"
+  init: 0
+  atk: 0
+  def: 1
+  dam: 2
+  str: -3
+  load: 0
+  cost: "Inexp."
+- name: "Hatchet"
+  ability: "Single Weapon"
+  init: 0
+  atk: 3
+  def: 0
+  dam: 4
+  str: -2
+  load: 1
+  cost: "Inexp."
+- name: "Javelin"
+  ability: "Thrown Weapon"
+  init: 0
+  atk: 2
+  def: 0
+  dam: 5
+  range: 10
+  str: 0
+  load: 1
+  cost: "Std."
+- name: "Kick"
+  ability: "Brawl"
+  init: -1
+  atk: 0
+  def: -1
+  dam: 3
+  load: 0
+  cost: "Nothing"
+- name: "Knife"
+  ability: "Brawl"
+  init: 0
+  atk: 1
+  def: 0
+  dam: 2
+  str: -6
+  load: 0
+  cost: "Inexp."
+- name: "Lance"
+  ability: "Single Weapon"
+  init: 2
+  atk: 4
+  def: 0
+  dam: 5
+  str: 0
+  load: 2
+  cost: "Std."
+- name: "Longbow"
+  ability: "Bows"
+  init: -2
+  atk: 4
+  def: 0
+  dam: 8
+  range: 30
+  str: 2
+  load: 2
+  cost: "Exp."
+- name: "Mace"
+  ability: "Single Weapon"
+  init: 1
+  atk: 3
+  def: 0
+  dam: 8
+  str: 0
+  load: 2
+  cost: "Std."
+- name: "Mace and Chain"
+  ability: "Single Weapon"
+  init: 2
+  atk: 3
+  def: 0
+  dam: 7
+  str: 0
+  load: 2
+  cost: "Std."
+- name: "Pole Arm"
+  ability: "Great Weapon"
+  init: 3
+  atk: 4
+  def: 1
+  dam: 8
+  str: 0
+  load: 2
+  cost: "Std."
+- name: "Pole Axe"
+  ability: "Great Weapon"
+  init: 1
+  atk: 5
+  def: 0
+  dam: 11
+  str: 1
+  load: 2
+  cost: "Std."
+- name: "Round Shield"
+  ability: "Single Weapon"
+  init: 0
+  atk: 0
+  def: 2
+  dam: 0
+  str: -1
+  load: 2
+  cost: "Inexp."
+- name: "Shield, Buckler"
+  ability: "Single Weapon"
+  init: 0
+  atk: 0
+  def: 1
+  dam: 0
+  str: -2
+  load: 1
+  cost: "Std."
+- name: "Shield, Heater"
+  ability: "Single Weapon"
+  init: 0
+  atk: 0
+  def: 3
+  dam: 0
+  str: 0
+  load: 2
+  cost: "Std."
+- name: "Shield, Round"
+  ability: "Single Weapon"
+  init: 0
+  atk: 0
+  def: 2
+  dam: 0
+  str: -1
+  load: 2
+  cost: "Inexp."
+- name: "Shortbow"
+  ability: "Bows"
+  init: -1
+  atk: 3
+  def: 0
+  dam: 6
+  range: 15
+  str: -1
+  load: 2
+  cost: "Std."
+- name: "Shortspear"
+  ability: "Single Weapon"
+  init: 2
+  atk: 2
+  def: 0
+  dam: 5
+  str: -1
+  load: 1
+  cost: "Inexp."
+- name: "Sling"
+  ability: "Thrown Weapon"
+  init: -3
+  atk: 1
+  def: 0
+  dam: 4
+  range: 20
+  str: -3
+  load: 0
+  cost: "Inexp."
+- name: "Spear, Long"
+  ability: "Great Weapon"
+  init: 3
+  atk: 3
+  def: 1
+  dam: 7
+  str: 0
+  load: 3
+  cost: "Inexp."
+- name: "Spear, Short"
+  ability: "Single Weapon"
+  init: 2
+  atk: 2
+  def: 0
+  dam: 5
+  str: -1
+  load: 1
+  cost: "Inexp."
+- name: "Staff"
+  ability: "Great Weapon"
+  init: 2
+  atk: 3
+  def: 3
+  dam: 2
+  str: -1
+  load: 2
+  cost: "Inexp."
+- name: "Stone"
+  ability: "Thrown Weapon"
+  init: 0
+  atk: 1
+  def: 0
+  dam: 2
+  range: 5
+  str: -1
+  load: 1
+  cost: "Inexp."
+- name: "Sword, Great"
+  ability: "Great Weapon"
+  init: 2
+  atk: 5
+  def: 2
+  dam: 9
+  str: 1
+  load: 2
+  cost: "Exp."
+- name: "Sword, Long"
+  ability: "Single Weapon"
+  init: 2
+  atk: 4
+  def: 1
+  dam: 6
+  str: 0
+  load: 1
+  cost: "Exp."
+- name: "Sword, Short"
+  ability: "Single Weapon"
+  init: 1
+  atk: 3
+  def: 1
+  dam: 5
+  str: -1
+  load: 1
+  cost: "Std."
+- name: "Thrown Knife"
+  ability: "Thrown Weapon"
+  init: 0
+  atk: 1
+  def: 0
+  dam: 2
+  range: 5
+  str: -2
+  load: 0
+  cost: "Inexp."
+- name: "Warhammer"
+  ability: "Great Weapon"
+  init: 0
+  atk: 6
+  def: 0
+  dam: 12
+  str: 2
+  load: 3
+  cost: "Std."

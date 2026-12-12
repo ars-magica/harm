@@ -1,4 +1,4 @@
-armourFile: Data/armour.csv
+armourFile: Data/armour.yaml
 characterFiles:
 - Data/cieran.yaml
 - Data/eogan.yaml
@@ -31,4 +31,4 @@ seasons:
 - Spring 1221
 spellFile: Data/spells.yaml
 title: Demo Saga
-weaponFile: Data/weapons.csv
+weaponFile: Data/weapons.yaml
