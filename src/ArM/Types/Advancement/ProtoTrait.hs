@@ -8,7 +8,7 @@
 --
 -- Maintainer  :  hg+gamer@schaathun.net
 -- 
--- Description :  Advancement of Traits
+-- Description :  The `ProtoTrait` type representing trait changes.
 --
 -- Traits are represented as `ProtoTrait` objects in the design and
 -- advancement. A `ProtoTrait` can represent either a new trait or a
@@ -22,16 +22,14 @@
 -- a more specific type, like `Art`, is done by the (polymorphic)
 -- `toTrait` and `getTrait` functions.
 --
--- A list of traits `ts` is advanced by a list of prototraits `ps` by
--- calling `advanceTraitList ps ts`, which gives an updated list of traits.
--- The lists are assumed to be sorted.
+-- Applying a list of prototraits `ps` to a list of traits `ts` is
+-- done in "ArM.Types.Advancement.TraitAdvance", by `advanceTraitList`.
 --
 -----------------------------------------------------------------------------
 module ArM.Types.Advancement.ProtoTrait ( ProtoTrait(..)
                       , TraitKey(..)
-                      , advanceTraitList
                       , defaultPT
-                      , processChar
+                      , updateOther
                       , regularXP
                       , getVF
                       ) where
@@ -47,7 +45,6 @@ import Data.Aeson
 import Data.Aeson.Types
 import Data.Aeson.Extra
 import Data.Maybe 
-import Data.List
 import Control.Monad
 
 import ArM.Debug.Trace
@@ -387,97 +384,10 @@ computeVF (VFKey x d) p = Just $ VF
                     }
 computeVF _ _ = Nothing
 
--- * Advancement - the TraitType class
---
--- Advancement of traits is based `ProtoTrait` objects representing
--- changes in objects.  The `TraitType` class provides two functions.
--- Firstly `advanceTrait` applies a `ProtoTrait` to a `Trait` to advance
--- it to a new `Trait`.  Secondly, `computeTrait` creates a previously
--- non-existing trait from a `ProtoTrait`.
---
--- These functions are implemented for each type representing a kind of 
--- trait.
-
--- | The `TraitType` class provides the methods to advance traits
--- using `ProtoTrait` objects.
-class TraitType t where
-
-    -- | Advance a trait using changes defined by a ProtoTrait.
-    advanceTrait :: ProtoTrait -> t -> t
-    advanceTrait _ x = x
-
-instance TraitType Characteristic where
-    advanceTrait a =  agingChar apts . newCharScore newscore . ncb (charBonuses a) 
-       where newscore = score a
-             apts = agingPts a
-             ncb b x = x { charBonusList = b ++ charBonusList x }
-
--- | Add aging points to a characteristic and reduce it if necessary
-agingChar  :: Maybe Int -> Characteristic -> Characteristic
-agingChar  Nothing x = x
-agingChar  (Just pt) x 
-      | newpoints > asc = x { charScore = sc-1, agingPoints = 0 }
-      | otherwise = x { agingPoints = newpoints }
-    where newpoints = pt + agingPoints x
-          sc = charScore x
-          asc = abs sc
-
--- | Change the score of a characteristic.
--- This applies typically as a result of CrMe/CrCo rituals.
-newCharScore  :: Maybe Int -> Characteristic -> Characteristic
-newCharScore  Nothing x = x
-newCharScore  (Just s) x = x { charScore = s }
-
-instance TraitType VF where
-    advanceTrait a x = x { vfMultiplicity = vfMultiplicity x + (fromMaybe 1 $ multiplicity a) }
-instance TraitType Ability where
-    advanceTrait a x = 
-          updateBonus (bonusScore a) $ um (multiplyXP a) $
-          updateAbilitySpec (spec a) $ updateAbilityXP lim y x
-      where y = calcXP m (abilityExcessXP x) (xp a) + fromMaybe 0 (bonusXP a)
-            m = abilityMultiplier x
-            um Nothing ab = ab 
-            um abm ab = ab { abilityMultiplier = fromMaybe 1.0 abm }
-            lim = levelCap a
-instance TraitType Art where
-    advanceTrait a x = 
-          updateArtBonus (bonusScore a) $ um (multiplyXP a) $ 
-          updateArtXP lim y x 
-      where y = calcXP m (artExcessXP x) (xp a) + fromMaybe 0 (bonusXP a)
-            m = artMultiplier x
-            um Nothing ab = ab 
-            um abm ar = ar { artMultiplier = fromMaybe 1.0 abm }
-            lim = levelCap a
-instance TraitType Spell where
-    advanceTrait a x = updateSpellXP y           -- add XP and update score
-                     $ updateSpellMastery ms     -- add new mastery options
-                     $ um (multiplyXP a)         -- update multiplier 
-                     $ f (spellRecord a) x
-      -- where y = (spellExcessXP x) + (fromMaybe 0 $ xp a)
-      where y = calcXP m (spellExcessXP x) (xp a) + fromMaybe 0 (bonusXP a)
-            m = spellMultiplier x
-            ms = fromMaybe [] $ mastery a
-            um Nothing ab = ab 
-            um abm ar = ar { spellMultiplier = fromMaybe 1.0 abm }
-            f Nothing xx = xx
-            f (Just r) xx = xx { spellTRecord = Just r }
-instance TraitType Reputation where
-    advanceTrait a x = updateRepXP y x
-      where y = (repExcessXP x) + (fromMaybe 0 $ xp a)
-instance TraitType PTrait where
-    advanceTrait _ x = trace "Warning! Advancement not implemented for personality traits"  x
-instance TraitType Confidence where
-    advanceTrait a = updateCScore (score a) . updateCPoints (points a) 
-       where updateCScore Nothing x = x
-             updateCScore (Just y) x = x { cscore = y }
-             updateCPoints Nothing x = x
-             updateCPoints (Just y) x = x { cpoints = y + cpoints x }
-
-instance TraitType OtherTrait where
-    advanceTrait a x = updateOther y x
-      where y = otherExcess x + (fromMaybe 0 $ points a)
-
--- | Auxiliary for `TraitType` instance  `OtherTrait`
+-- | Calculate the score and excess of an `OtherTrait` from points
+-- invested, incrementally.  Used both to create a new trait
+-- (`computeTrait'`) and to advance an existing one
+-- (`advanceOtherTrait` in "ArM.Types.Advancement.TraitAdvance").
 updateOther :: Int -> OtherTrait -> OtherTrait
 updateOther x ab
     | x < tr = ab { otherExcess = x }
@@ -486,153 +396,7 @@ updateOther x ab
     where sc = otherScore ab
           tr = (sc+1)*5
 
-instance TraitType Trait where
-    advanceTrait a (CharacteristicTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (AbilityTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (ArtTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (SpellTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (ReputationTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (VFTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (PTraitTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (OtherTraitTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (ConfidenceTrait x) = toTrait $ advanceTrait a x
-    advanceTrait a (PossessionTrait x) =  toTrait $ advanceTrait a x
-    advanceTrait a (EstateTrait x) =  toTrait $ advanceTrait a x
-    advanceTrait a (CombatOptionTrait x) =  toTrait $ advanceTrait a x
-    advanceTrait a (AgeTrait x) = AgeTrait $ advanceTrait a x
-
-instance TraitType Possession where
-    advanceTrait p x 
-       | isNothing mp = error "Advancing possession with no possession given"
-       | uniqueItem x = advanceItem it x
-       | uniqueItem it && count x > 1 = error "Cannot make a non-unique item unique"
-       | otherwise = addCount x ( count it )
-        where  mp = possession p
-               it = fromJust mp
-advanceItem :: Possession -> Possession -> Possession
-advanceItem new old = old
-     { bookTexts = bookTexts new ++ bookTexts old
-     , qualityBonus = qualityBonus new
-     , labTexts = labTexts new ++ labTexts old
-     , weaponStats = weaponStats new ++ weaponStats old
-     , weapon = weapon new ++ weapon old
-     , armourStats = armourStats new ++ armourStats old
-     , armour = armour new ++ armour old
-     , enchantment = advanceEnchantment (enchantment new) (enchantment old)
-     , itemDescription = itemDescription new ++ itemDescription old
-     , itemComment = itemComment new ++ itemComment old
-     , itemArt = itemArt new
-     , pawns = pawns old + pawns new
-     , visTime = visTime new
-     , visYield = visYield old + visYield new
-     , acTo = acTo new
-     , silver = silver old + silver new
-     , silverYield = silverYield old + silverYield new
-     , staff = staff new
-     , itemDate = itemDate new
-     }
-
-instance TraitType Lab where
-    advanceTrait p x = fromMaybe x $ lab p
-
-instance TraitType CombatOption where
-    advanceTrait p _ = fromJust $ combat p
-instance TraitType Age where
-    advanceTrait p = advanceAge $ ttrace ag
-          where ag = fromJust $ aging p
-
--- |
--- = Advancement
-
--- | Apply a list of ProtoTrait advancements to a list of Traits.
---
--- advance a list of traits.  This is the main function used by other
--- modules when characters are advanced.
-advanceTraitList :: [ ProtoTrait ] -> [ Trait ] -> [ Trait ]
-advanceTraitList x = filter (not . isNone) .  advanceTraitList' x
-
--- This is a helper for `advanceTraitList`.  It advances the list
--- of traits, but leaving traits with zero count in.
-advanceTraitList' :: [ ProtoTrait ] -> [ Trait ] -> [ Trait ]
-advanceTraitList' [] ys = ys
-advanceTraitList' (x:xs) [] = advanceTraitList xs [toTrait x]
-advanceTraitList' (x:xs) (y:ys) 
-    | x <: y =  advanceTraitList xs (toTrait x:y:ys)
-    | y <: x =  y:advanceTraitList (x:xs) ys
-    | otherwise = advanceTraitList xs (advanceTrait x y:ys)
-
--- ** Auxiliary update functions
-
--- | Change the speciality of an Ability
-updateAbilitySpec :: Maybe String -> Ability -> Ability
-updateAbilitySpec Nothing a = a
-updateAbilitySpec (Just x) a = a { speciality = Just x }
-
--- | Add XP to an Ability and update the score if required.
-updateAbilityXP :: Maybe Int -> XPType -> Ability -> Ability
-updateAbilityXP lim x ab
-    | isJust lim && fromJust lim <= abilityScore ab = ab
-    | x < tr = ab { abilityExcessXP = x }
-    | otherwise = updateAbilityXP lim (x-tr) 
-                $ ab { abilityScore = sc+1, abilityExcessXP = 0 }
-    where sc = abilityScore ab
-          tr = fromIntegral (sc+1)*5
-
--- | Add XP to a reputation and update the score if required.
-updateRepXP :: XPType -> Reputation -> Reputation
-updateRepXP x ab | x < tr = ab { repExcessXP = x }
-                 | otherwise = updateRepXP (x-tr) $ ab { repScore = sc+1 }
-    where sc = repScore ab
-          tr = fromIntegral $ (sc+1)*5
-
--- | Add XP to an art and update the score if required.
-updateArtXP :: Maybe Int ->  XPType -> Art -> Art
-updateArtXP lim x ab
-    | isJust lim && fromJust lim <= artScore ab = ab
-    | x < tr = ab { artExcessXP = x }
-    | otherwise = updateArtXP lim (x-tr) $ ab { artScore = sc+1, artExcessXP = 0 }
-   where sc = artScore ab
-         tr = fromIntegral (sc+1)
-
-
-updateSpellXP :: XPType -> Spell -> Spell
-updateSpellXP x ab | x < tr = ab { spellExcessXP = x }
-                   | otherwise = updateSpellXP (x-tr) $ ab { masteryScore = sc+1 }
-    where sc = masteryScore ab
-          tr = fromIntegral $ (sc+1)*5
-updateSpellMastery :: [String] -> Spell -> Spell
-updateSpellMastery ms t = t { masteryOptions = (masteryOptions t) ++ ms }
-
-
-updateBonus :: Maybe Int -> Ability -> Ability
-updateBonus Nothing a = a 
-updateBonus (Just x) a = a { abilityBonus = x + abilityBonus a }
-
-updateArtBonus :: Maybe Int -> Art -> Art
-updateArtBonus Nothing a = a 
-updateArtBonus (Just x) a = a { artBonus = x + artBonus a }
-
--- ** Postprocessing of traits
-
--- | Process bonuses to characteristics, typically granted by virtues.
--- THis has to be applied after validation of the points expenditure at
--- char gen.
-processChar :: Trait -> Trait 
-processChar (CharacteristicTrait c) = CharacteristicTrait $ processChar' c
-processChar c = c
-
-
-processChar' :: Characteristic -> Characteristic 
-processChar' c = c { charScore = sc, charBonusList = xs }
-   where (sc,xs) = processChar'' (charScore c, sortOn (abs . fst) $ charBonusList c)
-
-processChar'' :: (Int,[(Int,Int)]) -> (Int,[(Int,Int)]) 
-processChar'' (x,[]) = (x,[])
-processChar'' (y,x:xs) = (sc,x:xs)
-          where sc | fst x < 0 = max (y + snd x) (fst x)
-                   | otherwise = min (y + snd x) (fst x)
-
--- ** Convenience Functions
+-- * Convenience Functions
 
 -- | Count regular XP (excluding reputation) from a ProtoTrait
 regularXP :: ProtoTrait -> XPType

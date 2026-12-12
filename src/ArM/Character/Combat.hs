@@ -8,13 +8,10 @@
 --
 -- Maintainer  :  hg+gamer@schaathun.net
 -- 
--- Description :  Character Traits, including Abilities, Spells, Virtues, etc..
+-- Description :  Combat statistics for the character sheet.
 --
--- This module proves a type for each kind of trait as well as a wrapper type,
--- `Trait` which can represent any kind of trait.
---
--- This module defines the types as well as the `TraitType` class, and instances
--- for `show`, sorting, and JSON.
+-- This module computes the combat table, as `CombatLine` objects, from
+-- the character's weapons, abilities, and combat options.
 --
 -----------------------------------------------------------------------------------
 module ArM.Character.Combat ( CombatLine(..)
@@ -33,7 +30,7 @@ import Data.List
 import qualified Data.Map as M
 
 -- |
--- = The Trait Type
+-- = Combat Statistics
 
 -- | A `CombatLine` represents a line with combat statistics
 -- on the character sheet, including attack, defense, and damange

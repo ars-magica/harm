@@ -161,6 +161,7 @@ common harm-deps
                        , Data.KeyPair
                        , ArM.Types.Advancement
                        , ArM.Types.Advancement.ProtoTrait
+                       , ArM.Types.Advancement.TraitAdvance
                        , ArM.Trait
                        , ArM.Trait.Book
                        , ArM.Trait.Possession

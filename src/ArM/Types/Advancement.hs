@@ -66,6 +66,7 @@ module ArM.Types.Advancement ( Advancement(..)
 
 import ArM.Helper
 import ArM.Types.Advancement.ProtoTrait
+import ArM.Types.Advancement.TraitAdvance
 import ArM.Story
 import ArM.Trait
 import ArM.GameRules
