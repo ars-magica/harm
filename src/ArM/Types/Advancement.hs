@@ -318,7 +318,6 @@ class (Timed a,StoryObject a) => AdvancementLike a where
      spentXP :: a -> XPType
      -- | Count spell levels from an Advancement
      spentLevels :: a -> Int
-     addProtoTrait :: [ProtoTrait] -> a -> a
 
 instance AdvancementLike Advancement where
      advMode = mode
@@ -330,7 +329,6 @@ instance AdvancementLike Advancement where
          where lvls (SpellKey _ x _) = x
                lvls _ = 0
      sortAdvTraits x = x { changes = sortTraits $ changes x }
-     addProtoTrait vs a = a { changes = vs ++ changes a }
 
 instance (Timed a, AdvancementLike a,ContractAdvancement a) 
        => AdvancementLike (Augmented a) where
@@ -343,7 +341,6 @@ instance (Timed a, AdvancementLike a,ContractAdvancement a)
      spentLevels = spentLevels . explicitAdv
      sortAdvTraits x = x { explicitAdv = sortAdvTraits $ explicitAdv x
                          , inferredAdv = sortAdvTraits $ inferredAdv x }
-     addProtoTrait vs a = a { inferredAdv = addProtoTrait vs (inferredAdv a) }
 
 
 -- ** The Augmented Advancement
