@@ -1,0 +1,82 @@
+# Annals
++ ## Winter 1221
++ ## Autumn 1221
++ ## Summer 1221
+    + Hieronymus ex Jerbiton (LabWork (Exposure))
+        + *Enchant Bookstand of Hespera*
+        + Validated: Correctly spent 2 xp.
+        + Validated: Correctly spent 2 xp.
+        + Validated: Correctly spent 2 xp.
+    + Cieran the Fletcher ex Miscellanea (LabWork (Exposure))
+        + *Enchant Bookstand of Hespera*
+        + Validated: Correctly spent 2 xp.
+        + Validated: Correctly spent 2 xp.
+        + Validated: Correctly spent 2 xp.
++ ## Spring 1221
+    + Hieronymus ex Jerbiton (Nothing)
+        + **Error:** Underspent 0xp of 14.
+        + **Error:** Book specified for non-reading season
+    + Cieran the Fletcher ex Miscellanea (Reading)
+        + *Studies book found in Jerome's Tower*
+        + Validated: Correctly spent 17 xp.
+        + *Warning:* No book for reading season
+        + **Error:** Book not found
++ ## Winter 1220
+    + Tessa Tanagh (Practice)
+        + *The long Winter nights were spent in the alehouse.*
+        + Validated: Correctly spent 4 xp.
+        + Validated: Correctly spent 4 xp.
+        + Validated: Correctly spent 4 xp.
+        + Validated: Correctly spent 4 xp.
+        + Validated: Correctly spent 4 xp.
+        + **Error:** Older than 35. Aging roll required.
+    + Hieronymus ex Jerbiton (Reading)
+        + *Studies book found in Jerome's Tower*
+        + Reads *New omnibus after Bonisagus* by Unknown (No Time)
+        + Validated: Correctly spent 14 xp.
+    + Cieran the Fletcher ex Miscellanea (Adventure)
+        + *Jerome's Tower - covenant service*
+        + Validated: Correctly spent 14 xp.
++ ## Autumn 1220
+    + Tessa Tanagh (Work (Exposure))
+        + *Tessa was foraging and hunting to prepare for Winter.*
+        + Validated: Correctly spent 2 xp.
+    + Hieronymus ex Jerbiton (Nothing)
+        + *Studies *Root of Terram* L8Q15 +3*
+        + **Error:** Underspent 0xp of 15.
+        + **Error:** Book specified for non-reading season
+    + Cieran the Fletcher ex Miscellanea (Work (Exposure))
+        + *Cieran completes the lab setup.  One season suffices because he could move into an existing, abandoned lab.*
+        + **Error:** Underspent 0xp of 2.
++ ## Summer 1220
+    + Elk's Run
+        + 
+            + Changes
+                + joining: Character: Tessa, Character: Eogan mac Eogan
+                + acquired: The Folio of 1109
+    + Tessa Tanagh (Adventure)
+        + Validated: Correctly spent 10 xp.
+    + Hieronymus ex Jerbiton (Reading)
+        + *Studies *Root of Herbam* L6 Q21 +3*
+        + Reads *Roots First* by Horatio of Bonisagus (No Time)
+        + Validated: Correctly spent 21 xp.
+    + Cieran the Fletcher ex Miscellanea (Reading)
+        + *Studies Mentem L16Q13 +3*
+        + Here we try to infer the xp gain from the book.
+        + Reads *The Mind's Eye* by Sophia of Jerbiton (No Time)
+        + **Error:** Underspent 0xp of 16.
++ ## Spring 1220
+    + Elk's Run
+        + 
+            + Changes
+                + joining: Character: Cieran, Character: Hieronymus
+                + acquired: *Fundamental Fast Casting* by Chief Librarian at Elk's Run (No Time), Unnamed Item, a dragon hide, Three mysterious black gems
+    + Hieronymus ex Jerbiton (Reading)
+        + *Studies Mentem L16Q13 +3*
+        + Reads *The Mind's Eye* by Sophia of Jerbiton (No Time)
+        + *Warning:* Undefined Source Quality. Spent 13xp.
+    + Cieran the Fletcher ex Miscellanea (Reading)
+        + *Studies *Root of Herbam* L6 Q21 +3*
+        + This should be a straight-forward reading season with everything specified.
+        + Reads *Roots First* by Horatio of Bonisagus (No Time)
+        + Validated: Correctly spent 24 xp.

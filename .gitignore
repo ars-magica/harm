@@ -30,6 +30,8 @@ test.md
 *.pdf
 /test/*
 !/test/Main.hs
+!/test/Golden.hs
+!/test/golden/
 *.log
 charactersheet.*
 *.diff

@@ -231,7 +231,10 @@ test-suite harm-test
                      , Data.UUID
                      , ArM.Types.Myst
                      , ArM.Story.Calendar
+                     , Golden
+  build-tool-depends: harm:harm
   build-depends:       QuickCheck >= 2.14
                       , vector >= 0.13
+                      , process >= 1.6
   ghc-options:         -Wall
 

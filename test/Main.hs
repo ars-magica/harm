@@ -42,6 +42,8 @@ import Data.KeyPair
 import Data.OList
 import Data.UUID
 
+import Golden ( goldenTests )
+
 -- |
 -- = Auxiliary functions
 
@@ -427,9 +429,18 @@ runTest (name, p) = do
         Success{} -> return True
         _         -> putStrLn ("FAILED: " ++ name) >> return False
 
+-- | Run one IO test, e.g. a golden file test.
+runIOTest :: (String, IO Bool) -> IO Bool
+runIOTest (name, a) = do
+    putStrLn ("== " ++ name)
+    ok <- a
+    if ok then return True else putStrLn ("FAILED: " ++ name) >> return False
+
 main :: IO ()
 main = do
     oks <- mapM runTest tests
-    if and oks
-        then putStrLn ("All " ++ show (length oks) ++ " tests passed.") >> exitSuccess
-        else putStrLn (show (length (filter not oks)) ++ " tests FAILED.") >> exitFailure
+    goks <- mapM runIOTest goldenTests
+    let allOks = oks ++ goks
+    if and allOks
+        then putStrLn ("All " ++ show (length allOks) ++ " tests passed.") >> exitSuccess
+        else putStrLn (show (length (filter not allOks)) ++ " tests FAILED.") >> exitFailure

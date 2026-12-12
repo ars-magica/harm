@@ -82,3 +82,19 @@ to the `Library` subdirectory of the output and included in the table
 of contents.  Everything else under the output directory is generated
 by harm, so the output is self-contained.
 
+## Tests
+
+The test suite is run with `make test` or `cabal test`.  Besides
+property tests for the core modules, it includes golden file tests
+which run harm on the demo saga (`Data/hibernia.yaml`) and compare
+the generated markdown - character, covenant, and library sheets, the
+index pages, the annals, and `myst.yml` - against the golden copies
+in `test/golden`.
+
+When the output changes, the golden files have to be regenerated and
+the diff reviewed:
+
+```sh
+HARM_REGENERATE_GOLDEN=1 cabal test
+```
+
