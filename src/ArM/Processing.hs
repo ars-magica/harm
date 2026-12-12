@@ -55,7 +55,7 @@ addCovenantValidation val = updateCovenantAdv (addValidation val)
 updateCharacterAdv :: ( Augmented Advancement -> Augmented Advancement ) 
                   -> Character -> Character
 updateCharacterAdv f s 
-    | isNothing x = error "Updating non-existent covenant advancement"
+    | isNothing x = error "Updating non-existent character advancement"
     | otherwise = s { pastAdvancement = f (fromJust x):xs }
     where x = mhead $ pastAdvancement s
           xs = mtail $ pastAdvancement s

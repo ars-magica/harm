@@ -46,7 +46,7 @@ instance CostBP Enchantment where
       where mag = sum . map effectLevel 
    costBP (Talisman _ eff _) = 2*(mag eff + 1) // 5
       where mag = sum . map effectLevel 
-   costBP _ = error "Not implemented"
+   costBP _ = trace "Warning: build points not implemented for this kind of enchantment" 0
 
 instance CostBP Book where
    -- | The cost of a book is the sum of the costs of each book stats
