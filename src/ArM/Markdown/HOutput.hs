@@ -75,23 +75,25 @@ sagaStateH saga = HList ( "# " ++ name saga ++ " - " ++ show (gameSeason saga) )
 
 -- | Render the validation errors from a saga
 errorsH :: Saga -> HList
-errorsH = errorsH' isValError
+errorsH = validationMessagesH isValError
     where isValError (ValidationError _) = True
           isValError _ = False
 
-errorsH' :: (Validation -> Bool) -> Saga -> HList
-errorsH' f saga | length msgs == 0 = hlist "No messages"
-               | otherwise = HList "" msgs
+-- | Render the validation messages of a saga that satisfy the
+-- predicate, grouped by character and season.
+validationMessagesH :: (Validation -> Bool) -> Saga -> HList
+validationMessagesH f saga | null msgs = hlist "No messages"
+                           | otherwise = HList "" msgs
     where formatOutput (_,_,_,[]) = Nothing
           formatOutput (cid,_,ssn,vs) = Just $ indentList $
               HList ( show cid ++ ": " ++ ssn )
                     $ (filterNothing $ map printH  vs)
-          errors = errorList saga
-          msgs = filterNothing $ map ( formatOutput . g ) errors
+          allMessages = errorList saga
+          msgs = filterNothing $ map ( formatOutput . g ) allMessages
           g (x,y,z,vs) = (x,y,z,filter f vs)
 
 -- | Render the validation warnings from a saga
 warningsH :: Saga -> HList
-warningsH = errorsH' isValError
-    where isValError (ValidationWarning _) = True
-          isValError _ = False
+warningsH = validationMessagesH isValWarning
+    where isValWarning (ValidationWarning _) = True
+          isValWarning _ = False
