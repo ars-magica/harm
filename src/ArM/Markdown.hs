@@ -20,6 +20,9 @@
 -- + SagaA
 -- + Library
 --
+-- The rendered page is a list of lines, produced by flattening the
+-- `HList` tree built by the `HOutput` instances.
+--
 -- There are only four functions exported.  The other functions are
 -- internal.
 --
@@ -38,33 +41,29 @@ module ArM.Markdown ( printMD, printSheetMD
                     ) where
 
 
-import ArM.Markdown.HOutput 
-import ArM.Markdown.Frontmatter 
+import ArM.Markdown.HOutput
+import ArM.Markdown.Frontmatter
 import ArM.Markdown.SeasonDisplay
 
 import ArM.Types.Harm
 
 import Control.Monad.State.Lazy
-import Data.Maybe
 
-import Data.OList
 import Data.HList
 
 -- * The Markdown class
 
 -- | This is the basic function to render in Markdown
-printMD :: HOutput h => h -> OList
-printMD = fromMaybe (OString "") . fmap fromHList . printH
+printMD :: HOutput h => h -> [ String ]
+printMD = maybe [] fromHList . printH
 
 -- | This is a hack to augment characters using extra resources
 -- By default, it is identical to 'printMD'.
-printSheetMD :: HOutput h => Saga -> h -> OList
-printSheetMD saga x = fromMaybe (OList []) 
-                    $ fmap fromHList 
-                    $ evalState ( printS x ) saga
+printSheetMD :: HOutput h => Saga -> h -> [ String ]
+printSheetMD saga x = maybe [] fromHList $ evalState ( printS x ) saga
 
 -- | Render the state page for the Saga
-sagaStateMD :: Saga -> OList 
+sagaStateMD :: Saga -> [ String ]
 sagaStateMD = fromHList . sagaStateH
 
 

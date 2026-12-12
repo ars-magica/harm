@@ -129,11 +129,9 @@ sheetH c = HList "" $ filterNothing
                , showlistH "+ **Arts:** "  $ sortTraits $ artList c
                , showlistH "+ **Spells:** "  $ sortTraits $ spellList c
                , showlistH "+ **Possessions:** "  $ sortTraits $ characterPossessions c
-               -- , toOList $ printCastingTotals c
                , jhlist ""
                , jhlist $ "+ Ceremonial Casting Bonus: " ++ showSigned (ceremonialCastingBonus c)
                , jhlist "## Laboratory"
-               --j , toOList $ printLabTotals c
                , jhlist ""
                , jhlist "*Lab totals include aura, general quality, and lab art specialisations, but no activity bonuses, apprentices, or familiars.*"
                ]
@@ -179,7 +177,7 @@ conceptPrintH dir c = Just $ HList ("# " ++ nm )
 
 -- ** Combat 
 
--- | Set the Combat Stats of the Character as an 'OList'
+-- | Set the Combat Stats of the Character as an 'HList'
 printCombatH :: Saga -> Character -> HList
 printCombatH saga cs = HList "## Combat" (map hlist $ combatTable tab)
     where tab = computeCombatStats ( weaponsDB saga ) cs

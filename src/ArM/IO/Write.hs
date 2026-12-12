@@ -14,7 +14,9 @@
 -- file.
 
 module ArM.IO.Write (
-          writeSagaStates
+          writeListH
+         , writeList
+         , writeSagaStates
          , writeSagaAnnals
          , writeLibraryPages
        ) where
@@ -29,8 +31,6 @@ import ArM.Sheet
 import ArM.Types.Harm
 import ArM.Story
 import ArM.Saga
-
-import Data.OList
 
 -- | Write charactersheets in MarkDown
 -- File name is derived from the character name.
@@ -48,14 +48,17 @@ writeObjects dir saga cs = mapM (putStrLn . fn) cs >> mapM wf cs >> return ()
 
 -- | Write a list of strings to a file handle
 writeListH :: Handle -> [ String ] -> IO ()
-writeListH _ [] = return ()
-writeListH h (x:xs) = IO.hPutStrLn h x >> writeListH h xs
+writeListH = mapM_ . IO.hPutStrLn
+
+-- | Write a list of strings to a file
+writeList :: FilePath -> [ String ] -> IO ()
+writeList fn xs = IO.withFile fn IO.WriteMode (`writeListH` xs)
 
 -- | Write charactersheet and frontmatter to handle
 -- The handle is closed when the sheet is complete.
 writeSheetH :: (HarmObject h, HOutput h) => Saga -> h -> Handle -> IO ()
 writeSheetH saga cs h = writeListH h (frontmatter cs)
-                     >> writeOListH h (printSheetMD saga cs)
+                     >> writeListH h (printSheetMD saga cs)
                      >> IO.hClose h
 
 
@@ -64,7 +67,7 @@ writeSagaState :: Saga -> IO ()
 writeSagaState saga = 
    putStrLn ("[writeSagaState] "++dir) >>
    createDirectoryIfMissing True dir >>
-   writeOList (dir </> "index.md") (sagaStateMD saga) >>
+   writeList (dir </> "index.md") (sagaStateMD saga) >>
    putStrLn ("[writeSagaState] "++dir++" (Characters)") >>
    writeObjects dir saga (characterList saga) >>
    putStrLn "[writeSagaState] Covenants" >>
@@ -82,9 +85,9 @@ writeSagaStates (x:xs) = putStrLn "[writeSagaStates]"
 
 -- | Write the annals, which summarise the events per season.
 writeSagaAnnals :: Saga -> IO ()
-writeSagaAnnals saga = writeOList fn $ ann saga
+writeSagaAnnals saga = writeList fn $ ann saga
     where fn = rootDir saga ++ "/0001_Annals.md"
-          ann = OList . (OString "# Annals":) . map printMD . sagaAnnals 
+          ann = ("# Annals":) . concatMap printMD . sagaAnnals 
 
 -- | Copy the hand-written library pages listed in the saga file to
 -- the @Library@ subdirectory of the output directory.

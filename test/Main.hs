@@ -13,7 +13,6 @@
 --
 --  * "ArM.GameRules"      -- XP and score arithmetic
 --  * "ArM.Story.Calendar" -- narrative time (seasons and years)
---  * "Data.OList"         -- hierarchical text output
 --  * "Data.HList"         -- hierarchical text output
 --  * "Data.KeyPair"       -- generic key/value pairs with JSON instances
 --
@@ -49,19 +48,12 @@ import Data.Aeson.Yaml
 import Data.Aeson.YamlPos
 import Data.HList
 import Data.KeyPair
-import Data.OList
 import Data.UUID
 
 import Golden ( goldenTests )
 
 -- |
 -- = Auxiliary functions
-
--- | Structural equality for 'OList', which has no 'Eq' instance.
-eqO :: OList -> OList -> Bool
-eqO (OString a) (OString b) = a == b
-eqO (OList as)  (OList bs)  = length as == length bs && and (zipWith eqO as bs)
-eqO _           _           = False
 
 -- | Sort a 'KeyPairList' by key, so that lists decoded from JSON
 -- (where key order is not preserved) can be compared.
@@ -177,87 +169,54 @@ prop_showKey = and
     ]
 
 -- |
--- = Data.OList
-
-prop_toOList :: [String] -> Bool
-prop_toOList xs = eqO (toOList xs) (OList (map OString xs))
-
--- | foldOList flattens the first layer of a nested OList.
-prop_foldOList :: [String] -> String -> Bool
-prop_foldOList xs s =
-    eqO (foldOList (OList [OList (map OString xs), OString s]))
-        (OList (map OString (xs ++ [s])))
-
--- | indentOList renders an atomic item as a bullet.
-prop_indentOString :: String -> Bool
-prop_indentOString s = eqO (indentOList (OString s)) (OString ("+ " ++ s))
-
-prop_isEmptyOList :: [String] -> Bool
-prop_isEmptyOList xs = and
-    [ isEmptyOList (OList [])
-    , isEmptyOList (OString "")
-    , not (any (isEmptyOList . OString) (filter (not . null) xs))
-    , not (isEmptyOList (OList [OList []]))
-    ]
-
--- | stringMD renders Nothing as an empty list and Just as a single line.
-prop_stringMD :: Maybe String -> Bool
-prop_stringMD ms = eqO (stringMD ms) (maybe (OList []) OString ms)
-
--- | nonemptyStringMD suppresses empty strings.
-prop_nonemptyStringMD :: String -> Bool
-prop_nonemptyStringMD s = eqO (nonemptyStringMD s) (if null s then OList [] else OString s)
-
--- | italicOString trims surrounding whitespace before italicising.
-prop_italicOString :: Bool
-prop_italicOString = and
-    [ eqO (italicOString "  hello  ") (OString "*hello*")
-    , eqO (italicOString "hello") (OString "*hello*")
-    , eqO (italicOString "") (OString "**")
-    ]
-
--- |
 -- = Data.HList
 
--- | fromHList converts an HList header with children to a nested OList.
+-- | fromHList flattens the tree depth first: the header line followed
+-- by the lines of the subsidiaries in order.
 prop_fromHList :: Bool
-prop_fromHList =
-    eqO (fromHList (HList "a" [hlist "b"]))
-        (OList [OString "a", OList [OString "b", OList []]])
+prop_fromHList = and
+    [ fromHList (HList "" []) == []
+    , fromHList (hlist "") == []
+    , fromHList (hlist "a") == [ "a" ]
+    , fromHList (HList "a" [ hlist "b", hlist "c" ]) == [ "a", "b", "c" ]
+    , fromHList (HList "a" [ HList "b" [ hlist "c" ] ]) == [ "a", "b", "c" ]
+    , fromHList (HList "a" [ HList "" [ hlist "b" ] ]) == [ "a", "", "b" ]
+    , fromHList (HList "a" [ hlist "" ]) == [ "a", "" ]
+    ]
 
--- | indentHList and indentOList . fromHList are equivalent, as
--- documented in Data.HList.
-prop_indent_equivalence :: Property
-prop_indent_equivalence = forAll genHList $ \h ->
-    eqO (indentHList h) (indentOList (fromHList h))
+-- | indentList renders every header as a bullet, indented one level
+-- further per generation.  The reference implementation works on
+-- lines rather than the tree, mirroring the historical rendering
+-- through the retired OList type.
+prop_indentList :: Property
+prop_indentList = forAll genHList $ \h ->
+    fromHList (indentList h) == indentRef "+ " h
 
--- | The empty HList renders as an empty OList, without a bullet.
-prop_indentHList_empty :: Bool
-prop_indentHList_empty = and
-    [ eqO (indentHList (HList "" [])) (OList [])
-    , eqO (indentHList (hlist "")) (OList []) ]
+indentRef :: String -> HList -> [ String ]
+indentRef s (HList x ys) = (s ++ x) : concatMap (indentRef ("    " ++ s)) ys
 
--- | pushTitle adds a new title above the old one.
-prop_pushTitle :: Property
-prop_pushTitle = forAll ((,) <$> genString <*> genHList) $ \(s, HList x xs) ->
-    show (pushTitle s (HList x xs)) == show (HList s (HList x [] : xs))
+-- | toHList drops leading empty strings; the first remaining string
+-- becomes the header and the rest single-line subsidiaries.
+prop_toHList :: [ String ] -> Bool
+prop_toHList xs = toHList xs == case dropWhile null xs of
+    []      -> HList "" []
+    (y:ys)  -> HList y (map hlist ys)
 
 -- | appendToHList appends children at the end of the subsidiary list.
 prop_appendToHList :: Property
 prop_appendToHList =
     forAll ((,) <$> listOf genHList <*> genHList) $ \(ys, HList s xs) ->
-        show (appendToHList ys (HList s xs)) == show (HList s (xs ++ ys))
+        appendToHList ys (HList s xs) == HList s (xs ++ ys)
 
 -- | maybeHList gives Nothing for an empty string.
 prop_maybeHList :: String -> Bool
-prop_maybeHList s =
-    show (maybeHList s) == show (if null s then Nothing else Just (HList s []))
+prop_maybeHList s = maybeHList s == (if null s then Nothing else Just (HList s []))
 
 prop_isEmptyHList :: Bool
 prop_isEmptyHList = and
     [ isEmptyHList (HList "" [])
     , not (isEmptyHList (HList "x" []))
-    , not (isEmptyHList (HList "" [hlist "x"]))
+    , not (isEmptyHList (HList "" [ hlist "x" ]))
     ]
 
 -- |
@@ -586,17 +545,9 @@ tests =
     , ("ArM.Story.Calendar: gameSeason is the next season", property prop_gameSeason)
     , ("ArM.Story.Calendar: gameSeason at special times", property prop_gameSeason_specials)
     , ("ArM.Story.Calendar: showKey uses the game season", property prop_showKey)
-    , ("Data.OList: toOList", property prop_toOList)
-    , ("Data.OList: foldOList flattens one layer", property prop_foldOList)
-    , ("Data.OList: indentOList renders bullets", property prop_indentOString)
-    , ("Data.OList: isEmptyOList", property prop_isEmptyOList)
-    , ("Data.OList: stringMD", property prop_stringMD)
-    , ("Data.OList: nonemptyStringMD", property prop_nonemptyStringMD)
-    , ("Data.OList: italicOString trims whitespace", property prop_italicOString)
-    , ("Data.HList: fromHList", property prop_fromHList)
-    , ("Data.HList: indentHList equals indentOList . fromHList", property prop_indent_equivalence)
-    , ("Data.HList: indentHList on the empty HList", property prop_indentHList_empty)
-    , ("Data.HList: pushTitle", property prop_pushTitle)
+    , ("Data.HList: fromHList flattens the tree", property prop_fromHList)
+    , ("Data.HList: indentList renders bullets", property prop_indentList)
+    , ("Data.HList: toHList drops leading empty strings", property prop_toHList)
     , ("Data.HList: appendToHList", property prop_appendToHList)
     , ("Data.HList: maybeHList", property prop_maybeHList)
     , ("Data.HList: isEmptyHList", property prop_isEmptyHList)

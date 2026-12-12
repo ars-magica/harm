@@ -52,8 +52,8 @@ description:
 
      ** Current Status
 
-     The Helper modules are ok at present.  Data.HList and Data.OList could use
-     a cleanup, but they are simple and cause little confusion.
+     The Helper modules are ok at present.  Data.HList has been cleaned
+     up, replacing the old Data.OList which is now retired.
 
      *** Data model
 
@@ -204,7 +204,6 @@ common harm-deps
                        , Data.Aeson.Yaml
                        , Data.Aeson.YamlPos
                        , Data.UUID
-                       , Data.OList
                        , Data.HList
 
 executable harm

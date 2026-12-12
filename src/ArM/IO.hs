@@ -26,8 +26,6 @@ import ArM.Saga
 import ArM.Types.Harm
 import ArM.Helper
 
-import Data.OList
-
 -- | Load the saga and all its constituent objects from the given file.
 --
 -- This calls both 'readSagaFile' and 'loadSaga'.
@@ -44,7 +42,7 @@ writeSaga saga = do
       putStrLn "[writeSaga]"
       let dir = rootDir saga
       createDirectoryIfMissing True dir 
-      writeOList (dir </> "index.md") $ printMD saga
+      writeList (dir </> "index.md") $ printMD saga
 
       let sagas = advanceSaga saga
 

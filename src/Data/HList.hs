@@ -8,74 +8,47 @@
 --
 -- Description :  Hierarchically organised text.
 --
--- The `HList` type contains nested lists of strings, which can easily
--- be output as nested bullet lists, or as sections and subsection,
--- in markdown or other markup languages.
+-- The `HList` type is a header string with a list of subsidiaries,
+-- each of which is itself an `HList`.  It is used to build output
+-- pages, where each atomic object is rendered as a header line and
+-- composite objects as lists of rendered constituent objects.
+--
+-- The 'fromHList' function flattens an `HList` to a list of lines,
+-- and 'indentList' renders the tree as a hierarchical bullet list.
 --
 -----------------------------------------------------------------------------
 module Data.HList ( HList(..)
                   , toHList
                   , hlist
                   , maybeHList
-                  , fromHList
-                  , indentHList
-                  , indentList
-                  , isEmptyHList 
-                  , pushTitle
-                  , appendToHList
-                  , italicHString
                   , jhlist
+                  , appendToHList
+                  , isEmptyHList
+                  , fromHList
+                  , indentList
        ) where
 
-import Data.Char
-import Data.OList
-import ArM.Debug.Trace
+-- | A header line with a list of subsidiaries.
+data HList = HList String [ HList ]
+   deriving ( Eq, Show )
 
--- | Nested lists of strings.
--- This is intended to build output files, where each atomic object is rendered 
--- as a list of lines and composite objects as a list of rendered constituent
--- objects.
---
--- Hierarchical bullet points can be made from a vanilla OList with the
--- `indentOList` function.
-data HList = HList String [ HList ] 
-   deriving (Show)
-
--- | Convert a list of Strings to a OList object
-toHList :: [ String ] -> HList
-toHList [] = HList "" []
-toHList ("":xs) = toHList xs
-toHList (x:xs) = HList (trace ("[toHList] "++x) x) $ map hlist xs
-
+-- | Wrap a single string as a childless 'HList'.
 hlist :: String -> HList
 hlist s = HList s []
 
-pushTitle :: String -> HList -> HList
-pushTitle s (HList x xs) = HList s (HList x []:xs)
-
+-- | Make a Maybe 'HList' from a string.
+-- Nothing is returned for an empty string.
 maybeHList :: String -> Maybe HList
 maybeHList "" = Nothing
 maybeHList s = Just $ HList s []
 
+-- | Make a Just 'HList' from a string, whether or not it is empty.
+jhlist :: String -> Maybe HList
+jhlist = Just . hlist
+
+-- | Append children at the end of the subsidiary list.
 appendToHList :: [ HList ] -> HList -> HList
-appendToHList ys (HList s xs) = HList s (xs++ys)
-
-
-
--- | Convert a 'HList' to an 'OList'.
--- This is consistent with `indentHList`, which is equivalent to
--- `indentOList . fromHList` also for the empty 'HList'.
-fromHList :: HList -> OList
-fromHList (HList "" []) = OList []
-fromHList (HList x []) = OString x
-fromHList (HList x ys) = OList $ OString x:(OList $ fromHHList ys):[]
-
--- | Convert a list of 'HList' to a list of 'OList'.
--- This is an auxiliary for `fromHList`.
-fromHHList :: [HList] -> [OList]
-fromHHList [] = []
-fromHHList (HList x xs:hs) = OString x:OList (fromHHList xs):fromHHList hs
-
+appendToHList ys (HList s xs) = HList s (xs ++ ys)
 
 -- | Is the `HList` empty?
 -- It is considered empty if both the header string and the
@@ -84,32 +57,33 @@ isEmptyHList :: HList -> Bool
 isEmptyHList (HList "" []) = True
 isEmptyHList _ = False
 
+-- | Convert a list of strings to an 'HList'.
+-- Empty strings are dropped; the first remaining string becomes
+-- the header and the rest its subsidiaries.
+toHList :: [ String ] -> HList
+toHList [] = HList "" []
+toHList ("":xs) = toHList xs
+toHList (x:xs) = HList x $ map hlist xs
 
--- | Render an OList as a hierarchical markdown list.
--- The empty 'HList' renders as an empty 'OList', so that
--- `indentHList` is equivalent to `indentOList . fromHList` in all
--- cases, including the degenerate one.
-indentHList :: HList -> OList
-indentHList h
-    | isEmptyHList h = OList []
-    | otherwise = fromHList $ indentHList' "+ " h
+-- | Flatten an 'HList' to a list of lines: the header line followed
+-- by the lines of the subsidiaries in order.
+--
+-- An empty header in a subsidiary is kept as a blank line, so that
+-- empty children can be used for spacing, but the entirely empty
+-- 'HList' gives no lines.
+fromHList :: HList -> [ String ]
+fromHList (HList "" []) = []
+fromHList (HList x ys) = x : concatMap fromHList' ys
 
-indentHList' :: String -> HList -> HList
-indentHList' s (HList x ys) = HList x' ys'
-     where x' = s ++ x
-           ys' = map (indentHList' ("    "++s)) ys
+-- | Flatten a subsidiary.  Unlike 'fromHList', an empty header gives
+-- a blank line rather than nothing.
+fromHList' :: HList -> [ String ]
+fromHList' (HList x ys) = x : concatMap fromHList' ys
 
-
--- | Render an OList as a hierarchical markdown list
+-- | Render an 'HList' as a hierarchical markdown list: every header
+-- gets a bullet, and subsidiaries are indented one level further.
 indentList :: HList -> HList
-indentList = indentHList' "+ "
+indentList = indentList' "+ "
 
--- | Render a string in italics, as an HList
-italicHString :: String  -> HList
-italicHString c = hlist $ "*" ++ (f . f) c ++ "*"
-   where f = reverse . dropWhile isSpace
-
--- | Make a Maybe HLIst from a string
-jhlist :: String -> Maybe HList
-jhlist = Just . hlist
-
+indentList' :: String -> HList -> HList
+indentList' s (HList x ys) = HList (s ++ x) $ map (indentList' ("    " ++ s)) ys

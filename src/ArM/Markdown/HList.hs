@@ -6,11 +6,10 @@
 -- License     :  see LICENSE
 -- Maintainer  :  hg+gamer@schaathun.net
 --
--- Description :  Rendering data as 'HList' objects.
+-- Description :  Auxiliary functions to render data as 'HList' objects.
 --
--- This will hopefully be easier to program than the existing
--- 'OList' approach.  The 'fromHList' function converts to 'OList',
--- so existing IO functions can be used.
+-- These are helpers used by the 'HOutput' instances in
+-- "ArM.Markdown.HOutput".
 --
 -----------------------------------------------------------------------------
 module ArM.Markdown.HList (
