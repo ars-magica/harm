@@ -27,7 +27,7 @@ module ArM.Trait.Aging ( Age(..)
                        , agingRoll
                        ) where
 
-import ArM.Helper
+import Data.List ( intercalate )
 import ArM.Debug.Trace
 
 import GHC.Generics
@@ -108,7 +108,7 @@ instance Show Aging where
                 | otherwise = "Rolled " ++ show (fromJust $ agingRoll x) ++ " ("
                            ++ show (fromMaybe (-1) $ agingRollDie x) ++ ") "
              f [] = ""
-             f xs = " [" ++ showStrList xs ++ "]"
+             f xs = " [" ++ intercalate ", " xs ++ "]"
 
 advanceAge :: Aging -> Age -> Age
 advanceAge ag x = trace "[advanceAge]"

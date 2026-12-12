@@ -22,6 +22,7 @@ module ArM.Markdown.Advancements (
          , designH
        ) where
 
+import Data.List ( intercalate )
 import Data.HList
 import ArM.Markdown.Output
 import ArM.Markdown.Traits ()
@@ -45,7 +46,7 @@ instance HOutput Advancement where
             , f $ filterNothing $ map printH $ changes a
             ]
          where usesString | u == [] = Nothing
-                          | otherwise = jhlist $ "Uses: " ++ showStrList u
+                          | otherwise = jhlist $ "Uses: " ++ intercalate ", " u
                u = map show $ readsBook a
                f [] = Nothing
                f xs = Just $ HList "" xs
@@ -104,10 +105,10 @@ instance HOutput Story where
 printCovChangesH :: CovAdvancement -> [ HList ]
 printCovChangesH a = filterNothing [ j, lv, acq, lst ]
      where j | joining a == [] = Nothing
-             | otherwise = jhlist $  "joining: " ++ showStrList (map show $ joining a)
+             | otherwise = jhlist $  "joining: " ++ intercalate ", " (map show $ joining a)
            lv | leaving a == [] = Nothing
-              | otherwise = jhlist $  "leaving: " ++ showStrList (map show $ leaving a)
+              | otherwise = jhlist $  "leaving: " ++ intercalate ", " (map show $ leaving a)
            acq | acquired a == [] = Nothing
-               | otherwise = jhlist $  "acquired: " ++ showStrList (map name $ acquired a)
+               | otherwise = jhlist $  "acquired: " ++ intercalate ", " (map name $ acquired a)
            lst | lost a == [] = Nothing
-               | otherwise = jhlist $  "lost: " ++ showStrList (map name $ lost a)
+               | otherwise = jhlist $  "lost: " ++ intercalate ", " (map name $ lost a)

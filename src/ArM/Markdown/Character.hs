@@ -75,7 +75,7 @@ printAgeH :: Character -> HList
 printAgeH c | isNothing ag' = hlist "**Age** undefined"
          | otherwise = hlist $ bullet ("**Age:** " ++ show yr ++ " years (apparent age "
             ++ show (yr - apparentYounger ag)  ++ ") Aging Bonus: " ++ showSigned b
-            ++ " (" ++ (showStrList $ map f bs) ++ ")")
+            ++ " (" ++ (intercalate ", " $ map f bs) ++ ")")
    where ag' = ageObject c
          ag = fromJust ag'
          yr = ageYears ag

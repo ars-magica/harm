@@ -26,7 +26,6 @@ module ArM.Helper (
          , uniqueSort
          , pagesLink
          , commaList
-         , showStrList
          , mtail
          , mhead
          , italic
@@ -135,11 +134,7 @@ pagesLink lnk = "[](" ++ URI.encode lnk ++ ")"
 -- | Render a list of objects as a comma-separated list on a single
 -- line/paragraph.  This works for any instance of `Show`.
 commaList :: Show a => [a] -> String
-commaList = showStrList . map show
-
--- | Show a list of strings without brackets and quotes.
-showStrList :: [String] -> String
-showStrList = intercalate ", "
+commaList = intercalate ", " . map show
 
 -- | Return the tail of the list, or the empty list if the list is empty.
 mtail :: [a] -> [a]

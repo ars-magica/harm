@@ -76,7 +76,7 @@ printBookH book = HList (name book) (map (\x->HList x []) lns)
       lns = filter (/="") $ statline:keyline:lng:ans
       keyline = "**Key** " ++ bookID book
       statline | "" == (trim $ bookTitle book) =  ""
-               | otherwise = showStrList $ map show (bookStats book) 
+               | otherwise = intercalate ", " $ map show (bookStats book) 
       lng = trim $ fromMaybe "" $ bookLanguage book
       ans = map trim $ bookAnnotation book
 
@@ -117,7 +117,7 @@ printEnchantedH (GreaterDevice vn eff) = Just $ HList
        ( map effectH eff )
 printEnchantedH (Talisman vn eff ats) = Just $ HList 
        ( "Talisman (opened with " ++ show vn ++ "p vis)" )
-       $ hlist ( "**Attunements:** " ++ showStrList ats ):map effectH eff 
+       $ hlist ( "**Attunements:** " ++ intercalate ", " ats ):map effectH eff 
 printEnchantedH (ChargedItem vn eff) = Just $ HList 
        ( "Charged Item (" ++ show vn ++ "charges)" ) [ effectH eff ]
 printEnchantedH MundaneItem = Nothing
@@ -162,7 +162,7 @@ labtextH = f . labTexts
 -- | Render weapon data.
 weaponH :: Possession -> Maybe HList 
 weaponH ob | length a2 > 0 = Just $ toHList ("Weapon Stats":a1++a2)
-           | isWeapon ob = Just $ HList ("Weapon Stats: " ++ showStrList a1) []
+           | isWeapon ob = Just $ HList ("Weapon Stats: " ++ intercalate ", " a1) []
            | otherwise = Nothing
            where a1 = weapon ob
                  a2 = map show $ weaponStats ob

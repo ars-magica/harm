@@ -53,8 +53,8 @@ module ArM.Trait.Possession ( -- * Posessions
 import ArM.Story
 import ArM.Trait.Trait
 import ArM.Trait.SpellRecord
-import ArM.Helper
 
+import Data.List ( intercalate )
 import qualified Data.Map as M
 
 -- import GHC.Generics
@@ -156,7 +156,7 @@ textLevel (SpellText ob) = fromMaybe 0 $ lvl ob
 
 
 effectRDT :: MagicEffect -> String
-effectRDT eff = showStrList [ r, d, t ]
+effectRDT eff = intercalate ", " [ r, d, t ]
    where r = f "Range" (effectRange eff)
          d = f "Duration" (effectDuration eff)
          t = f "Target" (effectTarget eff)

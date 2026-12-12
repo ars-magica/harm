@@ -24,6 +24,7 @@ import ArM.Story
 import ArM.GameRules
 import ArM.Helper
 import ArM.Markdown.HList
+import Data.List ( intercalate )
 import Data.HList
 -- import Data.Maybe
 
@@ -48,7 +49,7 @@ effectDetails :: MagicEffect -> [ HList ]
 effectDetails x = filter (not . isEmptyHList) $ filterNothing $ map ($ x ) ls
   where ls = [ maybeHList . requirements
              , maybeHList . showRDT
-             , maybeHList . showStrList . effectModifiers
+             , maybeHList . intercalate ", " . effectModifiers
              , effectMP "Description" . map italic . narrative
              , maybeHList . trs . effectTrigger
              , effectMP "Comment" . comment
@@ -68,12 +69,12 @@ spellDetails sp = filter (/="") $ map ($ sp) ls
 spellStats :: SpellRecord -> String
 spellStats sp = (showRDT sp) ++ spstr
    where spstr | [] == specialSpell sp = ""
-               | otherwise = "; " ++ showStrList (specialSpell sp)
+               | otherwise = "; " ++ intercalate ", " (specialSpell sp)
 
 -- | Show any requisites for the effect.
 requirements :: SpellLike a => a -> String
 requirements sp | req == [] = ""
-                | otherwise = "Req. " ++ showStrList req
+                | otherwise = "Req. " ++ intercalate ", " req
    where req = reqTechnique sp ++ reqForm sp
 
 -- | Show range/duration/target of the spell or effect
@@ -107,5 +108,5 @@ masteryH s | 0 == masteryScore s && 0 == spellExcessXP s = Nothing
            | otherwise = jhlist
                           $ "Mastery: " ++ show (masteryScore s)
                           ++ " (" ++ showNum (spellExcessXP s) ++ "xp) "
-                          ++ showStrList (masteryOptions s)
+                          ++ intercalate ", " (masteryOptions s)
 
