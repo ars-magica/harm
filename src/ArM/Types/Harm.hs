@@ -44,7 +44,8 @@ import qualified Data.Map as M
 -- | It is possibly to search for a 'HarmObject' by 'HarmKey' throughout
 -- a 'Saga' object.  The 'HarmSagaObject' class enables this.
 --
--- **Caveat** This is not tested and not used at present.
+-- The queries of "ArM.Saga.Context" are built on `harmLookup`, and
+-- `toDB` is used by the loader to build the saga maps.
 class KeyObject h => HarmSagaObject h where
    -- | Get an object by key from a `SagaState` object
    harmGet :: Saga -> HarmKey -> Maybe h
