@@ -28,6 +28,7 @@ module ArM.Character.InGame (
 
 import ArM.Types.Harm
 import ArM.Types.Advancement
+import ArM.Saga.Context
 import ArM.Character.Character
 import ArM.Character.Validation
 import ArM.Character.Inference
@@ -80,24 +81,24 @@ prepareAdvancement c = sortAdvTraits   -- sort inferred traits
 chgCurrentAdv :: Character -> Augmented Advancement
 chgCurrentAdv = fromMaybe noAdv . mhead . pastAdvancement
 
-chgStep :: Character -> Character
-chgStep ch' = trace trac $ setAdvancement aa ch
+chgStep :: AdvContext -> Character -> Character
+chgStep _ ch' = trace trac $ setAdvancement aa ch
    where aa' = chgCurrentAdv ch'
          (aa,ch) = applyAdvancement aa' ch'
          trac = "chgStep" ++ show (name ch) ++ " " ++ show (season aa)
 
 -- | Infer source quality
-chgValidate :: Character -> Character
-chgValidate ch = updateCharacterAdv (validate ch) ch
+chgValidate :: AdvContext -> Character -> Character
+chgValidate _ ch = updateCharacterAdv (validate ch) ch
     where validate c = validateXP . inferSQ c
 
-chgBook :: Saga -> Character -> Character
-chgBook st ch = updateCharacterAdv (addBook st ch) ch
+chgBook :: AdvContext -> Character -> Character
+chgBook ctx ch = updateCharacterAdv (addBook ctx ch) ch
 
 -- |
 -- Find and add books with stats to add to the character advancement.
-addBook :: Saga -> Character -> Augmented Advancement -> Augmented Advancement
-addBook st ch aa = addBook' st ch aa (mode ca) bkey ikey
+addBook :: AdvContext -> Character -> Augmented Advancement -> Augmented Advancement
+addBook ctx ch aa = addBook' ctx ch aa (mode ca) bkey ikey
     where bs = readsBook ca
           ca = contractAdvancement aa
           bkey = filter isBK bs
@@ -110,33 +111,33 @@ addBook st ch aa = addBook' st ch aa (mode ca) bkey ikey
 -- | Auxiliar for `addBook`.
 -- Look up possession by possession ID or book ID, adding errors and warnings
 -- for inconsistent use. 
-addBook' :: Saga -> Character
+addBook' :: AdvContext -> Character
           -> Augmented Advancement 
           -> AdvancementType -> [HarmKey] -> [HarmKey] 
           -> Augmented Advancement 
 addBook' _ _ aa Reading [] [] = addValidation val aa
     where val = [ ValidationWarning "No book defined for reading" ]
-addBook' st ch aa Reading xs [] = addBook2 aa xs item
-    where item = join $ fmap (findBook st ch) (mhead xs)
-addBook' st ch aa Reading xs ys = addBook2 aa xs item
-    where item = join $ fmap (findBook st ch) (mhead ys)
+addBook' ctx ch aa Reading xs [] = addBook2 aa xs item
+    where item = join $ fmap (findBook ctx ch) (mhead xs)
+addBook' ctx ch aa Reading xs ys = addBook2 aa xs item
+    where item = join $ fmap (findBook ctx ch) (mhead ys)
 addBook' _ _ aa _ [] [] = aa -- No books - no reading
 addBook' _ _ aa _ _ _ = addValidation val aa
     where val = [ ValidationError "Book specified for non-reading season" ]
 
--- | Find a book in a saga or the character itself.
-findBook :: Saga -> Character -> HarmKey -> Maybe Possession
-findBook s c k = ( lookupBook k $ characterPossessions c )
-             <|> ( ffmap (lookupBook k) $ memberOfCovenant s c )
+-- | Find a book in the saga or the character itself.
+findBook :: AdvContext -> Character -> HarmKey -> Maybe Possession
+findBook ctx c k = ( lookupBook k $ characterPossessions c )
+               <|> ( ffmap (lookupBook k) $ memberOfCovenant ctx c )
 
 -- | Apply the function and join, to get rid of nested monads.
 ffmap :: Monad m => ( a -> m b ) -> m a -> m b
 ffmap f = join . fmap f
 
 -- | Get a character's covenant by looking up the key in the saga.
-memberOfCovenant :: Saga -> Character -> Maybe Covenant
-memberOfCovenant saga = ffmap g . fmap CovenantKey . memberOf 
-           where g x = harmLookup x saga
+memberOfCovenant :: AdvContext -> Character -> Maybe Covenant
+memberOfCovenant ctx = ffmap g . fmap CovenantKey . memberOf
+           where g x = harmLookup x (acSaga ctx)
 
 addBook2 :: Augmented Advancement -> [ HarmKey ] -> Maybe Possession
          -> Augmented Advancement 
@@ -180,8 +181,8 @@ addRequired y a = a { inferredAdv = ia { requires = harmKey y:requires ia } }
    where ia = inferredAdv a
 
 -- | Infer source qualities
-chgSQ :: Character -> Character
-chgSQ c = chgSQ' (advancementmode $ chgCurrentAdv c) c
+chgSQ :: AdvContext -> Character -> Character
+chgSQ _ c = chgSQ' (advancementmode $ chgCurrentAdv c) c
 
 -- | Infer source qualities
 chgSQ' :: String -> Character -> Character
@@ -248,8 +249,8 @@ readingSQaddPT bk aa = aa { inferredAdv = ia { changes = pt:changes ia } }
           ia = inferredAdv aa
           
 -- | Check if converge to are reread
-chgRepeat :: Character -> Character
-chgRepeat ch = f bk ch
+chgRepeat :: AdvContext -> Character -> Character
+chgRepeat _ ch = f bk ch
      where f Nothing = id
            f (Just b) | isTractatus b = g $ find ( (==(harmKey b)) . harmKey ) bs
                       | otherwise = id

@@ -15,25 +15,28 @@
 -- over books and other resources must be resolved, and source qualities
 -- may be inferred from other entitites.
 --
--- In-game advancement is managed through saga advancement, and divided into
--- three different steps.  It depends on the `StepAdvance` class comprising
--- `Covenant` and `Character`.  The three functions of the class represent
--- the three steps of the advancement process
--- + nextStep
--- + applyStep
--- The Saga functions can interleave these steps with global inference and
--- validation.
+-- The saga is advanced one season at a time by 'stepSaga', which applies
+-- a series of steps in order.  Every step takes the same arguments: the
+-- 'AdvContext' and the entity being advanced, e.g.
+-- @AdvContext -> Character -> Character@ for a character step.
+-- The context gives every step access to any character or covenant in
+-- the saga, at the season being computed as well as at any earlier
+-- season; see "ArM.Saga.Context".  A step that needs no context simply
+-- ignores it, so that new dependencies can be added to a step without
+-- changing the pipeline.
 --
+-- The pipeline functions 'advanceSaga' and 'stepSaga' should not be
+-- confused with the `Advance` class, which handles the initial state
+-- ('prepare') and season bookkeeping for each entity type.
 --
 -----------------------------------------------------------------------------
-module ArM.Saga.Advancement ( advanceSaga 
-                       , Advance(..)
-                       , Validation(..)
-                       , CharDB(..)
-                       ) where
+module ArM.Saga.Advancement ( advanceSaga
+                        , Advance(..)
+                        , Validation(..)
+                        ) where
 
-import Data.Maybe 
-import Data.List 
+import Data.Maybe
+import Data.List
 import qualified Data.Map as M
 
 import ArM.Character
@@ -43,24 +46,11 @@ import ArM.Trait
 import ArM.Story
 import ArM.Types.Harm
 import ArM.Helper
+import ArM.Saga.Context
 
 import ArM.Debug.Trace
 
 -- * Types
-
-class CharDB a where
-   -- |
-   -- List of covenFolk as `Character` objects at the covenant
-   covenFolk :: a -> Covenant -> [ Character ]
-   covenFolk saga cov = lookupCharacters s $ f cov
-       where f = covenFolkID 
-             s = saga
-   -- |
-   -- Find `Character` objects for a list of character IDs, from the given `Saga`.
-   lookupCharacters :: a -> [ HarmKey ] -> [ Character ]
-
-instance CharDB Saga where
-    lookupCharacters saga is = filterNothing $ map ( \ i -> harmLookup i saga ) is
 
 -- |
 -- The Advance class represents objects which change state from
@@ -99,9 +89,9 @@ class Timed a => Advance a where
 -- characters and covenants.  When the saga advances, all its
 -- characters and covenants advance accordingly.
 instance Advance Saga where
-   nextAdvancement saga  = min charnext covnext 
-      where charnext = M.foldr min NoTime $ M.map nextAdvancement $ characters saga 
-            covnext = M.foldr min NoTime $ M.map nextAdvancement $ covenants saga 
+   nextAdvancement saga  = min charnext covnext
+      where charnext = M.foldr min NoTime $ M.map nextAdvancement $ characters saga
+            covnext = M.foldr min NoTime $ M.map nextAdvancement $ covenants saga
 
 
 -- |
@@ -123,71 +113,95 @@ instance Advance Character where
 -- * Saga Advancement
 --
 -- | Advance the Saga according to timestamp in the SagaFile.
+--
+-- The result is one `Saga` object per season, in chronological
+-- order; each object is the state of the saga at the end of that
+-- season.  The history is threaded through the computation, so that
+-- every step can query the state of any entity at any season
+-- already computed; see "ArM.Saga.Context".
 advanceSaga :: Saga -> [ Saga ]
-advanceSaga saga = reverse $ saga:advanceSaga' (advSeasons saga) saga
+advanceSaga saga = reverse $ saga:advanceSaga' (advSeasons saga) hist0 saga
+    where hist0 = M.singleton (seasonTime saga) saga
 
-advanceSaga' :: [SeasonTime] -> Saga -> [ Saga ]
-advanceSaga' [] _ = []
-advanceSaga' (t:ts) saga0 = n:advanceSaga' ts n
-    where n = f t saga0
-          f ssn saga | NoTime == nextSeason saga = saga 
-                     | ssn < nextSeason saga = saga 
-                     | otherwise = f ssn $ stepSaga saga
+-- | Advance the saga through the given seasons, accumulating the
+-- computed states as history.
+advanceSaga' :: [ SeasonTime ] -> SagaHistory -> Saga -> [ Saga ]
+advanceSaga' [] _ _ = []
+advanceSaga' (t:ts) hist saga0 = n:advanceSaga' ts (addState n hist) n
+    where n = advanceTo t hist saga0
 
--- | Map an advancement function on every covenant
-covenMapS :: ( Saga -> Covenant -> Covenant ) ->  Saga -> Saga
-covenMapS f st = covenMap (f st) st
--- | Map an advancement function on every covenant
-covenMap :: ( Covenant -> Covenant ) ->  Saga -> Saga
-covenMap f st = st { covenants = M.map f $ covenants st }
--- | Map an advancement function on every covenant
-charMap :: ( Character -> Character ) ->  Saga -> Saga
-charMap f st = st { characters = M.map g $ characters st }
-     where g c = h (mhead $ pastAdvancement c) c 
+-- | Advance the saga until the given season is reached, collecting
+-- every intermediate state in the history.
+advanceTo :: SeasonTime -> SagaHistory -> Saga -> Saga
+advanceTo t hist saga
+    | NoTime == nextSeason saga = saga
+    | t < nextSeason saga = saga
+    | otherwise = advanceTo t (addState saga' hist) saga'
+    where saga' = stepSaga hist saga
+
+-- | Add a computed saga state to the history.
+addState :: Saga -> SagaHistory -> SagaHistory
+addState s = M.insert (seasonTime s) s
+
+-- | Map an advancement step on every covenant.  Covenants with no
+-- current advancement are left alone.
+covenMap :: ( AdvContext -> Covenant -> Covenant ) -> AdvContext -> Saga -> Saga
+covenMap f ctx st = st { covenants = M.map g $ covenants st }
+     where g c = f ctx c
+
+-- | Map an advancement step on every character.  Characters with no
+-- current advancement are left alone.
+charMap :: ( AdvContext -> Character -> Character ) -> AdvContext -> Saga -> Saga
+charMap f ctx st = st { characters = M.map g $ characters st }
+     where g c = h (mhead $ pastAdvancement c) c
            h Nothing = id
-           h _ = f
+           h _ = f ctx
 
 -- ** Advancement step
 
 -- | Advance the saga forward by one season.
 --
--- This function comprises a series of transisions which have to be made
--- in order.
-stepSaga :: Saga -> Saga
-stepSaga = stepValCov          -- validate covenants individually
-         . charMap chgValidate -- validate characters individually
-         . charMap chgStep   -- advance individual characters
-         . covenMap cvgStep  -- advance individual covenants
-         . charMap chgRepeat -- check for repeated reading of tractatus (ind. char.)
-         . charMap chgSQ  -- infer SQ on individual characters
-         . stepBook       -- Look up books and check for conflict (joint step) 
-         . stepMembership -- Update characters to reflect covenant affiliation
-         . stepCovenFolk  -- Initialise covenants and update covenfolk  (ind. cov.)
-         . stepInit       -- Initialise individual characters for advancement
-         . bumpSagaSeason
+-- This applies a series of steps in order.  Each step receives the
+-- context: the season, the state of the saga as updated by the
+-- preceding steps, and the history of completed seasons.
+stepSaga :: SagaHistory -> Saga -> Saga
+stepSaga hist saga0 = foldl step (bumpSagaSeason saga0) steps
+    where ssn = nextSeason saga0
+          step s f = f (AdvContext ssn s hist) s
+          steps = [ stepInit                    -- initialise characters
+                  , stepCovenFolk               -- initialise covenants and covenfolk
+                  , stepMembership              -- update covenant affiliation
+                  , stepBook                    -- look up books and check for conflict
+                  , charMap chgSQ               -- infer SQ on individual characters
+                  , charMap chgRepeat           -- check for repeated reading of tractatus
+                  , covenMap cvgStep            -- advance individual covenants
+                  , charMap chgStep              -- advance individual characters
+                  , charMap chgValidate          -- validate characters individually
+                  , stepValCov                  -- validate covenants individually
+                  ]
 
 -- | Advance the saga forward by one season.
 bumpSagaSeason :: Saga -> Saga
 bumpSagaSeason saga = trace ("[bumpSagaSeason] "++show s) $ saga { seasonTime = s }
-   where s = nextSeason saga
+    where s = nextSeason saga
 
 -- | Initialise characters
-stepInit :: Saga -> Saga
-stepInit st = st { characters = M.map g $ characters st }
-      where g = initAdvancement $ season st
+stepInit :: AdvContext -> Saga -> Saga
+stepInit ctx st = st { characters = M.map g $ characters st }
+      where g = initAdvancement $ acSeason ctx
 
 -- | Initialise covenants and update covenfolk
-stepCovenFolk :: Saga -> Saga
-stepCovenFolk st = covenMap f st
-     where f = cvgCovenFolk .  initCovAdvancement (season st) 
+stepCovenFolk :: AdvContext -> Saga -> Saga
+stepCovenFolk ctx = covenMap f ctx
+      where f ctx' = cvgCovenFolk ctx' . initCovAdvancement (acSeason ctx')
 
 
 -- | Update characters to reflect covenant affiliation
-stepMembership :: Saga -> Saga
-stepMembership st = st { characters = ch }
-    where ch = updateMembership ch' $ M.elems $ covenants st
-          clear x = x { memberOf = Nothing } 
-          ch' = M.map clear $ characters st
+stepMembership :: AdvContext -> Saga -> Saga
+stepMembership _ st = st { characters = ch }
+     where ch = updateMembership ch' $ M.elems $ covenants st
+           clear x = x { memberOf = Nothing }
+           ch' = M.map clear $ characters st
 
 -- | For each covenant in the list, update all its covenfolk with new `memberOf`
 -- value.
@@ -197,19 +211,19 @@ updateMembership ch (x:xs) = updateMembership (updateMembership' ch y i) xs
       where y = covenFolkID x
             i = harmKey x
 
-updateMembership' :: M.Map String Character -> [ HarmKey ] -> HarmKey 
+updateMembership' :: M.Map String Character -> [ HarmKey ] -> HarmKey
                   -> M.Map String Character
 updateMembership' ch [] _ = ch
 updateMembership' ch (CharacterKey k:ks) ck = updateMembership' ch' ks ck
     where ch' = M.adjust (updateCharMembership ck) k ch
 updateMembership' _ (_:ks) ck = updateMembership' ch'  ks ck
     where ch' = error "Non-character key for covenfolk"
-    -- The error could have been put as a Validation, but then we would 
+    -- The error could have been put as a Validation, but then we would
     -- have to rewrite the functions to have a covenant to put it into.
 
 -- | Update the `memberOf` attribute of a `Character` object.
 updateCharMembership :: HarmKey -> Character -> Character
-updateCharMembership (CovenantKey k) ch 
+updateCharMembership (CovenantKey k) ch
     | isNothing m = ch { memberOf = Just k }
     | otherwise   =  addCharacterValidation val ch
     where val = [ValidationError $ "Character is member of two covenants: "
@@ -219,8 +233,8 @@ updateCharMembership (CovenantKey k) ch
 updateCharMembership _ ch = addCharacterValidation val ch
    where val = [ValidationError "Programming error: Non-covenant key for character."]
 
-stepValCov :: Saga -> Saga
-stepValCov = trace "Not implemented: stepValCov"
+stepValCov :: AdvContext -> Saga -> Saga
+stepValCov _ = trace "Not implemented: stepValCov"
 
 
 -- |
@@ -237,8 +251,8 @@ stepValCov = trace "Not implemented: stepValCov"
 -- 5. **TODO** create new books on authoring
 
 -- | Validation and inference concerning books.
-stepBook :: Saga -> Saga
-stepBook = bookCollision . addBooks
+stepBook :: AdvContext -> Saga -> Saga
+stepBook ctx = bookCollision ctx . addBooks ctx
 
 -- |
 -- Find books in the covenants or character and add to the advancements
@@ -247,39 +261,39 @@ stepBook = bookCollision . addBooks
 -- Note that books are currently only taken from the character's covenant.
 -- This will have to be extended to allow reading as a guest, and books
 -- borrowed from other characters or covenants.
-addBooks :: Saga -> Saga
-addBooks st = charMap (chgBook st) st
+addBooks :: AdvContext -> Saga -> Saga
+addBooks = charMap chgBook
 
 -- | Add validation errors to Character advancements where a book
 -- is oversubscribed.
-bookCollision :: Saga -> Saga 
-bookCollision = covenMapS bookCollisionCov 
+bookCollision :: AdvContext -> Saga -> Saga
+bookCollision = covenMap bookCollisionCov
 
-bookCollisionCov :: Saga -> Covenant -> Covenant
-bookCollisionCov st cv = addCovenantValidation (bkCollisions rq av) cv
-      where rq = countRequires st cv
+bookCollisionCov :: AdvContext -> Covenant -> Covenant
+bookCollisionCov ctx cv = addCovenantValidation (bkCollisions rq av) cv
+      where rq = countRequires ctx cv
             av = possessions cv
 
 -- | Count uses of books in an advancement step
-countRequires :: Saga
+countRequires :: AdvContext
               -> Covenant  -- ^ List of character advancement steps for one season
               -> [(HarmKey,Int)]       -- ^ List of books with number of users
-countRequires s = countRepetitions . listRequires s
+countRequires ctx = countRepetitions . listRequires ctx
 
--- | Get a list of books used in the seqason
-listRequires :: Saga -> Covenant -> [HarmKey]
-listRequires saga = sort . foldl (++) [] 
-                  . map ( requires . contractAdvancement . chgCurrentAdv ) 
-                  . covenFolk saga
+-- | Get a list of books used in the season
+listRequires :: AdvContext -> Covenant -> [HarmKey]
+listRequires ctx = sort . foldl (++) []
+                  . map ( requires . contractAdvancement . chgCurrentAdv )
+                  . covenFolk (acSaga ctx)
 
 
 
 -- | Check for oversubscribed books reporting as a list of Validation
 -- objects.
 bkCollisions :: [(HarmKey,Int)]  -- ^ List of books and numbers of subscribers.
-             -> [Possession]     -- ^ List of available books 
+             -> [Possession]     -- ^ List of available books
              -> [Validation]  -- ^ Verification or error for each book checked.
-bkCollisions bcs bks = f bcs $ sort bks 
+bkCollisions bcs bks = f bcs $ sort bks
    where  f [] _ = []
           f _ [] = []
           f (c:cs) (b:bs) | fst c < harmKey b = f cs (b:bs)
@@ -287,5 +301,3 @@ bkCollisions bcs bks = f bcs $ sort bks
                           | otherwise = val c b:f cs bs
           val c b | count b < snd c = ValidationError $ name b ++ " is oversubscribed"
                   | otherwise = Validated $ name b ++ " is available."
-
-

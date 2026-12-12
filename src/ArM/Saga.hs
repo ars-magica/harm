@@ -12,7 +12,7 @@
 --
 --
 -----------------------------------------------------------------------------
-module ArM.Saga ( CharDB(..)
+module ArM.Saga ( module ArM.Saga.Context
                 -- * Advancement
                 , advanceSaga 
                 , Advance(..)
@@ -23,6 +23,7 @@ module ArM.Saga ( CharDB(..)
                 ) where
 
 import ArM.Saga.Advancement
+import ArM.Saga.Context
 import ArM.Types.Harm
 import qualified Data.Map as M
 
