@@ -14,7 +14,11 @@
 --
 -----------------------------------------------------------------------------
 module ArM.Character.CharacterSheet (
-          CharacterLike(..)
+          characterType
+         , isGrog
+         , isMagus
+         , ageObject
+         , age
          , vfList
          , abilityList
          , artList
@@ -228,29 +232,27 @@ forms :: [ TraitKey ]
 forms = [ ArtKey fo | fo <- [ "An", "Aq", "Au", "Co", "He", "Ig", "Im", "Me", "Te", "Vi" ] ]
 
 
--- * Common interface for Character and CharacterState
+-- * The character interface
 
--- | Class comprising different interfaces to a Character.
--- The class provides convenience functions.  A minimal implementation
--- has to implement `characterSheet`.
-class CharacterLike ct where
-     -- | The type (Magus/Companion/Grog) of character
-     characterType :: ct -> CharacterType
-     -- | Is the character a grog or not?
-     isGrog :: ct -> Bool
-     isGrog c | characterType c == Grog = True
-              | otherwise = False
-     -- | Is the character a magus or not?
-     isMagus :: ct -> Bool
-     isMagus c | characterType c == Magus = True
-               | otherwise = False
-     ageObject :: ct -> Maybe Age
-     age :: ct -> Int
-     age = fromMaybe (-1) . fmap ageYears . ageObject
+-- | The type (Magus/Companion/Grog) of a character.
+characterType :: Character -> CharacterType
+characterType = charType . concept
 
-instance CharacterLike Character where
-     characterType = charType . concept
-     ageObject = mhead . filterNothing . map getTrait . traits
+-- | Is the character a grog or not?
+isGrog :: Character -> Bool
+isGrog c = characterType c == Grog
+
+-- | Is the character a magus or not?
+isMagus :: Character -> Bool
+isMagus c = characterType c == Magus
+
+-- | The age object of the character, if the character has one.
+ageObject :: Character -> Maybe Age
+ageObject = mhead . filterNothing . map getTrait . traits
+
+-- | The age of the character in years, or -1 if there is no age object.
+age :: Character -> Int
+age = fromMaybe (-1) . fmap ageYears . ageObject
 
 
 -- |
