@@ -45,11 +45,6 @@ module ArM.Trait.Possession ( -- * Posessions
                             -- * Unused -- to be reviewed
                             , toPossession  
                             , isTractatus
-                            , parseCharged
-                            , parseTalisman
-                            , parseGreater
-                            , parseLesser
-                            , enchantmentName
                             ) where
 
 import ArM.Story
@@ -60,8 +55,6 @@ import ArM.Helper
 -- import GHC.Generics
 import Data.Aeson
 import Data.Aeson.Key
-import Data.Aeson.Extra
-import Data.Aeson.Types
 import Data.Text.Lazy                            ( fromStrict, unpack )
 import Control.Monad
 import Control.Applicative ((<|>))
@@ -94,13 +87,6 @@ toPossession (CompositeItem ob) = ob
 toPossession (SimpleBook ob) = wrapBook ob
 toPossession (SimpleItem st) = setName st defaultPossession
 
-enchantmentName :: Enchantment -> String
-enchantmentName (LesserItem e) = effectName e
-enchantmentName (ChargedItem _ e) = effectName e
-enchantmentName (GreaterDevice _ (e:_)) = effectName e
-enchantmentName (Talisman _ _ _) = "Talisman"
-enchantmentName _ = ""
-
 -- | Advance an enchantment by adding new effects to greater invested devices
 -- or attunenemnts and vis preparation to talismans.
 advanceEnchantment :: Enchantment  -- ^ Old enchantment
@@ -115,23 +101,6 @@ advanceEnchantment (Talisman x1 e1 a1) (Talisman x2 e2 a2)
 advanceEnchantment (Talisman x1 e1 a1) (GreaterDevice x2 e2)
      = Talisman (x1+x2) (e1++e2) a1
 advanceEnchantment new _ = trace "[advanceEnchantment] replacing enchantment" new
-
-parseLesser :: Object -> Parser Enchantment
-parseLesser v = LesserItem
-        <$> v .: "lesseritem" 
-
-parseGreater :: Object -> Parser Enchantment
-parseGreater v = GreaterDevice
-        <$> v .: "viscapacity" 
-        <*> v `parseCollapsedList` "effects" 
-parseTalisman :: Object -> Parser Enchantment
-parseTalisman v = GreaterDevice
-        <$> v .: "talisman" 
-        <*> v `parseCollapsedList` "effects" 
-parseCharged :: Object -> Parser Enchantment
-parseCharged v = ChargedItem
-        <$> v .: "charged" 
-        <*> v .: "effect" 
 
 isVis :: Possession -> Bool
 isVis = (/=0) . pawns 

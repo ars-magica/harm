@@ -139,7 +139,6 @@ import ArM.Trait.Lab
 import ArM.Trait.Trait
 import ArM.Trait.SpellRecord
 import ArM.Trait.Weapon
-import ArM.Trait.Book
 import ArM.Trait.Possession
 
 import Data.List

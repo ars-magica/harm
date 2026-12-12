@@ -154,6 +154,7 @@ common harm-deps
                        , ArM.Types.Harm.Character
                        , ArM.Types.Harm.Saga
                        , ArM.Trait.Lab
+                       , ArM.Trait.Core
                        , ArM.Types.Harm.Covenant
                        , Data.KeyPair
                        , ArM.Trait.RawBook
