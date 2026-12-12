@@ -72,16 +72,14 @@ showlistH _ [] = Nothing
 showlistH s xs = jhlist $ s ++ commaList xs
 
 printAgeH :: Character -> HList
-printAgeH c | isNothing ag' = hlist "**Age** undefined"
-         | otherwise = hlist $ bullet ("**Age:** " ++ show yr ++ " years (apparent age "
+printAgeH c = maybe (hlist "**Age** undefined") g (ageObject c)
+   where g ag = hlist $ bullet ("**Age:** " ++ show yr ++ " years (apparent age "
             ++ show (yr - apparentYounger ag)  ++ ") Aging Bonus: " ++ showSigned b
             ++ " (" ++ (intercalate ", " $ map f bs) ++ ")")
-   where ag' = ageObject c
-         ag = fromJust ag'
-         yr = ageYears ag
-         f (x,y) = x ++ " " ++ showSigned y
-         bs = charAgingBonusList c
-         b = charAgingBonus c
+          where yr = ageYears ag
+                f (x,y) = x ++ " " ++ showSigned y
+                bs = charAgingBonusList c
+                b = charAgingBonus c
 
 briefTraitsH :: Character -> Maybe HList
 briefTraitsH c = Just $ HList "" $ filterNothing
@@ -127,9 +125,8 @@ conceptPrintH dir c = Just $ HList ("# " ++ nm )
                , fromMaybe (hlist "") ( printH $ charGlance c )
                , fromMaybe (hlist "") ( printH $ charData c )
                ]
-          where img | isNothing (portrait c) = hlist ""
-                    | otherwise = hlist imgfn
-                imgfn = ("![" ++ nm ++ "](" ++ dir ++ fromJust (portrait c) ++ ")")
+          where img = maybe (hlist "") (hlist . f) (portrait c)
+                f pt = "![" ++ nm ++ "](" ++ dir ++ pt ++ ")"
                 nm = fullConceptName c
 
 -- ** Combat
