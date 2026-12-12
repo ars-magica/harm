@@ -14,8 +14,9 @@
 -- the kind of trait wrapped in the generic `Trait` type.
 --
 -- A list of traits `ts` is advanced by a list of prototraits `ps` by
--- calling `advanceTraitList ps ts`, which gives an updated list of
--- traits.  The lists are assumed to be sorted.
+-- calling `advanceTraitList ps ts`, which gives the updated list of
+-- traits plus validation messages for the changes that could not be
+-- applied.  The lists are assumed to be sorted.
 --
 -----------------------------------------------------------------------------
 module ArM.Types.Advancement.TraitAdvance (
@@ -27,6 +28,7 @@ import ArM.GameRules
 import ArM.Story
 import ArM.Trait
 import ArM.Types.Advancement.ProtoTrait
+import ArM.Types.Advancement.Validation
 
 import Data.List
 import Data.Maybe
@@ -38,39 +40,46 @@ import ArM.Debug.Trace
 
 -- | Advance a trait using the changes defined by a ProtoTrait.
 -- This is the generic entry point, dispatching to the advancement
--- rule for the kind of trait wrapped in the `Trait` type.
-advanceTrait :: ProtoTrait -> Trait -> Trait
-advanceTrait a (CharacteristicTrait x) = toTrait $ advanceCharacteristic a x
-advanceTrait a (AbilityTrait x) = toTrait $ advanceAbility a x
-advanceTrait a (ArtTrait x) = toTrait $ advanceArt a x
-advanceTrait a (SpellTrait x) = toTrait $ advanceSpell a x
-advanceTrait a (ReputationTrait x) = toTrait $ advanceReputation a x
-advanceTrait a (VFTrait x) = toTrait $ advanceVF a x
-advanceTrait a (PTraitTrait x) = toTrait $ advancePTrait a x
-advanceTrait a (OtherTraitTrait x) = toTrait $ advanceOtherTrait a x
-advanceTrait a (ConfidenceTrait x) = toTrait $ advanceConfidence a x
-advanceTrait a (PossessionTrait x) =  toTrait $ advancePossession a x
-advanceTrait a (EstateTrait x) =  toTrait $ advanceLab a x
-advanceTrait a (CombatOptionTrait x) =  toTrait $ advanceCombatOption a x
-advanceTrait a (AgeTrait x) = AgeTrait $ advanceAge (ttrace ag) x
+-- rule for the kind of trait wrapped in the `Trait` type.  A rule
+-- that cannot be applied returns a validation message instead.
+advanceTrait :: ProtoTrait -> Trait -> ( Trait, [ Validation ] )
+advanceTrait a (PossessionTrait x) = ( PossessionTrait x', vs )
+   where (x', vs) = advancePossession a x
+advanceTrait a (CharacteristicTrait x) = ( toTrait $ advanceCharacteristic a x, [] )
+advanceTrait a (AbilityTrait x) = ( toTrait $ advanceAbility a x, [] )
+advanceTrait a (ArtTrait x) = ( toTrait $ advanceArt a x, [] )
+advanceTrait a (SpellTrait x) = ( toTrait $ advanceSpell a x, [] )
+advanceTrait a (ReputationTrait x) = ( toTrait $ advanceReputation a x, [] )
+advanceTrait a (VFTrait x) = ( toTrait $ advanceVF a x, [] )
+advanceTrait a (PTraitTrait x) = ( toTrait $ advancePTrait a x, [] )
+advanceTrait a (OtherTraitTrait x) = ( toTrait $ advanceOtherTrait a x, [] )
+advanceTrait a (ConfidenceTrait x) = ( toTrait $ advanceConfidence a x, [] )
+advanceTrait a (EstateTrait x) = ( toTrait $ advanceLab a x, [] )
+advanceTrait a (CombatOptionTrait x) = ( toTrait $ advanceCombatOption a x, [] )
+advanceTrait a (AgeTrait x) = ( AgeTrait $ advanceAge (ttrace ag) x, [] )
      where ag = fromJust $ aging a
 
 -- | Apply a list of ProtoTrait advancements to a list of Traits.
 --
 -- advance a list of traits.  This is the main function used by other
--- modules when characters are advanced.
-advanceTraitList :: [ ProtoTrait ] -> [ Trait ] -> [ Trait ]
-advanceTraitList x = filter (not . isNone) .  advanceTraitList' x
+-- modules when characters are advanced.  The result is the updated
+-- list of traits, and validation messages for the changes that could
+-- not be applied.
+advanceTraitList :: [ ProtoTrait ] -> [ Trait ] -> ( [ Trait ], [ Validation ] )
+advanceTraitList xs ys = ( filter (not . isNone) ts, vs )
+    where (ts, vs) = advanceTraitList' xs ys
 
 -- This is a helper for `advanceTraitList`.  It advances the list
 -- of traits, but leaving traits with zero count in.
-advanceTraitList' :: [ ProtoTrait ] -> [ Trait ] -> [ Trait ]
-advanceTraitList' [] ys = ys
+advanceTraitList' :: [ ProtoTrait ] -> [ Trait ] -> ( [ Trait ], [ Validation ] )
+advanceTraitList' [] ys = ( ys, [] )
 advanceTraitList' (x:xs) [] = advanceTraitList xs [toTrait x]
 advanceTraitList' (x:xs) (y:ys) 
-    | x <: y =  advanceTraitList xs (toTrait x:y:ys)
-    | y <: x =  y:advanceTraitList (x:xs) ys
-    | otherwise = advanceTraitList xs (advanceTrait x y:ys)
+    | x <: y = advanceTraitList xs (toTrait x:y:ys)
+    | y <: x = let (ts, vs) = advanceTraitList (x:xs) ys in ( y:ts, vs )
+    | otherwise = let (t, vs1)  = advanceTrait x y
+                      (ts, vs2) = advanceTraitList xs ( t:ys )
+                  in  ( ts, vs1 ++ vs2 )
 
 -- |
 -- = Advancement rules for each kind of trait
@@ -145,12 +154,13 @@ advanceOtherTrait :: ProtoTrait -> OtherTrait -> OtherTrait
 advanceOtherTrait a x = updateOther y x
   where y = otherExcess x + (fromMaybe 0 $ points a)
 
-advancePossession :: ProtoTrait -> Possession -> Possession
+advancePossession :: ProtoTrait -> Possession -> ( Possession, [ Validation ] )
 advancePossession p x 
-   | isNothing mp = error "Advancing possession with no possession given"
-   | uniqueItem x = advanceItem it x
-   | uniqueItem it && count x > 1 = error "Cannot make a non-unique item unique"
-   | otherwise = addCount x ( count it )
+   | isNothing mp = ( x, [ ValidationError "Advancing possession with no possession given" ] )
+   | uniqueItem x = ( advanceItem it x, [] )
+   | uniqueItem it && count x > 1 =
+       ( x, [ ValidationError "Cannot make a non-unique item unique" ] )
+   | otherwise = ( addCount x ( count it ), [] )
     where  mp = possession p
            it = fromJust mp
 advanceItem :: Possession -> Possession -> Possession

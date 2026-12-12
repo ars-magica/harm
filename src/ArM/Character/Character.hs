@@ -58,13 +58,16 @@ charAgingBonusList c = [ ( "Longevity Ritual", af longevityRitual )
 -- This function is generic, and used for both chargen and ingame 
 -- advancement.  The Augmented Advancement has to be prepared differently,
 -- using either `prepareAdvancement` or `prepareCharGen`.
+-- Validation messages for trait changes that could not be applied
+-- are added to the advancement.
 applyAdvancement :: Augmented Advancement
                  -> Character
                  -> (Augmented Advancement,Character)
-applyAdvancement a cs = (a,cs')
+applyAdvancement a cs = (a',cs')
     where cs' = cs { charTime = season a, traits = new }
-          new = advanceTraitList change tmp
-          tmp = advanceTraitList inferred old
+          a' = addValidation (vs1 ++ vs2) a
+          (new, vs2) = advanceTraitList change tmp
+          (tmp, vs1) = advanceTraitList inferred old
           change = sortTraits $ changes $ explicitAdv a
           inferred = sortTraits $ changes $ inferredAdv a
           old = sortTraits $ traits cs
