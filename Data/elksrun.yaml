@@ -58,8 +58,7 @@ design:
       comment: This is pretty and expensive, but the combat properties are ordinary.
     - labtexts:
       - spell:
-          name: Invisible Sling
-          TeFo: ReTe
+          spell: Invisible Sling
           level: 20
           technique: Rego
           form: Terram
@@ -80,8 +79,7 @@ design:
             quality: 9
       labtexts:
         - spell:
-              name: "Cloak of Duck's Feathers"
-              TeFo: ReAq
+              spell: "Cloak of Duck's Feathers"
               level: 5
               technique: Rego
               form: Aquam

@@ -214,7 +214,8 @@ futureAdvancement:
     spec: Self initiation
     xp: 14
   mode: Reading
-  reads: MagicTheoryL5Q12
+  reads:
+    book: MagicTheoryL5Q12
   narrative: Studies book found in Jerome's Tower
 - season: Spring 1221
   sourceQuality: 14
