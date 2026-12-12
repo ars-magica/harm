@@ -82,8 +82,10 @@ description:
 
      *** Formatting and IO
 
-     + "ArM.Markdown" is a mess, but it should only be reviewed when the
-       main data model is better organised.
+     + "ArM.Markdown" has been reorganised into the HOutput class
+       (ArM.Markdown.Output) and per-domain instance modules for
+       traits, advancements, characters, covenants, and libraries,
+       tied together by ArM.Markdown.HOutput.
      + "ArM.Sheet" is probably OK, but may be reviewed in conjunction with
        the above.
      + "ArM.IO" is pretty well-structured and causes no concern.
@@ -179,8 +181,14 @@ common harm-deps
                        , ArM.Markdown.Frontmatter
                        , ArM.Markdown.Magus
                        , ArM.Markdown.VF
+                       , ArM.Markdown.Output
                        , ArM.Markdown.HOutput
                        , ArM.Markdown.HList
+                       , ArM.Markdown.Traits
+                       , ArM.Markdown.Advancements
+                       , ArM.Markdown.Character
+                       , ArM.Markdown.Covenant
+                       , ArM.Markdown.Library
                        , ArM.Markdown.Spell
                        , ArM.Markdown.Possession
                        , ArM.Markdown.SeasonDisplay
