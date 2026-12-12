@@ -13,7 +13,11 @@
 -- and returns a Maybe object by attempting to parse the relevant 
 -- file.
 
-module ArM.IO.Write where
+module ArM.IO.Write (
+          writeSagaStates
+         , writeSagaAnnals
+         , writeLibraryPages
+       ) where
 
 import System.Directory
 import System.FilePath
@@ -48,9 +52,11 @@ writeListH _ [] = return ()
 writeListH h (x:xs) = IO.hPutStrLn h x >> writeListH h xs
 
 -- | Write charactersheet and frontmatter to handle
+-- The handle is closed when the sheet is complete.
 writeSheetH :: (HarmObject h, HOutput h) => Saga -> h -> Handle -> IO ()
 writeSheetH saga cs h = writeListH h (frontmatter cs)
                      >> writeOListH h (printSheetMD saga cs)
+                     >> IO.hClose h
 
 
 -- | Write the sheets for the current season. 
