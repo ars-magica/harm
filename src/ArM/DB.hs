@@ -28,7 +28,9 @@
 -- + the free text list fields @narrative@, @comment@, and
 --   @description@ are appended instead, earlier file first, unless
 --   they are equal;
--- + records without a key field give an error message.
+-- + records without a key get a key generated from their name, as
+--   described in "Data.Aeson.Generic"; records with neither a key
+--   nor a name give an error message.
 --
 -- The merge is done on the raw, undecoded objects, because decoding
 -- cannot tell an absent field from one that holds its default value.
@@ -45,16 +47,13 @@ module ArM.DB ( readDBs
 import qualified Data.Aeson as A
 import qualified Data.Aeson.Key as K
 import qualified Data.Aeson.KeyMap as KM
-import qualified Data.ByteString as BS
 import qualified Data.Map as M
 import qualified Data.Text as T
-import qualified Data.Yaml as Y
 
 import Data.Aeson (FromJSON)
-import Data.Aeson.Generic (readObject)
+import Data.Aeson.Generic ( readKeyedObjects, freeKey )
 import Data.Aeson.YamlPos
-import Data.Foldable (toList)
-import Control.Monad (foldM, zipWithM)
+import Control.Monad (foldM)
 
 import ArM.Trait
 
@@ -72,8 +71,6 @@ spellLookup :: TraitKey -> SpellDB -> Maybe SpellRecord
 spellLookup = M.lookup . spellKeyName
 
 
--- * The loader
-
 -- | One record as loaded from a file, before decoding and merging.
 data RawRecord = RawRecord
      { rrFile :: FilePath
@@ -81,6 +78,7 @@ data RawRecord = RawRecord
      , rrIndex :: Int          -- ^ 0-based position of the record in the file
      , rrKey :: String
      , rrObject :: A.Object
+     , rrGenerated :: Bool     -- ^ whether the key was generated from the name
      }
 
 -- | A merge conflict: the later record conflicts with an earlier one
@@ -92,73 +90,70 @@ data MergeConflict = MergeConflict RawRecord FilePath K.Key
 appendFields :: [K.Key]
 appendFields = [ "narrative", "comment", "description" ]
 
+
+-- * The loader
 -- | Load a database from one or more YAML or JSON files.
 --
 -- Each file holds a list of objects; every object is keyed in the
--- database by the given key field.  Objects with the same key from
--- different files are merged; see the module header for the policy.
+-- database by the given key field, or, when the key field is absent
+-- or empty, by a key generated from the name returned by the second
+-- argument; see "Data.Aeson.Generic" and 'readKeyedObjects'.
+-- Objects with the same key from different files are merged; see
+-- the module header for the policy.
 readDBs :: forall t. FromJSON t
-        => String     -- ^ name of the key field
-        -> [FilePath] -- ^ database files
+        => String        -- ^ name of the key field
+        -> (t -> String) -- ^ name to generate a key from when the key field is absent
+        -> [FilePath]    -- ^ database files
         -> IO (M.Map String t)
-readDBs keyField fns = do
-    raws <- concat <$> mapM (readRawRecords @t keyField) fns
+readDBs keyField namefn fns = do
+    raws <- concat <$> mapM (readRawRecords @t keyField namefn) fns
     merged <- either reportConflict return
-                  (foldM insertRecord M.empty raws)
+                  (foldM (insertRecord keyField) M.empty raws)
     decodeAll merged
 
--- | Read a file as a list of values, reporting parse errors like
--- 'readObject'.  Used to validate database files before merging.
-readObjectList :: FromJSON a => FilePath -> IO (Maybe [a])
-readObjectList = readObject
-
--- | Read and validate one file, returning its raw records.
---
--- The file is first decoded at the target type, so malformed records
--- are reported with file and line by 'readObject', before the raw
--- objects are extracted for merging.
-readRawRecords :: forall t. FromJSON t => String -> FilePath -> IO [RawRecord]
-readRawRecords keyField fn = do
-    r <- readObjectList @t fn
-    case r of
-        Nothing -> error ("Failed to read database file: " ++ fn)
-        Just _  -> return ()
-    bs <- BS.readFile fn
+-- | Read one file, returning its raw records with keys assigned by
+-- 'readKeyedObjects'.
+readRawRecords :: FromJSON t
+               => String        -- ^ name of the key field
+               -> (t -> String) -- ^ name to generate a key from
+               -> FilePath
+               -> IO [ RawRecord ]
+readRawRecords keyField namefn fn = do
+    rs <- readKeyedObjects keyField namefn fn
     text <- readFile fn
-    case Y.decodeEither' bs :: Either Y.ParseException A.Value of
-        Left _ -> error ("Failed to read database file: " ++ fn)
-        Right (A.Array xs) -> zipWithM (mkRecord keyField fn text) [0 ..] (toList xs)
-        Right _ -> error ("ERROR [readDBs] " ++ fn
-                            ++ ": the file must hold a list of objects")
-
--- | Build one raw record, checking the key field.
-mkRecord :: String -> FilePath -> String -> Int -> A.Value -> IO RawRecord
-mkRecord keyField fn text i (A.Object o) =
-    case KM.lookup (K.fromString keyField) o of
-        Just (A.String s) | not (T.null s) ->
-            return (RawRecord fn text i (T.unpack s) o)
-
-        _ -> do
-            let ln = maybe (i + 1) id (yamlPathLine text [Idx i])
-            putStrLn ("ERROR [readDBs] " ++ fn ++ ":" ++ show ln
-                ++ ": missing or invalid key field '" ++ keyField
-                ++ "' in record " ++ show (i + 1))
-            error "missing database key"
-mkRecord _ fn _ i _ = do
-    putStrLn ("ERROR [readDBs] " ++ fn ++ ": record " ++ show (i + 1)
-                ++ " is not an object")
-    error "malformed database record"
+    return [ RawRecord fn text i k o g
+           | (i, (k, o, g)) <- zip [ 0 :: Int .. ] rs ]
 
 -- | Insert one raw record into the accumulating database of raw
 -- objects, merging it with an earlier record with the same key.
-insertRecord :: M.Map String (A.Object, FilePath)
+--
+-- A record with a generated key that cannot be merged with an
+-- earlier record is given a fresh, unused key instead, as two
+-- records that merely share a name are distinct objects.
+insertRecord :: String
+             -> M.Map String (A.Object, FilePath)
              -> RawRecord
              -> Either MergeConflict (M.Map String (A.Object, FilePath))
-insertRecord m rr = case M.lookup (rrKey rr) m of
+insertRecord keyField m rr = case M.lookup (rrKey rr) m of
     Nothing -> Right (M.insert (rrKey rr) (rrObject rr, rrFile rr) m)
-    Just (old, oldFn) -> case mergeObjects old (rrObject rr) of
-        Left field -> Left (MergeConflict rr oldFn field)
-        Right new  -> Right (M.insert (rrKey rr) (new, oldFn) m)
+    Just (old, oldFn)
+      | rrGenerated rr, Left _ <- mergeObjects old (rrObject rr)
+        -> insertRecord keyField m (bumpRecord keyField m rr)
+      | otherwise -> case mergeObjects old (rrObject rr) of
+            Left field -> Left (MergeConflict rr oldFn field)
+            Right new  -> Right (M.insert (rrKey rr) (new, oldFn) m)
+
+-- | Give a record with a generated key a fresh key that is unused in
+-- the map, and write it into the raw object.
+bumpRecord :: String
+           -> M.Map String (A.Object, FilePath)
+           -> RawRecord -> RawRecord
+bumpRecord keyField m rr = rr
+      { rrKey = k'
+      , rrObject = KM.insert key (A.String $ T.pack k') (rrObject rr)
+      }
+  where k' = freeKey (M.keys m) (rrKey rr)
+        key = K.fromString keyField
 
 -- | Merge two raw objects field by field.
 --

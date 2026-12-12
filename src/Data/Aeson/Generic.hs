@@ -24,13 +24,23 @@
 --   line information.
 --
 -----------------------------------------------------------------------------
-module Data.Aeson.Generic (readObject) where
+module Data.Aeson.Generic ( readObject
+                          , readKeyedObjects
+                          , slug
+                          , freeKey
+                          ) where
 
 import qualified Data.Aeson as A
+import qualified Data.Aeson.Key as K
+import qualified Data.Aeson.KeyMap as KM
+import qualified Data.Text as T
 import qualified Data.Yaml as Y
 import qualified Data.ByteString.Lazy as LB
 
 import Control.Exception ( try, SomeException )
+import Data.Char ( isAlphaNum, toLower )
+import Data.Foldable ( toList )
+import Data.List ( intercalate )
 import System.FilePath (splitExtension)
 
 import ArM.Debug.Trace
@@ -123,3 +133,120 @@ typedFile fn | getExtension fn == ".yaml" = YAML fn
 getExtension :: String  -- ^ Filename
              -> String  -- ^ File extension
 getExtension = snd . splitExtension
+
+
+-- |
+-- == Keyed objects
+--
+-- Database files hold a list of objects, each keyed by one of its
+-- fields.  The 'readKeyedObjects' function reads such a file and
+-- assigns each record a key: the key field if it is present and not
+-- empty, or else a key generated from the name of the object.
+
+-- | Make a database key from a name: lower case letters and digits
+-- with dashes between the words.
+slug :: String -> String
+slug = intercalate "-" . words . map clean
+  where clean c | isAlphaNum c = toLower c
+                | otherwise = ' '
+
+-- | The first key of the form @k@, @k-2@, @k-3@, ... which is not in
+-- the given list of keys already in use.
+freeKey :: [ String ]  -- ^ keys already in use
+        -> String      -- ^ the wanted key
+        -> String
+freeKey used k | k `notElem` used = k
+               | otherwise = head
+                  [ k' | n <- [ 2 :: Int .. ]
+                       , let k' = k ++ "-" ++ show n
+                       , k' `notElem` used ]
+
+-- | Read a list of objects from a YAML or JSON file, assigning each
+-- object a key: the value of the key field if it is present and not
+-- empty, or else a key generated from the name returned by the
+-- second argument.  Generated keys are unique among the keys of the
+-- file, and they are written into the key field of the returned
+-- object, so that the decoded object carries the generated key.
+--
+-- Records that have neither a key field nor a name to generate a key
+-- from give an error message with the file and line.
+readKeyedObjects :: A.FromJSON t
+                 => String          -- ^ name of the key field
+                 -> (t -> String)   -- ^ name to generate a key from
+                 -> String          -- ^ file name
+                 -> IO [ (String, A.Object, Bool) ]
+                 -- ^ (key, object with the key written into the key
+                 -- field, and whether the key was generated)
+readKeyedObjects keyField namefn fn = do
+    mt <- readObject fn
+    ts <- maybe (error dberr) return mt
+    mv <- readRawValues fn
+    vs <- maybe (error dberr) return mv
+    txt <- fileText fn
+    go txt [] (zip3 [ 0 :: Int .. ] vs ts)
+  where
+    dberr = "Failed to read database file: " ++ fn
+    go _ _ [] = return []
+    go txt used ((i, v, t):rest) = do
+        (k, o, g) <- keyRecord keyField namefn fn txt (i, v, t)
+        let kf = freeKey used k
+            (k', o') = if g then (kf, KM.insert key (A.String $ T.pack kf) o)
+                            else (k, o)
+        rest' <- go txt (k':used) rest
+        return ((k', o', g):rest')
+    key = K.fromString keyField
+
+-- | Assign a key to one record: the key field if it is present and
+-- not empty, otherwise the base key generated from the object's
+-- name.  The generated key is not written into the object; the
+-- caller does that once it has been made unique.
+keyRecord :: String          -- ^ name of the key field
+          -> (t -> String)   -- ^ name to generate a key from
+          -> String          -- ^ file name
+          -> Maybe String    -- ^ file text, for error positions
+          -> (Int, A.Value, t)
+          -> IO (String, A.Object, Bool)
+keyRecord keyField namefn fn txt (i, A.Object o, t) =
+    case KM.lookup (K.fromString keyField) o of
+        Just (A.String s) | not (T.null s) -> return (T.unpack s, o, False)
+        _ | not (null nm) -> return (slug nm, o, True)
+          | otherwise -> do
+              putStrLn ("ERROR [readKeyedObjects] " ++ recordLoc fn txt i
+                  ++ "record " ++ show (i + 1) ++ " has neither a '"
+                  ++ keyField ++ "' key nor a name to generate a key from")
+              error "missing database key"
+  where nm = namefn t
+keyRecord _ _ fn _ (i, _, _) = do
+    putStrLn ("ERROR [readKeyedObjects] " ++ fn ++ ": record "
+                ++ show (i + 1) ++ " is not an object")
+    error "malformed database record"
+
+-- | A file position for an error message: the line of the record if
+-- the file text is available, otherwise just the file name.
+recordLoc :: String        -- ^ file name
+          -> Maybe String  -- ^ file text, for line positions
+          -> Int           -- ^ 0-based record number
+          -> String
+recordLoc fn txt i = case txt of
+    Just t  -> maybe (fn ++ ": ") (\l -> fn ++ ":" ++ show l ++ ": ")
+                    (yamlPathLine t [Idx i])
+    Nothing -> fn ++ ": "
+
+-- | Read the raw values of a database file, without decoding them
+-- at any particular type.
+readRawValues :: String -> IO (Maybe [ A.Value ])
+readRawValues fn = case typedFile fn of
+    YAML f -> either (const Nothing) asList <$> Y.decodeFileEither f
+    JSON f -> either (const Nothing) asList . A.eitherDecode <$> LB.readFile f
+    UnknownType f -> putStrLn ("ERROR [readObject] Unknown file extension: " ++ f)
+                     >> return Nothing
+  where asList (A.Array xs) = Just (toList xs)
+        asList _ = Nothing
+
+-- | The text of a YAML file, for error positions.  JSON files carry
+-- no line information, so Nothing is returned for them.
+fileText :: String -> IO (Maybe String)
+fileText fn = case typedFile fn of
+    YAML f -> do r <- try (readFile f) :: IO (Either SomeException String)
+                 return (either (const Nothing) Just r)
+    _ -> return Nothing

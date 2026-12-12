@@ -101,10 +101,10 @@ exports:
     + **Key** inventione
     + Comprised of three tractatus of the same quality - Cherished item
 + *Artes Liberales Q6* (No Time)
-    + **Key** 
+    + **Key** artes-liberales-q6
 + *The Bible* by Various Authors (No Time)
     + Church Lore L3Q3
-    + **Key** 
+    + **Key** the-bible
 + *Wizard's War.  The Most Notable Cases.* by Caelus of Flambeau (No Time)
     + Code of Hermes Q11
     + **Key** CodeQ11Caelus
@@ -114,10 +114,10 @@ exports:
     + **Key** KalliasQ11Finesse
     + Published only in 1209, one of the earliest works of the young Kallias, the noted Spell Master author of House Tremere. This copy is badly damaged, a gift Lucas brought with him from Lambaird.
 + *Intrigue Q9* (No Time)
-    + **Key** 
+    + **Key** intrigue-q9
 + *The Calamity of Mann* by Uther Aix ex Tytalus (No Time)
     + Isle of Mann Lore Q6
-    + **Key** 
+    + **Key** the-calamity-of-mann
     + Uther Aix was the one surviving magus from the last attempt to found a covenant on the Isle of Mann. He wrote down the little he got a chance to see on the island. The last chapter is, unsurprisingly, an apocalyptic horror story. This last chapter is quite a good read, just not very educational.  Evidently, Uther was a better storyteller than teacher.
 + *Leadership Q6* (No Time)
     + **Key** LeadershipQ6

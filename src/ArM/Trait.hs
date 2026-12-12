@@ -108,6 +108,7 @@ module ArM.Trait (
          , wrapBooks
          , textLevel
          , readBookFile
+         , bookKeySource
          , isTractatus
          , resolveBookRef
 

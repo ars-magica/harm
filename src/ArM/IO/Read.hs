@@ -41,10 +41,10 @@ readSagaFile = readObject
 -- | Load constituent objects for a saga.
 loadSaga :: SagaFile -> IO Saga
 loadSaga saga = do
-   db <- readDBs "spell" $ spellFiles saga
-   wdb <- readDBs "name" $ weaponFiles saga
-   adb <- readDBs "name" $ armourFiles saga
-   bdb <- readDBs "bookID" $ bookFiles saga
+   db <- readDBs "spell" (const "") $ spellFiles saga
+   wdb <- readDBs "name" (const "") $ weaponFiles saga
+   adb <- readDBs "name" (const "") $ armourFiles saga
+   bdb <- readDBs "bookID" bookKeySource $ bookFiles saga
    cs <- mapM readArM $ characterFiles saga
    cov <- mapM readArM ( covenantFiles saga )
    let covs = filterNothing cov

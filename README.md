@@ -64,6 +64,14 @@ and `description` are appended instead.  The spell database is keyed
 by the `spell` field, the book database by `bookID`, and the weapon
 and armour databases by `name`.
 
+Records without a key get one generated from their name.  For books,
+the key is made from the title, or, when the book has no title, from
+its first stats entry; *The Bible* gets the key `the-bible` and an
+untitled *Intrigue Q9* tractatus gets `intrigue-q9`.  Generated keys
+are unique in the database and written into the record, so the book
+can be referred to by its generated key.  Records with neither a key
+nor a name give an error.
+
 The book database is the saga's book catalogue.  In addition to the
 files under `bookFiles`, every book read from a covenant's `bookFile`
 is registered in the catalogue.  A covenant can acquire a book from

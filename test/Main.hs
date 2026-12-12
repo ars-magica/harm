@@ -26,6 +26,7 @@ import Data.List (sortOn)
 import Control.Exception ( try, evaluate, ErrorCall )
 import Control.Monad ( zipWithM_ )
 import Data.Aeson ( withObject, (.:?), (.!=) )
+import Data.Maybe ( fromMaybe )
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.Key as Key
 import qualified Data.Aeson.KeyMap as KM
@@ -46,6 +47,7 @@ import ArM.Trait
 import ArM.Types.Myst
 import Data.Aeson.Yaml
 import Data.Aeson.YamlPos
+import Data.Aeson.Generic ( slug )
 import Data.HList
 import Data.KeyPair
 import Data.UUID
@@ -217,6 +219,19 @@ prop_isEmptyHList = and
     [ isEmptyHList (HList "" [])
     , not (isEmptyHList (HList "x" []))
     , not (isEmptyHList (HList "" [ hlist "x" ]))
+    ]
+
+-- |
+-- = Data.Aeson.Generic
+
+-- | The slug turns a name into a lowercase key with dashes between
+-- the words; other characters act as separators.
+prop_slug :: Bool
+prop_slug = and
+    [ slug "The Calamity of Mann" == "the-calamity-of-mann"
+    , slug "  Intrigue  Q9 " == "intrigue-q9"
+    , slug "A'B!cd" == "a-b-cd"
+    , slug "" == ""
     ]
 
 -- |
@@ -430,7 +445,9 @@ prop_yamlpos_missingPath =
 -- |
 -- = ArM.DB
 
--- | A simple record type for testing the database loader.
+-- | A simple record type for testing the database loader.  The
+-- records are keyed by the @id@ field; records without one get a key
+-- generated from the @name@ field.
 data TRec = TRec { trName :: Maybe String
                  , trLevel :: Maybe Int
                  , trComment :: [ String ]
@@ -455,7 +472,7 @@ runReadDBs files = do
     createDirectoryIfMissing True dir
     let fns = [ dir </> fn | (fn, _) <- files ]
     zipWithM_ (\(_, s) p -> writeFile p s) files fns
-    try (readDBs "name" fns >>= evaluate)
+    try (readDBs "id" (fromMaybe "" . trName) fns >>= evaluate)
 
 -- | Records from different files with the same key are merged:
 -- absent fields are supplemented, identical records are kept once,
@@ -464,14 +481,15 @@ prop_readDBs_merge :: IO Bool
 prop_readDBs_merge = do
     r <- runReadDBs
       [ ( "base.yaml", unlines
-          [ "- name: \"A\"", "  level: 5", "- name: \"B\"", "  level: 7" ] )
+          [ "- id: \"A\"", "  name: \"AA\"", "  level: 5"
+          , "- id: \"B\"", "  name: \"BB\"", "  level: 7" ] )
       , ( "supp.yaml", unlines
-          [ "- name: \"A\"", "  comment: [\"x\"]"
-          , "- name: \"B\"", "  level: 7" ] )
+          [ "- id: \"A\"", "  comment: [\"x\"]"
+          , "- id: \"B\"", "  name: \"BB\"", "  level: 7" ] )
       ]
     return $ case r of
-        Right db -> M.lookup "A" db == Just (mkTRec "A" (Just 5) [ "x" ])
-                 && M.lookup "B" db == Just (mkTRec "B" (Just 7) [])
+        Right db -> M.lookup "A" db == Just (mkTRec "AA" (Just 5) [ "x" ])
+                 && M.lookup "B" db == Just (mkTRec "BB" (Just 7) [])
         Left _   -> False
 
 -- | The free text list fields are appended across files.
@@ -479,32 +497,71 @@ prop_readDBs_append :: IO Bool
 prop_readDBs_append = do
     r <- runReadDBs
       [ ( "base.yaml", unlines
-          [ "- name: \"A\"", "  level: 5", "  comment: [\"x\", \"y\"]" ] )
+          [ "- id: \"A\"", "  name: \"AA\"", "  level: 5"
+          , "  comment: [\"x\", \"y\"]" ] )
       , ( "supp.yaml", unlines
-          [ "- name: \"A\"", "  comment: [\"y\", \"z\"]" ] )
+          [ "- id: \"A\"", "  comment: [\"y\", \"z\"]" ] )
       ]
     return $ case r of
-        Right db -> M.lookup "A" db == Just (mkTRec "A" (Just 5) [ "x", "y", "y", "z" ])
+        Right db -> M.lookup "A" db == Just (mkTRec "AA" (Just 5) [ "x", "y", "y", "z" ])
         Left _   -> False
 
 -- | Inconsistent values for the same field give an error.
 prop_readDBs_conflict :: IO Bool
 prop_readDBs_conflict = do
     r <- runReadDBs
-      [ ( "base.yaml", unlines [ "- name: \"A\"", "  level: 5" ] )
-      , ( "supp.yaml", unlines [ "- name: \"A\"", "  level: 6" ] )
+      [ ( "base.yaml", unlines [ "- id: \"A\"", "  name: \"AA\"", "  level: 5" ] )
+      , ( "supp.yaml", unlines [ "- id: \"A\"", "  level: 6" ] )
       ]
     return $ case r of
         Left _  -> True
         Right _ -> False
 
--- | Records without a key field give an error.
+-- | Records that have neither a key nor a name give an error.
 prop_readDBs_nokey :: IO Bool
 prop_readDBs_nokey = do
     r <- runReadDBs [ ( "base.yaml", unlines [ "- level: 5" ] ) ]
     return $ case r of
         Left _  -> True
         Right _ -> False
+
+-- | Records without a key get one generated from their name.
+prop_readDBs_genkey :: IO Bool
+prop_readDBs_genkey = do
+    r <- runReadDBs
+      [ ( "base.yaml", unlines
+          [ "- name: \"A Book\"", "  level: 5" ] ) ]
+    return $ case r of
+        Right db -> M.lookup "a-book" db == Just (mkTRec "A Book" (Just 5) [])
+        Left _   -> False
+
+-- | Generated keys are unique: two records with the same name but
+-- different content get different keys.
+prop_readDBs_genkey_unique :: IO Bool
+prop_readDBs_genkey_unique = do
+    r <- runReadDBs
+      [ ( "base.yaml", unlines
+          [ "- name: \"Same Name\"", "  level: 5"
+          , "- name: \"Same Name\"", "  level: 7" ] ) ]
+    return $ case r of
+        Right db -> M.member "same-name" db && M.member "same-name-2" db
+        Left _   -> False
+
+-- | Books read from a covenant file get generated keys written into
+-- the bookID field, keyed on the title.
+prop_readBookFile_genkey :: IO Bool
+prop_readBookFile_genkey = do
+    d <- getTemporaryDirectory
+    let dir = d </> "harm-booktest"
+    removePathForcibly dir
+    createDirectoryIfMissing True dir
+    let fn = dir </> "books.yaml"
+    writeFile fn (unlines
+      [ "- title: \"A Book\"", "  count: 1"
+      , "- bookID: \"x\"", "  title: \"X\"", "  count: 1"
+      , "- title: \"A Book\"", "  count: 2" ])
+    bs <- readBookFile fn
+    return $ map bookID bs == [ "a-book", "x", "a-book-2" ]
 
 -- | The book reference of a possession is resolved against the
 -- catalogue; unknown keys are kept in place for the loader to
@@ -529,7 +586,10 @@ dbTests =
     [ ("ArM.DB: records from several files are merged", prop_readDBs_merge)
     , ("ArM.DB: comment lists are appended", prop_readDBs_append)
     , ("ArM.DB: inconsistent values are an error", prop_readDBs_conflict)
-    , ("ArM.DB: missing key fields are an error", prop_readDBs_nokey)
+    , ("ArM.DB: records without key or name are an error", prop_readDBs_nokey)
+    , ("ArM.DB: keys are generated from names", prop_readDBs_genkey)
+    , ("ArM.DB: generated keys are unique", prop_readDBs_genkey_unique)
+    , ("ArM.Trait.Book: generated keys are written into books", prop_readBookFile_genkey)
     ]
 
 tests :: [(String, Property)]
@@ -561,6 +621,7 @@ tests =
     , ("Data.Aeson.Yaml: strings are escaped", property prop_yaml_escapes)
     , ("ArM.Types.Myst: parsing the myst section", property prop_myst_parse)
     , ("Data.Aeson.YamlPos: aeson error paths are parsed", property prop_yamlpos_parseAesonPath)
+    , ("Data.Aeson.Generic: slug makes keys from names", property prop_slug)
     , ("Data.Aeson.YamlPos: paths render back in aeson format", property prop_yamlpos_showSegs)
     , ("Data.Aeson.YamlPos: failing field is extracted", property prop_yamlpos_aesonField)
     , ("Data.Aeson.YamlPos: paths resolve to source lines", property prop_yamlpos_pathLine)

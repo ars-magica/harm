@@ -21,12 +21,13 @@ module ArM.Trait.Book (
          , defaultBook
          -- * Reading from File
          , readBookFile
+         , bookKeySource
        ) where
 
 import ArM.Story
 import ArM.Trait.TraitKey
 import ArM.Helper
-import Data.Aeson.Generic (readObject)
+import Data.Aeson.Generic ( readKeyedObjects )
 
 import Data.Maybe
 
@@ -138,11 +139,27 @@ defaultBook = Book
 
 -- * Reading from File
 
+-- | A name to generate a book key from, for books that have no
+-- bookID: the title if the book has one, otherwise the description
+-- of its first stats entry, e.g. @Intrigue Q9@.
+bookKeySource :: Book -> String
+bookKeySource b | not (null tit) = tit
+                | otherwise = maybe "" show (mhead (bookStats b))
+  where tit = trim $ bookTitle b
+
 -- | Read a list of books from a YAML or JSON file.
+--
+-- Books without a bookID get a key generated from the title or the
+-- first stats entry, as given by 'bookKeySource'; the generated key
+-- is written into the book, so that it can be referred to and read.
 readBookFile :: String -- ^ filename
              -> IO [Book]
 readBookFile fn = do
-    r <- readObject fn
-    case r of
-        Nothing -> error ("Failed to read book database file: " ++ fn)
-        Just bs -> return bs
+    rs <- readKeyedObjects "bookID" bookKeySource fn
+    mapM dec rs
+  where
+    dec (_, o, _) = case fromJSON (Object o) of
+        Success b -> return b
+        Error msg -> do
+            putStrLn ("ERROR [readBookFile] " ++ fn ++ ": " ++ msg)
+            error "failed to decode book record"
