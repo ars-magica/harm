@@ -76,3 +76,9 @@ any other keys are copied to the top level of `myst.yml`.  See the
 `ArM.Types.Myst` module for details and `Data/hibernia.yaml` for an
 example.
 
+Hand-written pages, such as descriptions of library books, can be
+listed under `libraryFiles` in the saga file.  They are copied verbatim
+to the `Library` subdirectory of the output and included in the table
+of contents.  Everything else under the output directory is generated
+by harm, so the output is self-contained.
+

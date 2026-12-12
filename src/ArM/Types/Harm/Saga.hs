@@ -78,6 +78,11 @@ instance HarmObject Saga where
 -- The main purpose here is to identify all the files used for characters and
 -- other data in the saga.
 --
+-- The optional @libraryFiles@ key lists hand-written pages describing
+-- library books; they are copied to the @Library@ subdirectory of the
+-- output and included in the table of contents of the generated
+-- 'myst.yml' file.
+--
 -- The optional @myst@ key provides configuration for the 'myst.yml'
 -- file which is written for Jupyter Book v2; see "ArM.Types.Myst".
 data SagaFile = SagaFile 
@@ -93,6 +98,7 @@ data SagaFile = SagaFile
          , spellFile :: String
          , weaponFile :: String
          , armourFile :: String
+         , libraryFiles :: [ String ]
          , mystConfig :: Maybe MystConfig
        }  deriving (Eq,Generic,Show)
 
@@ -111,6 +117,7 @@ instance FromJSON SagaFile where
        <*> v .:? "spellFile" .!= "spells.csv"
        <*> v .:? "weaponFile" .!= "weapons.csv"
        <*> v .:? "armourFile" .!= "armour.csv"
+       <*> v .:? "libraryFiles" .!= []
        <*> v .:? "myst"
 
 instance StoryObject SagaFile where

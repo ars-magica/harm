@@ -28,7 +28,7 @@ import Data.Maybe ( fromMaybe )
 import qualified Data.Aeson as A
 import qualified Data.Aeson.Key as K
 import qualified Data.Aeson.KeyMap as KM
-import System.FilePath ( (</>), (<.>) )
+import System.FilePath ( (</>), (<.>), takeFileName )
 
 import ArM.Saga ( characterList, covenantList )
 import ArM.Sheet ( getLibrary )
@@ -106,14 +106,23 @@ dropKeys ks o = foldr (KM.delete . K.fromString) o ks
 
 -- | The table of contents, generated from the saga states.
 -- The states are listed chronologically, each with the sheets
--- written for that state as children.
+-- written for that state as children, followed by the library
+-- pages listed in the saga file.
 tocPairs :: Saga -> [ Saga ] -> YValue
 tocPairs base sts = YSeq $
     [ YMap [ ("file", YString "index.md")
            , ("title", YString (name base)) ]
     , YMap [ ("file", YString "0001_Annals.md")
            , ("title", YString "Annals") ]
-    ] ++ map stateEntry sts
+    ] ++ map stateEntry sts ++ map libraryEntry (libraryFiles (sagaFile base))
+
+-- | One table of contents entry for a hand-written library page.
+-- The page is copied to the @Library@ subdirectory by
+-- `ArM.IO.Write.writeLibraryPages`, and takes its title from its own
+-- frontmatter.
+libraryEntry :: String -> YValue
+libraryEntry fn =
+    YMap [ ("file", YString ("Library" </> takeFileName fn)) ]
 
 -- | One table of contents entry for a saga state, with the
 -- character, covenant, and library sheets as children.

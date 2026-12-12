@@ -18,6 +18,7 @@ module ArM.IO.Write where
 import System.Directory
 import System.FilePath
 import System.IO as IO -- for file IO
+import qualified Data.ByteString as BS
 
 import ArM.Markdown
 import ArM.Sheet
@@ -78,5 +79,21 @@ writeSagaAnnals :: Saga -> IO ()
 writeSagaAnnals saga = writeOList fn $ ann saga
     where fn = rootDir saga ++ "/0001_Annals.md"
           ann = OList . (OString "# Annals":) . map printMD . sagaAnnals 
+
+-- | Copy the hand-written library pages listed in the saga file to
+-- the @Library@ subdirectory of the output directory.
+-- The files are copied verbatim; each is one page of the book.
+writeLibraryPages :: Saga -> IO ()
+writeLibraryPages saga = do
+    createDirectoryIfMissing True dir
+    mapM_ cp files
+    where
+       dir = rootDir saga </> "Library"
+       files = libraryFiles $ sagaFile saga
+       cp fn = do
+           ok <- doesFileExist fn
+           if ok
+             then BS.readFile fn >>= BS.writeFile (dir </> takeFileName fn)
+             else putStrLn ("ERROR [writeLibraryPages] No such file: " ++ fn)
 
 

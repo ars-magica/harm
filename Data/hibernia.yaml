@@ -19,6 +19,8 @@ myst:
     github: https://github.com/ars-magica/harm
   site:
     template: book-theme
+libraryFiles:
+- Data/Library/Folio-1109.md
 narrative:
   - "In 1220, the founders at Elk's Run are approaching a century, and they 
     see a need for fresh blood to take the covenant forward.
