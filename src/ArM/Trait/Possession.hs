@@ -1,5 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE FlexibleInstances #-}
 -----------------------------------------------------------------------------
 -- |
 -- Module      :  ArM.Trait.Possession
@@ -43,14 +44,18 @@ module ArM.Trait.Possession ( -- * Posessions
                             , wrapBooks
                             , textLevel
                             -- * Unused -- to be reviewed
-                            , toPossession  
+                            , toPossession
                             , isTractatus
+                            -- * The central book database
+                            , resolveBookRef
                             ) where
 
 import ArM.Story
 import ArM.Trait.Trait
 import ArM.Trait.SpellRecord
 import ArM.Helper
+
+import qualified Data.Map as M
 
 -- import GHC.Generics
 import Data.Aeson
@@ -172,13 +177,16 @@ isBook p = bookTexts p /= []
 isLabText :: Possession -> Bool
 isLabText p = labTexts p /= []
 
--- | Wrap a book as a possesion
-wrapBook :: Book -> Possession
-wrapBook b = defaultPossession 
-             { bookTexts = [ b ]
-             , itemCount = bookCount b
-             }
-
--- | Wrap a list of books as possesions
-wrapBooks :: [Book] -> [Possession]
-wrapBooks = map wrapBook
+-- | Resolve the book reference of a possession against the central
+-- book database.  The referenced book is added to the item's texts
+-- and the reference is cleared.  Unknown keys are reported and the
+-- reference left in place.
+resolveBookRef :: M.Map String Book -- ^ book database
+               -> Possession
+               -> Possession
+resolveBookRef db p = case bookRef p of
+    Nothing -> p
+    Just k -> case M.lookup k db of
+        Just b -> p { bookTexts = bookTexts p ++ [b], bookRef = Nothing }
+        Nothing -> trace ("WARNING [resolveBookRef] no book with ID " ++ k
+                             ++ " in the database") p

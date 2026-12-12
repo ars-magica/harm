@@ -217,19 +217,11 @@ executable harm
     "-with-rtsopts=-N -s -hT -i0.1"
 
 test-suite harm-test
-  import:             deps
+  import:             harm-deps
   type:               exitcode-stdio-1.0
   main-is:            test/Main.hs
   hs-source-dirs:     ./src, ./test
-  other-modules:      Data.OList
-                     , Data.HList
-                     , Data.KeyPair
-                     , Data.Aeson.Yaml
-                     , Data.Aeson.YamlPos
-                     , Data.UUID
-                     , ArM.Types.Myst
-                     , ArM.Story.Calendar
-                     , Golden
+  other-modules:      Golden
   build-tool-depends: harm:harm
   build-depends:       QuickCheck >= 2.14
                       , vector >= 0.13

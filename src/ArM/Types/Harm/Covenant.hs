@@ -73,7 +73,7 @@ instance FromJSON Covenant where
         <*> v .:? "design" .!= []
         <*> v .:? "pregame" .!= []
 
-instance BookDB Covenant where
+instance BookLookup Covenant where
    lookupBook k = lookupBook k . possessions
 
 instance KeyObject Covenant where

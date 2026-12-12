@@ -17,6 +17,7 @@ module ArM.IO.Read (
 
 import Data.Aeson (FromJSON)
 import Data.Aeson.Generic (readObject)
+import qualified Data.Map as M
 
 import ArM.Story
 import ArM.Saga
@@ -39,22 +40,65 @@ readSagaFile = readObject
 -- | Load constituent objects for a saga.
 loadSaga :: SagaFile -> IO Saga
 loadSaga saga = do
-   db <- readDB spellRecordName $ spellFile saga
-   wdb <- readDB weaponName $ weaponFile saga
-   adb <- readDB armourName $ armourFile saga
+   db <- readDBs "spell" $ spellFiles saga
+   wdb <- readDBs "name" $ weaponFiles saga
+   adb <- readDBs "name" $ armourFiles saga
+   bdb <- readDBs "bookID" $ bookFiles saga
    cs <- mapM readArM $ characterFiles saga
    cov <- mapM readArM ( covenantFiles saga )
+   let covs = filterNothing cov
+       catalog = registerBooks bdb covs
    return $ trace "Saga" $ Saga
-          { sagaFile = saga
-          , seasonTime = GameStart
-          , covenants = toDB $ filterNothing cov
-          , characters = toDB $ filterNothing cs
-          , imagePath = imageDir saga
-          , spells = db
-          , weaponsDB = wdb
-          , armourDB = adb
-          }
+           { sagaFile = saga
+           , seasonTime = GameStart
+           , covenants = toDB $ map (resolveBookRefs catalog) covs
+           , characters = toDB $ filterNothing cs
+           , imagePath = imageDir saga
+           , spells = db
+           , weaponsDB = wdb
+           , armourDB = adb
+           , books = catalog
+           }
 
+-- ** The central book database
+
+-- | All the possessions held by a covenant, in its current state as
+-- well as in all its advancement records.
+allCovPossessions :: Covenant -> [ Possession ]
+allCovPossessions cov = possessions cov
+     ++ concatMap covAdvPossessions
+              (covenantDesign cov ++ futureCovAdvancement cov)
+     ++ concatMap (covAdvPossessions . explicitAdv)
+              (pastCovAdvancement cov ++ covenantPregame cov)
+
+-- | The possessions acquired and lost in one advancement record.
+covAdvPossessions :: CovAdvancement -> [ Possession ]
+covAdvPossessions ad = acquired ad ++ lost ad
+
+-- | Register all books held by the covenants in the central book
+-- database.  Books already present in the database take precedence.
+registerBooks :: BookDB -> [ Covenant ] -> BookDB
+registerBooks db covs = M.union db $ M.fromList
+      [ (bookID b, b) | p <- concatMap allCovPossessions covs
+                      , b <- bookTexts p ]
+
+-- | Resolve the book references in all of a covenant's possessions
+-- against the central book database.
+resolveBookRefs :: BookDB -> Covenant -> Covenant
+resolveBookRefs db cov = cov
+     { possessions = map (resolveBookRef db) (possessions cov)
+     , covenantDesign = map (resolveCovAdv db) (covenantDesign cov)
+     , futureCovAdvancement = map (resolveCovAdv db) (futureCovAdvancement cov)
+     , pastCovAdvancement = map (resolveAug db) (pastCovAdvancement cov)
+     , covenantPregame = map (resolveAug db) (covenantPregame cov)
+     }
+  where
+    resolveAug db' a = a { explicitAdv = resolveCovAdv db' (explicitAdv a)
+                         , inferredAdv = resolveCovAdv db' (inferredAdv a) }
+    resolveCovAdv db' ad = ad
+           { acquired = map (resolveBookRef db') (acquired ad)
+           , lost = map (resolveBookRef db') (lost ad)
+           }
 
 
 -- ** Read Character and Covenant Data

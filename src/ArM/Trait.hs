@@ -101,7 +101,7 @@ module ArM.Trait (
          , BookStats(..)
          , Book(..)
          , defaultBook
-         , BookDB(..)
+         , BookLookup(..)
          , isBook
          , isLabText
          , LabText(..)
@@ -109,6 +109,7 @@ module ArM.Trait (
          , textLevel
          , readBookFile
          , isTractatus
+         , resolveBookRef
 
          -- * Weapon
          , Weapon(..)

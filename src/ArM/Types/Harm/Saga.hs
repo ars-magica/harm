@@ -23,7 +23,9 @@ module ArM.Types.Harm.Saga ( Saga(..)
 
 import Data.Maybe 
 import Data.List 
-import Data.Aeson 
+import Data.Aeson
+import Data.Aeson.Types (Parser)
+import Data.Aeson.Key (fromString)
 import GHC.Generics
 import qualified Data.Map as M
 
@@ -48,6 +50,7 @@ data Saga = Saga
          , spells :: SpellDB
          , weaponsDB :: WeaponDB
          , armourDB :: ArmourDB
+         , books :: BookDB
        }  deriving (Eq)
 
 -- | Return root directory, as stored in the `SagaFile` object.
@@ -83,6 +86,11 @@ instance HarmObject Saga where
 -- output and included in the table of contents of the generated
 -- 'myst.yml' file.
 --
+-- The databases are read from the files listed under @spellFiles@,
+-- @weaponFiles@, @armourFiles@, and @bookFiles@.  The singular keys
+-- @spellFile@, @weaponFile@, and @armourFile@ are accepted for a
+-- single file, and are the default when no list is given.
+--
 -- The optional @myst@ key provides configuration for the 'myst.yml'
 -- file which is written for Jupyter Book v2; see "ArM.Types.Myst".
 data SagaFile = SagaFile 
@@ -95,9 +103,10 @@ data SagaFile = SagaFile
          , covenantFiles :: [String]
          , characterFiles :: [String]
          , imageDir :: Maybe String
-         , spellFile :: String
-         , weaponFile :: String
-         , armourFile :: String
+         , spellFiles :: [ String ]
+         , weaponFiles :: [ String ]
+         , armourFiles :: [ String ]
+         , bookFiles :: [ String ]
          , libraryFiles :: [ String ]
          , mystConfig :: Maybe MystConfig
        }  deriving (Eq,Generic,Show)
@@ -114,11 +123,24 @@ instance FromJSON SagaFile where
        <*> v .:? "covenantFiles" .!= []
        <*> v .:? "characterFiles" .!= []
        <*> v .:? "imageDir"
-       <*> v .:? "spellFile" .!= "spells.yaml"
-       <*> v .:? "weaponFile" .!= "weapons.yaml"
-       <*> v .:? "armourFile" .!= "armour.yaml"
+       <*> fileLists v "spellFile" "spellFiles" [ "spells.yaml" ]
+       <*> fileLists v "weaponFile" "weaponFiles" [ "weapons.yaml" ]
+       <*> fileLists v "armourFile" "armourFiles" [ "armour.yaml" ]
+       <*> fileLists v "bookFile" "bookFiles" []
        <*> v .:? "libraryFiles" .!= []
        <*> v .:? "myst"
+
+-- | Read a list of file names from the given singular and plural
+-- keys.  If neither is present, the default is used.
+fileLists :: Object           -- ^ the saga file object
+          -> String           -- ^ singular key
+          -> String           -- ^ plural key
+          -> [ String ]       -- ^ default
+          -> Parser [ String ]
+fileLists v s p def = do
+    x <- fmap (maybe [] pure) (v .:? fromString s)
+    y <- v .:? fromString p .!= []
+    return (if null x && null y then def else x ++ y)
 
 instance StoryObject SagaFile where
    name = title

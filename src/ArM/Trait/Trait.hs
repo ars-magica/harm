@@ -1,5 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE FlexibleInstances #-}
 -----------------------------------------------------------------------------
 -- |
 -- Module      :  ArM.Trait.Trait
@@ -46,10 +47,12 @@ module ArM.Trait.Trait (
          , defaultPossession
          , LabText(..)
          , visArt
+         , wrapBook
+         , wrapBooks
          -- ** Magic and Enchantments
          , Enchantment(..)
          -- ** Book databases
-         , BookDB(..)
+         , BookLookup(..)
        ) where
 
 
@@ -73,6 +76,7 @@ import Data.Text.Lazy  ( fromStrict, unpack )
 import Data.Maybe
 import Control.Monad
 import Control.Applicative ((<|>))
+import qualified Data.Map as M
 
 -- * The Trait Type
 
@@ -230,9 +234,9 @@ instance TraitClass CombatOption where
 
 -- * Book databases
 
--- | The `BookDB` class is any type wherein one may look up books by
+-- | The `BookLookup` class is any type wherein one may look up books by
 -- their ID.
-class BookDB h where
+class BookLookup h where
    -- | Look up a book by key (String) in a database.
    bookLookup :: h -> HarmKey -> Maybe Possession
    bookLookup db k = lookupBook k db
@@ -241,13 +245,30 @@ class BookDB h where
    lookupBook :: HarmKey -> h -> Maybe Possession
    lookupBook k db = bookLookup db k
 
-instance (BookDB h) => BookDB [h] where
+instance (BookLookup h) => BookLookup [h] where
    lookupBook k = foldl mplus Nothing . map (\ x -> bookLookup x k)
-instance BookDB Possession where
+instance BookLookup Possession where
    bookLookup bk k | k == harmKey bk = Just bk
                    | length bs > 0 = Just bk
                    | otherwise = Nothing
        where bs = filter ( (==k) . harmKey ) $ bookTexts bk
+
+-- | Wrap a book as a possession.
+wrapBook :: Book -> Possession
+wrapBook b = defaultPossession
+              { bookTexts = [ b ]
+              , itemCount = bookCount b
+              }
+
+-- | Wrap a list of books as possessions.
+wrapBooks :: [Book] -> [Possession]
+wrapBooks = map wrapBook
+
+-- | A book database is a map from book ID to book.  Books are looked
+-- up by their 'HarmKey' and returned wrapped as a possession.
+instance BookLookup (M.Map String Book) where
+    bookLookup db (BookKey s) = wrapBook <$> M.lookup s db
+    bookLookup _ _ = Nothing
 
 -- * Possession
 
@@ -291,6 +312,9 @@ data Possession = Possession
      , staff :: Maybe Staff
      , itemDate :: SeasonTime        -- ^ Time of creation
      , uniqueItem :: Bool
+     , bookRef :: Maybe String
+        -- ^ ID of a book in the central book database; resolved to a
+        -- proper book in `bookTexts` when the saga is loaded
      }
     deriving ( Ord, Eq, Generic )
 defaultPossession :: Possession
@@ -317,6 +341,7 @@ defaultPossession = Possession
      , itemCount = 1
      , itemDate = NoTime
      , uniqueItem = False
+     , bookRef = Nothing
      }
 
 data Enchantment = LesserItem MagicEffect
@@ -429,6 +454,7 @@ parseOtherPossession v = Possession
        <*> v .:? "staff"
        <*> v .:? "date"  .!= NoTime
        <*> v .:? "unique"  .!= False
+       <*> v .:? "book"
 
 data Staff = Specialist [ Trait ]
            | Servant | Teamster | Labourer

@@ -1,3 +1,4 @@
+{-# LANGUAGE OverloadedStrings #-}
 -----------------------------------------------------------------------------
 -- |
 -- Module      :  Main
@@ -23,18 +24,26 @@ module Main (main) where
 
 import Data.Char (isHexDigit)
 import Data.List (sortOn)
+import Control.Exception ( try, evaluate, ErrorCall )
+import Control.Monad ( zipWithM_ )
+import Data.Aeson ( withObject, (.:?), (.!=) )
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.Key as Key
 import qualified Data.Aeson.KeyMap as KM
+import qualified Data.Map as M
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import qualified Data.Vector as Vector
 import qualified Data.Yaml as Yaml
+import System.Directory
 import System.Exit (exitFailure, exitSuccess)
+import System.FilePath ( (</>) )
 import Test.QuickCheck
 
+import ArM.DB
 import ArM.GameRules
 import ArM.Story.Calendar
+import ArM.Trait
 import ArM.Types.Myst
 import Data.Aeson.Yaml
 import Data.Aeson.YamlPos
@@ -374,13 +383,12 @@ prop_myst_parse = case Aeson.decode sampleDoc of
   where
     sampleDoc = Aeson.encode $ Aeson.Object $ KM.fromList
         [ kv "project" $ Aeson.Object $ KM.fromList
-            [ kv "id" (str "uuid"), kv "keywords" (str "test") ]
+            [ kv "id" (astr "uuid"), kv "keywords" (astr "test") ]
         , kv "site" $ Aeson.Object $ KM.fromList
-            [ kv "template" (str "book-theme") ]
+            [ kv "template" (astr "book-theme") ]
         , kv "exports" (Aeson.Array Vector.empty) ]
     kv k v = (Key.fromString k, v)
-    str = Aeson.String . T.pack
-
+    astr = Aeson.String . T.pack
 -- |
 -- = Data.Aeson.YamlPos
 
@@ -461,7 +469,108 @@ prop_yamlpos_missingPath =
     && yamlFieldLine yamlPosSample [Key "design", Idx 0] "nokey" == Nothing
 
 -- |
+-- = ArM.DB
+
+-- | A simple record type for testing the database loader.
+data TRec = TRec { trName :: Maybe String
+                 , trLevel :: Maybe Int
+                 , trComment :: [ String ]
+                 }  deriving ( Eq, Show )
+instance Aeson.FromJSON TRec where
+    parseJSON = withObject "TRec" $ \v -> TRec
+        <$> v .:? "name"
+        <*> v .:? "level"
+        <*> v .:? "comment" .!= []
+
+mkTRec :: String -> Maybe Int -> [ String ] -> TRec
+mkTRec n l c = TRec (Just n) l c
+
+-- | Write the given database files in a scratch directory and load
+-- them with 'readDBs', catching any error.
+runReadDBs :: [ (String, String) ]  -- ^ file contents, by basename
+           -> IO (Either ErrorCall (M.Map String TRec))
+runReadDBs files = do
+    d <- getTemporaryDirectory
+    let dir = d </> "harm-dbtest"
+    removePathForcibly dir
+    createDirectoryIfMissing True dir
+    let fns = [ dir </> fn | (fn, _) <- files ]
+    zipWithM_ (\(_, s) p -> writeFile p s) files fns
+    try (readDBs "name" fns >>= evaluate)
+
+-- | Records from different files with the same key are merged:
+-- absent fields are supplemented, identical records are kept once,
+-- and comment lists are appended.
+prop_readDBs_merge :: IO Bool
+prop_readDBs_merge = do
+    r <- runReadDBs
+      [ ( "base.yaml", unlines
+          [ "- name: \"A\"", "  level: 5", "- name: \"B\"", "  level: 7" ] )
+      , ( "supp.yaml", unlines
+          [ "- name: \"A\"", "  comment: [\"x\"]"
+          , "- name: \"B\"", "  level: 7" ] )
+      ]
+    return $ case r of
+        Right db -> M.lookup "A" db == Just (mkTRec "A" (Just 5) [ "x" ])
+                 && M.lookup "B" db == Just (mkTRec "B" (Just 7) [])
+        Left _   -> False
+
+-- | The free text list fields are appended across files.
+prop_readDBs_append :: IO Bool
+prop_readDBs_append = do
+    r <- runReadDBs
+      [ ( "base.yaml", unlines
+          [ "- name: \"A\"", "  level: 5", "  comment: [\"x\", \"y\"]" ] )
+      , ( "supp.yaml", unlines
+          [ "- name: \"A\"", "  comment: [\"y\", \"z\"]" ] )
+      ]
+    return $ case r of
+        Right db -> M.lookup "A" db == Just (mkTRec "A" (Just 5) [ "x", "y", "y", "z" ])
+        Left _   -> False
+
+-- | Inconsistent values for the same field give an error.
+prop_readDBs_conflict :: IO Bool
+prop_readDBs_conflict = do
+    r <- runReadDBs
+      [ ( "base.yaml", unlines [ "- name: \"A\"", "  level: 5" ] )
+      , ( "supp.yaml", unlines [ "- name: \"A\"", "  level: 6" ] )
+      ]
+    return $ case r of
+        Left _  -> True
+        Right _ -> False
+
+-- | Records without a key field give an error.
+prop_readDBs_nokey :: IO Bool
+prop_readDBs_nokey = do
+    r <- runReadDBs [ ( "base.yaml", unlines [ "- level: 5" ] ) ]
+    return $ case r of
+        Left _  -> True
+        Right _ -> False
+
+-- | The book reference of a possession is resolved against the
+-- catalogue; unknown keys are reported and kept.
+prop_resolveBookRef :: Bool
+prop_resolveBookRef =
+       case resolveBookRef db (ref "X") of
+           p -> bookRef p == Nothing
+             && map bookID (bookTexts p) == [ "X" ]
+    && case resolveBookRef db (ref "Y") of
+           p -> bookRef p == Just "Y"
+             && null (bookTexts p)
+  where
+    db = M.fromList [ ( "X", defaultBook { bookID = "X", bookTitle = "T" } ) ]
+    ref k = defaultPossession { bookRef = Just k }
+
+-- |
 -- = Test runner
+
+dbTests :: [ (String, IO Bool) ]
+dbTests =
+    [ ("ArM.DB: records from several files are merged", prop_readDBs_merge)
+    , ("ArM.DB: comment lists are appended", prop_readDBs_append)
+    , ("ArM.DB: inconsistent values are an error", prop_readDBs_conflict)
+    , ("ArM.DB: missing key fields are an error", prop_readDBs_nokey)
+    ]
 
 tests :: [(String, Property)]
 tests =
@@ -506,6 +615,7 @@ tests =
     , ("Data.Aeson.YamlPos: same-indent sequences resolve", property prop_yamlpos_sameIndentSeq)
     , ("Data.Aeson.YamlPos: quoted and block scalars are skipped", property prop_yamlpos_skipScalars)
     , ("Data.Aeson.YamlPos: missing paths give Nothing", property prop_yamlpos_missingPath)
+    , ("ArM.Trait: book references are resolved", property prop_resolveBookRef)
     ]
 
 runTest :: (String, Property) -> IO Bool
@@ -527,7 +637,8 @@ main :: IO ()
 main = do
     oks <- mapM runTest tests
     goks <- mapM runIOTest goldenTests
-    let allOks = oks ++ goks
+    dbs <- mapM runIOTest dbTests
+    let allOks = oks ++ dbs ++ goks
     if and allOks
         then putStrLn ("All " ++ show (length allOks) ++ " tests passed.") >> exitSuccess
         else putStrLn (show (length (filter not allOks)) ++ " tests FAILED.") >> exitFailure

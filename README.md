@@ -47,6 +47,39 @@ these are not used at present.  The only use case supported is the
 generation of web pages (markdown) from a collection of files defined
 by the saga file specified by `-s`.
 
+## Databases
+
+The spell, weapon, armour, and book databases are read from YAML
+files listed in the saga file under `spellFiles`, `weaponFiles`,
+`armourFiles`, and `bookFiles`.  The singular keys `spellFile`,
+`weaponFile`, and `armourFile` are accepted for a single file, and
+are the default when no list is given.
+
+A database may be built from several files.  Records with the same
+key are merged field by field, before decoding: fields present in
+only one file are kept, equal values are kept, and different values
+for the same field give an error message with the file, line, record
+key, and field.  The free text list fields `narrative`, `comment`,
+and `description` are appended instead.  The spell database is keyed
+by the `spell` field, the book database by `bookID`, and the weapon
+and armour databases by `name`.
+
+The book database is the saga's book catalogue.  In addition to the
+files under `bookFiles`, every book read from a covenant's `bookFile`
+is registered in the catalogue.  A covenant can acquire a book from
+the catalogue by reference, using the `book` key:
+
+```yaml
+acquired:
+  - book: CreoL15Q14
+    count: 2
+```
+
+The reference is resolved when the saga is loaded, and the possession
+is completed with the stats of the catalogue entry.  Books read by
+characters (`reads`) are looked up in the character's own possessions
+and those of the covenant, as before.
+
 ## Jupyter Book
 
 The output is a complete Jupyter Book v2 (MyST MD) project.  In
