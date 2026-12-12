@@ -5,6 +5,10 @@ using Haskell.  This is work in progress, and is best documented
 by various sample files.  See for instance the
 [harm-test](https://github.com/ars-magica/harm-test/) repository.
 
+The aim is to support character generation according to
+[ArM5 DE](https://www.redcap.org/page/Ars_Magica_Definitive_Edition_Open_Content),
+with consistency checking as far as possible.
+
 The [documentation site](https://ars-magica.github.io/) is also
 work in progress.
 
