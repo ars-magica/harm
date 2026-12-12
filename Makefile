@@ -9,7 +9,7 @@ O=--allow-newer=base --allow-newer=template-haskell
 .force:
 
 run: .force
-	cabal run harm  $O
+	cabal run harm  $O -- -s Data/hibernia.yaml
 test: .force
 	cabal test $O
 
