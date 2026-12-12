@@ -46,7 +46,6 @@ import ArM.Helper
 
 import Data.Maybe
 import Data.List
-import Control.Monad
 
 -- import ArM.Debug.Trace
 
@@ -148,7 +147,7 @@ castingScore db cs spell | isNothing rec' =   0
          sp = fromJust sp'
          mf Nothing = 0
          mf (Just x) = masteryScore x
-         rec' = spellTRecord spell `mplus` spellLookup k db
+         rec' = findSpellRecord db spell
          rec = fromJust rec'
          ts = (ArtKey $ technique rec):(map ArtKey $ techniqueReq rec)
          fs = (ArtKey $ form rec):(map ArtKey $ formReq rec)

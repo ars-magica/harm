@@ -38,6 +38,7 @@
 -----------------------------------------------------------------------------
 module ArM.DB ( readDBs
               , spellLookup
+              , findSpellRecord
               , SpellDB
               , WeaponDB
               , ArmourDB
@@ -53,7 +54,7 @@ import qualified Data.Text as T
 import Data.Aeson (FromJSON)
 import Data.Aeson.Generic ( readKeyedObjects, freeKey )
 import Data.Aeson.YamlPos
-import Control.Monad (foldM)
+import Control.Monad ( foldM, mplus )
 
 import ArM.Trait
 
@@ -69,6 +70,11 @@ type BookDB = M.Map String Book
 -- | A database of spell records, keyed by spell name.
 spellLookup :: TraitKey -> SpellDB -> Maybe SpellRecord
 spellLookup = M.lookup . spellKeyName
+
+-- | The record for a spell: the spell's own record if it has one,
+-- otherwise the shared record from the spell database.
+findSpellRecord :: SpellDB -> Spell -> Maybe SpellRecord
+findSpellRecord db s = spellTRecord s `mplus` spellLookup (traitKey s) db
 
 
 -- | One record as loaded from a file, before decoding and merging.

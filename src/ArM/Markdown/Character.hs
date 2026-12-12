@@ -37,7 +37,6 @@ import ArM.Trait
 import ArM.Types.Harm
 import ArM.Story
 import ArM.Helper
-import Control.Monad
 import Control.Monad.State.Lazy
 import Data.List ( intercalate )
 import Data.Maybe
@@ -140,14 +139,15 @@ printCombatH :: Saga -> Character -> HList
 printCombatH saga cs = HList "## Combat" (map hlist $ combatTable tab)
     where tab = computeCombatStats ( weaponsDB saga ) cs
 
+-- | Render the combat stats as a markdown table: the header lines
+-- followed by one line per weapon.
 combatTable :: [CombatLine] -> [String]
-combatTable xs = combatHead1:combatHead2:combatBody0 xs
+combatTable xs = header ++ map combatLine xs
+    where header = [ "| Weapon | Init | Atk | Def | Dam | Range | Load | Comment |"
+                   , "|  :- |  -: |  -: |  -: |  -: |  -: |  -: | :- |"
+                   ]
 
--- | Set the table body for 'printCombatMD'
-combatBody0 :: [CombatLine] -> [String]
-combatBody0 = map combatLine
-
--- | Set a single line for 'printCombatMD'
+-- | Set a single line of the combat table
 combatLine :: CombatLine -> String
 combatLine c = "| " ++ intercalate " | " cells ++ " |"
     where cells = [ combatLabel c
@@ -159,12 +159,6 @@ combatLine c = "| " ++ intercalate " | " cells ++ " |"
                   , show $ combatLoad c
                   , combatComment c
                   ]
-
--- | Set the header for 'printCombatMD'
-combatHead1 :: String
-combatHead1 = "| Weapon | Init | Atk | Def | Dam | Range | Load | Comment |"
-combatHead2 :: String
-combatHead2 = "|  :- |  -: |  -: |  -: |  -: |  -: |  -: | :- |"
 
 -- ** Magus traits
 
@@ -199,4 +193,4 @@ printFullGrimoireH db xs = HList "## Spells"
                             ++ " levels of spells."
                          ]
    where ys = [ (x,f x) | x <- xs ]
-         f x = spellTRecord x `mplus` spellLookup (traitKey x) db
+         f x = findSpellRecord db x
