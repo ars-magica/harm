@@ -50,7 +50,6 @@ module ArM.Types.Advancement ( Advancement(..)
                              , ContractAdvancement(..)
                              , AdvancementLike(..) 
                              , AdvancementType(..) 
-                             , PostProcessor(..)
                              , BonusSQ(..)
                              , addChange
                              -- * Covenant Advancement
@@ -196,7 +195,6 @@ data Advancement = Advancement
      , changes :: [ ProtoTrait ]  -- ^ trait changes defined by player
      , spellLevels :: Maybe Int   -- ^ spell level allowance
      , teacherSQ :: Maybe XPType  -- ^ The SQ generated as teacher
-     , postprocessTrait :: PostProcessor -- ^ Extra postprocessing for traits at the given stage
      }
    deriving (Eq,Generic,Show)
 
@@ -218,7 +216,6 @@ defaultAdvancement = Advancement
      , changes = []
      , spellLevels = Nothing
      , teacherSQ = Nothing
-     , postprocessTrait = PostProcessor id
      }
 
 
@@ -241,7 +238,6 @@ instance FromJSON Advancement where
         <*> v `parseCollapsedList` "changes"
         <*> v .:? "spellLevels"
         <*> v .:? "teacherSQ"
-        <*> v .:? "postProcessTrait" .!= PostProcessor id
 
 instance Timed Advancement where
      season  = advSeason
@@ -294,7 +290,6 @@ instance ContractAdvancement Advancement where
           , changes = ( fmls changes ) ad
           , spellLevels = ( fmlx spellLevels ) ad
           , teacherSQ = ( fmlx teacherSQ ) ad
-          , postprocessTrait = ( postprocessTrait . inferredAdv ) ad
           }
 
 -- |
@@ -363,20 +358,6 @@ instance FromJSON a => FromJSON (Augmented a) where
         <$> v .: "explicitAdv"
         <*> v .: "inferredAdv"
         <*> v .: "validation"
-
--- |
--- Type of function used to post-process traits after advancement.
-data PostProcessor = PostProcessor (Trait -> Trait)
-
-instance Eq PostProcessor where
-   (==) _ _ = True
-instance Show PostProcessor where
-   show _ = ""
-instance FromJSON PostProcessor where
-   parseJSON _ = return $ PostProcessor id
-instance ToJSON PostProcessor where
-   toJSON _ = "{}"
-
 
 instance Timed a => Timed (Augmented a) where
      season  = season . explicitAdv 

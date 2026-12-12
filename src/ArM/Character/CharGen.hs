@@ -122,9 +122,13 @@ applyCharGenAdv :: Advancement -> Character
                 -> (Augmented Advancement,Character)
 applyCharGenAdv a cs = (a'',cs'')
    where (a',cs') = applyAdvancement ( prepareCharGen cs a ) cs
-         (PostProcessor g) = postprocessTrait $ contractAdvancement a'
-         cs'' = cs' { traits = map g $ traits cs' }
+         cs'' = cs' { traits = map post $ traits cs' }
          a'' = postValidation cs'' a'  -- ^ validation applied after advancement
+         -- Characteristic bonuses from virtues are applied after the
+         -- advancement, so that the points expenditure can be validated
+         -- on the scores as bought first.
+         post | mode a == CharGen "Characteristics" = processChar
+              | otherwise = id
 
 -- * CharGen Validation
 -- 
@@ -242,12 +246,7 @@ validateLevels a | isNothing (spellLevels $ contractAdvancement a) = a
 
 -- | Validate points spent on characterics.
 validateChar :: Character -> Augmented Advancement -> Augmented Advancement
-validateChar sheet = g . validateChar' sheet
-     where f x = x { postprocessTrait = PostProcessor processChar }
-           g x = x { inferredAdv = f $ inferredAdv x }
-
-validateChar' :: Character -> Augmented Advancement -> Augmented Advancement
-validateChar' sheet a | m /= CharGen "Characteristics" = a
+validateChar sheet a | m /= CharGen "Characteristics" = a
              | ex < lim = addValidation [ValidationError und] a
              | ex > lim = addValidation [ValidationError over] a
              | otherwise = addValidation [Validated val] a
