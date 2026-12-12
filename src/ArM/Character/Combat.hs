@@ -32,8 +32,6 @@ import Data.Maybe
 import Data.List
 import qualified Data.Map as M
 
--- import ArM.Debug.Trace
-
 -- |
 -- = The Trait Type
 
