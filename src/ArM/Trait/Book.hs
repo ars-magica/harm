@@ -62,10 +62,10 @@ instance FromJSON BookStats where
 instance Show BookStats where
     show b = k ++ ' ':l ++ q
         where k = show $ topic b
-              q | isNothing (quality b) = ""
-                | otherwise = 'Q':show (fromJust $ quality b)
-              l | isNothing (bookLevel b) = ""
-                | otherwise = 'L':show (fromJust $ bookLevel b)
+              q | Just v <- quality b = 'Q':show v
+                | otherwise = ""
+              l | Just v <- bookLevel b = 'L':show v
+                | otherwise = ""
 
 -- | A book is an original manuscript.  Antologies and copies are
 -- handled as Possession objects.

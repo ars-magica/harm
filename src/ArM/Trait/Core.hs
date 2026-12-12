@@ -44,7 +44,6 @@ import ArM.Story
 
 import Data.Aeson
 import Data.Aeson.Extra
-import Data.Maybe
 
 import GHC.Generics
 
@@ -262,10 +261,10 @@ data CombatOption = CombatOption
 
 instance Show CombatOption where
    show co = "Combat Option: " ++ combatName co ++ ab ++ " " ++ (combatWeapon co) ++ sh
-      where ab | isNothing (combatAbility co) = ""
-               | otherwise = " (" ++ (fromJust $ combatAbility co) ++ ")"
-            sh | isNothing (combatShield co) = ""
-               | otherwise = "/" ++ (fromJust $ combatShield co)
+      where ab | Just v <- combatAbility co = " (" ++ v ++ ")"
+                | otherwise = ""
+            sh | Just v <- combatShield co = "/" ++ v
+               | otherwise = ""
 
 instance ToJSON CombatOption
 instance FromJSON CombatOption where

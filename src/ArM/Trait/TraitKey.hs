@@ -211,18 +211,18 @@ instance FromJSON ProtoKey where
 -- | Auxiliary function for the JSON parser for `TraitKey`.
 convertProtoKey :: ProtoKey -> TraitKey
 convertProtoKey p 
-  | isJust (ability p) = AbilityKey (fromJust $ ability p)
-  | isJust (art p) = ArtKey (fromJust $ art p)
-  | isJust (characteristic p) = CharacteristicKey (fromJust $ characteristic p)
-  | isJust (spell p) = SpellKey (fromJust $ spell p) (fromMaybe (-1) $ spellLevel p) (fromMaybe "" $ detail p)
-  | isJust (personality p) = PTraitKey (fromJust $ personality p) 
-  | isJust (reputation p) = ReputationKey (fromJust $ reputation p) (fromMaybe "" $ detail p)
-  | isJust (vf p) = VFKey (fromJust $ vf p) (fromMaybe "" $ detail p)
-  | isJust (confidence p) = ConfidenceKey (fromJust $ confidence p) 
-  | isJust (other p) = OtherTraitKey (fromJust $ other p) 
-  | isJust (possession p) = PossessionKey (fromJust $ possession p) 
-  | isJust (lab p) = EstateKey (fromJust $ lab p) 
-  | isJust (combat p) = CombatKey (fromJust $ combat p) 
+  | Just x <- ability p = AbilityKey x
+  | Just x <- art p = ArtKey x
+  | Just x <- characteristic p = CharacteristicKey x
+  | Just x <- spell p = SpellKey x (fromMaybe (-1) $ spellLevel p) (fromMaybe "" $ detail p)
+  | Just x <- personality p = PTraitKey x
+  | Just x <- reputation p = ReputationKey x (fromMaybe "" $ detail p)
+  | Just x <- vf p = VFKey x (fromMaybe "" $ detail p)
+  | Just x <- confidence p = ConfidenceKey x
+  | Just x <- other p = OtherTraitKey x
+  | Just x <- possession p = PossessionKey x
+  | Just x <- lab p = EstateKey x
+  | Just x <- combat p = CombatKey x
   | otherwise = NoTrait
 
 -- | Is the trait a spell?

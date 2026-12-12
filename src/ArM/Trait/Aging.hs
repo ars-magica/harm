@@ -98,15 +98,15 @@ instance Show Aging where
                     ++ show (yr-del) ++ " years."
              yr = addYears x
              del = deltaYounger x
-             lr | isNothing (longevity x) = ""
-               | otherwise = " LR " ++ show (fromJust $ longevity x) ++ "; "
-             lim | isNothing (agingLimit x) = ""
-                | otherwise = "(limit " ++ show (fromJust $ agingLimit x) ++ ") "
-             b | isNothing (agingBonus x) = ""
-                | otherwise = "(bonus " ++ show (fromJust $ agingBonus x) ++ ") "
-             roll | isNothing (agingRoll x) = " No roll. "
-                | otherwise = "Rolled " ++ show (fromJust $ agingRoll x) ++ " ("
+             lr | Just v <- longevity x = " LR " ++ show v ++ "; "
+                | otherwise = ""
+             lim | Just v <- agingLimit x = "(limit " ++ show v ++ ") "
+                 | otherwise = ""
+             b | Just v <- agingBonus x = "(bonus " ++ show v ++ ") "
+                | otherwise = ""
+             roll | Just v <- agingRoll x = "Rolled " ++ show v ++ " ("
                            ++ show (fromMaybe (-1) $ agingRollDie x) ++ ") "
+                  | otherwise = " No roll. "
              f [] = ""
              f xs = " [" ++ intercalate ", " xs ++ "]"
 
