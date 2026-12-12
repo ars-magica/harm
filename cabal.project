@@ -1,0 +1,8 @@
+-- Project-wide cabal settings for harm.
+packages: .
+
+-- The test suite is built by `cabal build` like every other
+-- component, so that a full build is a complete compile check and
+-- `cabal build all` never reports green while the test code is
+-- broken.
+tests: true
