@@ -33,7 +33,7 @@ module ArM.Helper (
        ) where
 
 import Data.Maybe (fromMaybe)
-import Data.List (sort)
+import Data.List ( intercalate, sort )
 import qualified Network.URI.Encode as URI
 import Data.Char
 
@@ -139,8 +139,7 @@ commaList = showStrList . map show
 
 -- | Show a list of strings without brackets and quotes.
 showStrList :: [String] -> String
-showStrList [] = ""
-showStrList (x:xs) = foldl (++) x $ map (", "++) xs
+showStrList = intercalate ", "
 
 -- | Return the tail of the list, or the empty list if the list is empty.
 mtail :: [a] -> [a]
