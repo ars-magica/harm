@@ -32,18 +32,15 @@ import ArM.Trait
 import ArM.Types.Harm
 import ArM.Types.Advancement
 import ArM.Helper
-import Data.Maybe
 
 -- * Advancement management
 
 -- | Apply the given function to the Covenant
 updateCovenantAdv :: ( Augmented CovAdvancement -> Augmented CovAdvancement ) 
                   -> Covenant -> Covenant
-updateCovenantAdv f s 
-    | isNothing x = error "Updating non-existent covenant advancement"
-    | otherwise = s { pastCovAdvancement = f (fromJust x):xs }
-    where x = mhead $ pastCovAdvancement s
-          xs = mtail $ pastCovAdvancement s
+updateCovenantAdv f s = g (mhead $ pastCovAdvancement s)
+    where g Nothing = error "Updating non-existent covenant advancement"
+          g (Just a) = s { pastCovAdvancement = f a:mtail (pastCovAdvancement s) }
 
 -- | Add validation errors and notices to the covenant, i.e. to the
 -- advancement currently being processed and stored at the head of past 
@@ -54,11 +51,9 @@ addCovenantValidation val = updateCovenantAdv (addValidation val)
 -- | Apply the given function to the Character
 updateCharacterAdv :: ( Augmented Advancement -> Augmented Advancement ) 
                   -> Character -> Character
-updateCharacterAdv f s 
-    | isNothing x = error "Updating non-existent character advancement"
-    | otherwise = s { pastAdvancement = f (fromJust x):xs }
-    where x = mhead $ pastAdvancement s
-          xs = mtail $ pastAdvancement s
+updateCharacterAdv f s = g (mhead $ pastAdvancement s)
+    where g Nothing = error "Updating non-existent character advancement"
+          g (Just a) = s { pastAdvancement = f a:mtail (pastAdvancement s) }
 
 -- | Add validation errors and notices to the character, i.e. to the
 -- advancement currently being processed and stored at the head of past 

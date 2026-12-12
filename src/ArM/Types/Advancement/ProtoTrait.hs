@@ -188,20 +188,17 @@ instance FromJSON ProtoTrait where
         <*> v `parseCollapsedList`  "narrative" 
 
 showBonusScore :: ProtoTrait -> String
-showBonusScore pt | isNothing b = ""
-                  | otherwise = " Bonus " ++ showSigned (fromJust b)
-   where b = bonusScore pt
+showBonusScore pt | Just v <- bonusScore pt = " Bonus " ++ showSigned v
+                  | otherwise = ""
 showMult :: ProtoTrait -> String
-showMult pt | isNothing b = ""
-            | otherwise = " x" ++ show (fromJust b) ++ "xp"
-   where b = multiplyXP pt
+showMult pt | Just v <- multiplyXP pt = " x" ++ show v ++ "xp"
+            | otherwise = ""
 showFlawless :: ProtoTrait -> String
 showFlawless pt | Just True == flawless pt = " with flawless magic"
                 | otherwise = ""
 showSpec :: ProtoTrait -> String
-showSpec pt | isNothing sp = ""
-            | otherwise = " [" ++ fromJust sp ++ "]"
-   where sp = spec pt
+showSpec pt | Just s <- spec pt = " [" ++ s ++ "]"
+            | otherwise = ""
 showXP :: ProtoTrait -> String
 showXP p = " " ++ showNum ( fromMaybe 0 (xp p) ) ++ "xp" ++ f (bonusXP p)
     where f Nothing = ""
@@ -254,10 +251,10 @@ showPT k@(SpellKey _ _ _) p = "Spell: " ++ show k ++ showXP p
                     ++ showMastery (mastery p) ++ showMult p
                     ++ showFlawless p
 showPT _ p 
-       | possession p /= Nothing = "Possession: " ++ show (fromJust $ possession p)
-       | lab p /= Nothing = "Lab: " ++ show (name $ fromJust $ lab p)
-       | combat p /= Nothing = show (fromJust $ combat p)
-       | aging p /= Nothing = show (fromJust $ aging p)
+       | Just x <- possession p = "Possession: " ++ show x
+       | Just x <- lab p = "Lab: " ++ show (name x)
+       | Just x <- combat p = show x
+       | Just x <- aging p = show x
        | otherwise  = ttrace $ "No Trait for this ProtoTrait (showPT) " ++ (show $ protoTrait p)
 
 
@@ -273,10 +270,10 @@ showAging p | Nothing == aging p = ""
 instance TraitClass ProtoTrait where
    traitKey p
        | NoTrait /= (protoTrait p) = protoTrait p
-       | possession p /= Nothing = traitKey $ fromJust $ possession p
-       | lab p /= Nothing = traitKey $ fromJust $ lab p
-       | combat p /= Nothing = traitKey $ fromJust $ combat p
-       | aging p /= Nothing = AgeKey
+       | Just x <- possession p = traitKey x
+       | Just x <- lab p = traitKey x
+       | Just x <- combat p = traitKey x
+       | Just _ <- aging p = AgeKey
        | otherwise  = error ("No Trait for this ProtoTrait (traitKey): "
                               ++ show p)
 

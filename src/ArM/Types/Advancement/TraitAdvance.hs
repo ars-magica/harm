@@ -155,14 +155,13 @@ advanceOtherTrait a x = updateOther y x
   where y = otherExcess x + (fromMaybe 0 $ points a)
 
 advancePossession :: ProtoTrait -> Possession -> ( Possession, [ Validation ] )
-advancePossession p x 
-   | isNothing mp = ( x, [ ValidationError "Advancing possession with no possession given" ] )
-   | uniqueItem x = ( advanceItem it x, [] )
-   | uniqueItem it && count x > 1 =
-       ( x, [ ValidationError "Cannot make a non-unique item unique" ] )
-   | otherwise = ( addCount x ( count it ), [] )
-    where  mp = possession p
-           it = fromJust mp
+advancePossession p x = f (possession p)
+    where f Nothing = ( x, [ ValidationError "Advancing possession with no possession given" ] )
+          f (Just i)
+             | uniqueItem x = ( advanceItem i x, [] )
+             | uniqueItem i && count x > 1 =
+                 ( x, [ ValidationError "Cannot make a non-unique item unique" ] )
+             | otherwise = ( addCount x ( count i ), [] )
 advanceItem :: Possession -> Possession -> Possession
 advanceItem new old = old
      { bookTexts = bookTexts new ++ bookTexts old
@@ -203,7 +202,7 @@ updateAbilitySpec (Just x) a = a { speciality = Just x }
 -- | Add XP to an Ability and update the score if required.
 updateAbilityXP :: Maybe Int -> XPType -> Ability -> Ability
 updateAbilityXP lim x ab
-    | isJust lim && fromJust lim <= abilityScore ab = ab
+    | Just l <- lim, l <= abilityScore ab = ab
     | x < tr = ab { abilityExcessXP = x }
     | otherwise = updateAbilityXP lim (x-tr) 
                 $ ab { abilityScore = sc+1, abilityExcessXP = 0 }
@@ -220,7 +219,7 @@ updateRepXP x ab | x < tr = ab { repExcessXP = x }
 -- | Add XP to an art and update the score if required.
 updateArtXP :: Maybe Int ->  XPType -> Art -> Art
 updateArtXP lim x ab
-    | isJust lim && fromJust lim <= artScore ab = ab
+    | Just l <- lim, l <= artScore ab = ab
     | x < tr = ab { artExcessXP = x }
     | otherwise = updateArtXP lim (x-tr) $ ab { artScore = sc+1, artExcessXP = 0 }
    where sc = artScore ab
