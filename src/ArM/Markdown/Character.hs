@@ -16,10 +16,10 @@
 -- the character sheet, combat stats, and hermetic traits.  The
 -- advancement log is rendered by "ArM.Markdown.Advancements".
 --
--- The non-monadic 'printH' for 'Character' lacks magus traits.  We
--- have simply not prioritised making a sheet that works without
--- monadic access to the 'Saga'; the monadic 'printS' should be used
--- whenever possible.
+-- A full character sheet needs monadic access to the 'Saga' to look
+-- up spell and weapon details, so rendering goes through 'printS';
+-- the non-monadic 'printH' renders only the concept and the
+-- advancement log.
 --
 -----------------------------------------------------------------------------
 module ArM.Markdown.Character () where
@@ -44,9 +44,11 @@ import Data.Maybe
 import ArM.Debug.Trace
 
 instance HOutput Character where
+   -- The non-monadic printH is a fallback: a full character sheet
+   -- needs monadic access to the Saga, so printH renders only the
+   -- parts that do not depend on it.  See printS.
    printH  c = Just $ HList "" $ filterNothing
             [ printH $ concept  c
-            , Just $ sheetH c
             , sheetAdv c
             , Just $ advancementH c
             ]
@@ -92,22 +94,6 @@ briefTraitsH c = Just $ HList "" $ filterNothing
           , showlistH (bullet "**Reputations:** ")  $ sortTraits $ reputationList c
           , showlistH (bullet "**Virtues and Flaws:** ")  $ sortTraits $ vfList c
           ]
-
-sheetH :: Character -> HList
-sheetH c = HList "" $ filterNothing
-               [ briefTraitsH c
-               , showlistH (bullet "**Virtues and Flaws:** ")  $ sortTraits $ vfList c
-               , showlistH (bullet "**Abilities:** ")  $ sortTraits $ abilityList c
-               , showlistH (bullet "**Arts:** ")  $ sortTraits $ artList c
-               , showlistH (bullet "**Spells:** ")  $ sortTraits $ spellList c
-               , showlistH (bullet "**Possessions:** ")  $ sortTraits $ characterPossessions c
-               , jhlist ""
-               , jhlist $ bullet ("Ceremonial Casting Bonus: " ++ showSigned (ceremonialCastingBonus c))
-               , jhlist "## Laboratory"
-               , jhlist ""
-               , jhlist "*Lab totals include aura, general quality, and lab art specialisations, but no activity bonuses, apprentices, or familiars.*"
-               ]
-
 
 -- | Set a list of spells.
 -- Each spell is set using 'spellDescH', and the result is indented as a
