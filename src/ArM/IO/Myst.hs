@@ -25,6 +25,7 @@ module ArM.IO.Myst ( writeMystProject ) where
 
 import Data.List ( sortOn )
 import Data.Maybe ( fromMaybe )
+import System.IO ( IOMode( WriteMode ), hPutStr, hSetNewlineMode, noNewlineTranslation, withFile )
 import qualified Data.Aeson as A
 import qualified Data.Aeson.Key as K
 import qualified Data.Aeson.KeyMap as KM
@@ -48,7 +49,9 @@ writeMystProject :: [ Saga ] -> IO ()
 writeMystProject [] = return ()
 writeMystProject sts = do
     putStrLn $ "[writeMystProject] " ++ fn
-    writeFile fn doc
+    withFile fn WriteMode $ \h -> do
+        hSetNewlineMode h noNewlineTranslation
+        hPutStr h doc
   where
     base = last sts
     fn = rootDir base </> "myst.yml"

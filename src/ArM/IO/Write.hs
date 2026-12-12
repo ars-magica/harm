@@ -32,6 +32,16 @@ import ArM.Types.Harm
 import ArM.Story
 import ArM.Saga
 
+-- | Open an output file with LF line endings on every platform.
+-- A text mode handle translates newlines to the platform convention,
+-- CRLF on Windows, which would break the byte-wise golden file
+-- tests and make the output platform dependent.
+openOutputFile :: FilePath -> IO Handle
+openOutputFile fn = do
+    h <- openFile fn WriteMode
+    hSetNewlineMode h noNewlineTranslation
+    return h
+
 -- | Write charactersheets in MarkDown
 -- File name is derived from the character name.
 -- Each character/covenant is rendered by `printSheetMD`.
@@ -42,7 +52,7 @@ writeObjects :: (HarmObject h, HOutput h)
              -> IO ()
 writeObjects dir saga cs = mapM (putStrLn . fn) cs >> mapM wf cs >> return ()
          where wf c = putStrLn ("[writeObjects] "++fn c)
-                    >> openFile (fn c) WriteMode 
+                    >> openOutputFile (fn c)
                     >>= writeSheetH saga c
                fn c = dir </> stateName c <.> ".md"
 
@@ -52,7 +62,8 @@ writeListH = mapM_ . IO.hPutStrLn
 
 -- | Write a list of strings to a file
 writeList :: FilePath -> [ String ] -> IO ()
-writeList fn xs = IO.withFile fn IO.WriteMode (`writeListH` xs)
+writeList fn xs = IO.withFile fn IO.WriteMode $ \h ->
+    hSetNewlineMode h noNewlineTranslation >> writeListH h xs
 
 -- | Write charactersheet and frontmatter to handle
 -- The handle is closed when the sheet is complete.
