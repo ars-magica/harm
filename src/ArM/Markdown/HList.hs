@@ -14,6 +14,7 @@
 -----------------------------------------------------------------------------
 module ArM.Markdown.HList (
           effectMP
+         , bullet
          , narrativeH
          , commentH
          , paragraphsH
@@ -28,6 +29,10 @@ import ArM.Types.Harm
 import ArM.Story
 import ArM.Helper
 import Data.Maybe
+
+-- | Prefix a string to make it a bullet in a markdown list.
+bullet :: String -> String
+bullet s = "+ " ++ s
 
 -- | Render comment and narrative
 effectMP :: String -> [String] -> Maybe HList 
@@ -52,12 +57,10 @@ dlMaybeH x y = HList x [ hlist (':':' ':fromMaybe "---" y), hlist "" ]
 
 -- | Write a bullet list of links for a list of characters
 characterIndexH :: [Character] -> HList
-characterIndexH = HList "+ Characters" . map f 
-    where f = hlist . ("    + "++) . pagesLink . stateName 
+characterIndexH = indentList . HList "Characters" . map (hlist . pagesLink . stateName)
 -- | Write a bullet list of links for a list of characters
 covenantIndexH :: [Covenant] -> HList
-covenantIndexH = HList "+ Covenants" . map f 
-    where f = hlist . ("    + "++) . pagesLink . stateName 
+covenantIndexH = indentList . HList "Covenants" . map (hlist . pagesLink . stateName)
 
 -- | Render a header as a Hlist
 hheader :: String -> Maybe HList

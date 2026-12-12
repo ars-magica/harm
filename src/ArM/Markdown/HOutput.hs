@@ -32,6 +32,7 @@ import ArM.Saga
 import ArM.Helper
 import Control.Monad
 import Control.Monad.State.Lazy
+import Data.List ( intercalate )
 import Data.Maybe
 import ArM.Debug.Trace
 
@@ -55,11 +56,11 @@ instance HOutput Saga where
    printH saga = Just $ HList ( "# " ++ name saga ) ( hs1:hs2:(ts1 ++ ts2) )
       where hs1 = paragraphsH $ map italic $ narrative saga
             hs2 = paragraphsH $ comment saga
-            ts1 = [ hlist $ lnk x | x <- reverse $ advSeasons saga ] 
-            ts2 = [ hlist $ lnk GameStart 
-                  , hlist $ "+ " ++ "[](0001_Annals)"
+            ts1 = [ hlist $ lnk x | x <- reverse $ advSeasons saga ]
+            ts2 = [ hlist $ lnk GameStart
+                  , hlist $ bullet "[](0001_Annals)"
                   ]
-            lnk x = "+ " ++ "[](" ++ (showKey x) ++ "/index)"
+            lnk x = bullet $ "[](" ++ (showKey x) ++ "/index)"
 
 -- * Character
 
@@ -94,15 +95,16 @@ sheetAdv c | isGameStart c = trace ("[sheetAdv] designH "++name c) $ designH c
 
 -- | Render a list of objects as a comma-separated list on a single
 -- line/paragraph.  This works for any instance of 'Show'.
+-- A trailing separator is kept, faithful to the original output.
 showlistH :: Show a => String -> [a] -> Maybe HList
 showlistH _ [] = Nothing
-showlistH s xs = jhlist $ s ++ ( foldr (++) "" $ (map (++", ") $ map show xs) )
+showlistH s xs = jhlist $ s ++ intercalate ", " (map show xs) ++ ", "
 
 printAgeH :: Character -> HList
 printAgeH c | isNothing ag' = hlist "**Age** undefined"
-         | otherwise = hlist $ "+ **Age:** " ++ show yr ++ " years (apparent age " 
+         | otherwise = hlist $ bullet ("**Age:** " ++ show yr ++ " years (apparent age "
             ++ show (yr - apparentYounger ag)  ++ ") Aging Bonus: " ++ showSigned b
-            ++ " (" ++ (showStrList $ map f bs) ++ ")"
+            ++ " (" ++ (showStrList $ map f bs) ++ ")")
    where ag' = ageObject c
          ag = fromJust ag'
          yr = ageYears ag
@@ -115,22 +117,22 @@ briefTraitsH c = Just $ HList "" $ filterNothing
           [ Just $ printAgeH c
           , Just $ HList "" $ filterNothing $ map printH $ confList c
           , Just $ HList "" $ filterNothing $ map printH $ otherList c
-          , showlistH "+ **Characteristics:** "  $ sortTraits $ charList c
-          , showlistH "+ **Personality Traits:** "  $ sortTraits $ ptList c
-          , showlistH "+ **Reputations:** "  $ sortTraits $ reputationList c
-          , showlistH "+ **Virtues and Flaws:** "  $ sortTraits $ vfList c
+          , showlistH (bullet "**Characteristics:** ")  $ sortTraits $ charList c
+          , showlistH (bullet "**Personality Traits:** ")  $ sortTraits $ ptList c
+          , showlistH (bullet "**Reputations:** ")  $ sortTraits $ reputationList c
+          , showlistH (bullet "**Virtues and Flaws:** ")  $ sortTraits $ vfList c
           ]
 
 sheetH :: Character -> HList
 sheetH c = HList "" $ filterNothing
                [ briefTraitsH c
-               , showlistH "+ **Virtues and Flaws:** "  $ sortTraits $ vfList c
-               , showlistH "+ **Abilities:** "  $ sortTraits $ abilityList c
-               , showlistH "+ **Arts:** "  $ sortTraits $ artList c
-               , showlistH "+ **Spells:** "  $ sortTraits $ spellList c
-               , showlistH "+ **Possessions:** "  $ sortTraits $ characterPossessions c
+               , showlistH (bullet "**Virtues and Flaws:** ")  $ sortTraits $ vfList c
+               , showlistH (bullet "**Abilities:** ")  $ sortTraits $ abilityList c
+               , showlistH (bullet "**Arts:** ")  $ sortTraits $ artList c
+               , showlistH (bullet "**Spells:** ")  $ sortTraits $ spellList c
+               , showlistH (bullet "**Possessions:** ")  $ sortTraits $ characterPossessions c
                , jhlist ""
-               , jhlist $ "+ Ceremonial Casting Bonus: " ++ showSigned (ceremonialCastingBonus c)
+               , jhlist $ bullet ("Ceremonial Casting Bonus: " ++ showSigned (ceremonialCastingBonus c))
                , jhlist "## Laboratory"
                , jhlist ""
                , jhlist "*Lab totals include aura, general quality, and lab art specialisations, but no activity bonuses, apprentices, or familiars.*"
@@ -191,15 +193,16 @@ combatBody0 = map combatLine
 
 -- | Set a single line for 'printCombatMD'
 combatLine :: CombatLine -> String
-combatLine c = "| " ++ (combatLabel c) ++ 
-               " | " ++ (show $ combatInit c) ++
-               " | " ++ (showstat $ combatAtk c) ++
-               " | " ++ (showstat $ combatDef c) ++
-               " | " ++ (showstat $ combatDam c) ++
-               " | " ++ (showstat $ combatRange c) ++
-               " | " ++ (show $ combatLoad c) ++
-               " | " ++ (combatComment c) ++
-               " |"
+combatLine c = "| " ++ intercalate " | " cells ++ " |"
+    where cells = [ combatLabel c
+                  , show $ combatInit c
+                  , showstat $ combatAtk c
+                  , showstat $ combatDef c
+                  , showstat $ combatDam c
+                  , showstat $ combatRange c
+                  , show $ combatLoad c
+                  , combatComment c
+                  ]
 
 -- | Set the header for 'printCombatMD'
 combatHead1 :: String 
@@ -219,8 +222,8 @@ magusSheetH c saga
                , hlist ""
                , HList "" $ map hlist $ printCastingTotals c 
                , hlist ""
-               , hlist $ "+ Ceremonial Casting Bonus: " 
-                       ++ showSigned (ceremonialCastingBonus c)
+               , hlist $ bullet ("Ceremonial Casting Bonus: "
+                       ++ showSigned (ceremonialCastingBonus c))
                , hlist ""
                , hlist "## Laboratory"
                , hlist ""
@@ -266,7 +269,7 @@ printCovenant cov idx = Just $ HList ( "# " ++ (name cov ) ) $ filterNothing
         , idx 
         , specH $ filter isStaff $ possessions cov
         , jhlist ""
-        , jhlist (("+ "++) $ pagesLink $ stateName $ getLibrary cov)
+        , jhlist (bullet $ pagesLink $ stateName $ getLibrary cov)
         , hheader "### Boons and Hooks" 
         , Just $ HList "" $ map ( indentList . vfH ) ( boonhook cov )
         , jhlist ""
@@ -275,7 +278,7 @@ printCovenant cov idx = Just $ HList ( "# " ++ (name cov ) ) $ filterNothing
        where specH = fmap indentList . printPossessionsH "Other covenfolk"  
 instance HOutput CovenantConcept where
     printH cc = Just $ HList "" $ hs1:hs2:hs
-      where hs = ( map hlist . map ("+ "++) . covconceptHelper ) cc
+      where hs = ( map hlist . map bullet . covconceptHelper ) cc
             hs1 = paragraphsH $ map italic $ narrative cc
             hs2 = paragraphsH $ comment cc
 
@@ -344,8 +347,8 @@ instance HOutput Age where
             lrs = longevityRitual c
             lr | lrs < 0 = []
                | otherwise = [ hlist $ " Longevity Ritual: " ++ show lrs ]
-            h = "+ **Age:** " ++ show y ++ " years (apparent age " 
-                ++ show (y - apparentYounger c)  ++ ")" 
+            h = bullet ("**Age:** " ++ show y ++ " years (apparent age "
+                ++ show (y - apparentYounger c)  ++ ")" )
 
 instance HOutput Lab where
    printH lb = Just $ indentList $ HList ( name lb ) $ filterNothing
@@ -387,12 +390,12 @@ instance HOutput LabBonus where
 
 instance HOutput Confidence where
    printH c = jhlist $
-             "+ **" ++ cname c ++ "**: " ++ show (cscore c) ++ " ("
-             ++ show (cpoints c) ++ ")" 
+             bullet ("**" ++ cname c ++ "**: " ++ show (cscore c) ++ " ("
+             ++ show (cpoints c) ++ ")")
 instance HOutput OtherTrait where
    printH c = jhlist $
-             "+ **" ++ trait c ++ "**: " ++ show (otherScore c) ++ " ("
-             ++ show (otherExcess c) ++ ")" 
+             bullet ("**" ++ trait c ++ "**: " ++ show (otherScore c) ++ " ("
+             ++ show (otherExcess c) ++ ")")
 
 -- * Library
 
@@ -403,7 +406,7 @@ bulletWithHeaderH h xs = Just $ HList h $ filterNothing $ map ( fmap indentList 
 
 instance HOutput Library where
    printH lib = Just $ HList ("# " ++ name lib) $ filterNothing
-                       [ Just $ hlist $ "+ Updated after " ++ (show $ season lib)
+                       [ Just $ hlist $ bullet ("Updated after " ++ (show $ season lib))
                        , bulletWithHeaderH "## Antologies" (antologies lib )
                        , bulletWithHeaderH "## Arts" (artBooks lib )
                        , bulletWithHeaderH "## Abilities" (abilityBooks lib )
