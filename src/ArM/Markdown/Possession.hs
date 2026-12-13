@@ -22,7 +22,8 @@ import ArM.Markdown.Spell
 import ArM.Markdown.HList
 import ArM.Story
 import ArM.Trait
-import ArM.Helper 
+import ArM.Helper
+import ArM.Debug.Trace
 import Data.List
 import Data.HList
 import Data.Maybe
@@ -198,11 +199,17 @@ armourH ob | isArmour ob = Just $ toHList ("Armour Stats":a)
                  a2 = map show $ armourStats ob
                  a = a1++a2
 
+-- | The art of a vis possession, e.g. @Creo vis@.  A vis possession
+-- without an art is labelled Raw, with a warning diagnostic.
+visArtName :: Possession -> String
+visArtName ob = maybe (trace "Warning: vis possession without art" "Raw") id
+              $ itemArt ob
+
 -- | Render raw vis.
 visH :: Possession -> Maybe HList
 visH ob | pawns ob == 0 = Nothing
         | otherwise = Just $ hlist ( s ++ " vis: " ++ show p ++ " pawns" )
-         where s = fromJust $ itemArt ob
+         where s = visArtName ob
                p = pawns ob
 
 visrcH :: Possession -> Maybe HList
@@ -273,7 +280,7 @@ visHsimple ob
   | pawns ob == 0 = Nothing
   | otherwise = Just $ pHsimple v ob genList'
       where v = s ++ " vis: " ++ show p ++ " pawns" 
-            s = fromJust $ itemArt ob
+            s = visArtName ob
             p = pawns ob
 
 visrcHsimple :: Possession -> Maybe HList
