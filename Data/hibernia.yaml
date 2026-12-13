@@ -6,7 +6,7 @@ characterFiles:
 - Data/hieronymus.yaml
 covenantFiles:
 - Data/elksrun.yaml
-description:
+comment:
 - This is a sample saga set up with the harm character generator.
   The saga may have several covenants and characters.
 - Some of the contents is borrowed from a real saga that played for years.
@@ -21,7 +21,7 @@ myst:
     template: book-theme
 libraryFiles:
 - Data/Library/Folio-1109.md
-narrative:
+description:
   - "In 1220, the founders at Elk's Run are approaching a century, and they 
     see a need for fresh blood to take the covenant forward.
     Three young magi join them straight out of gauntlet."

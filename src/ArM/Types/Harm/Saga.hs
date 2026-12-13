@@ -119,8 +119,8 @@ instance ToJSON SagaFile where
         , Just ("seasons" .= seasons x)
         , pairIf (currentSeason x /= NoTime) "currentSeason" (currentSeason x)
         , Just ("rootDirectory" .= rootDirectory x)
-        , pairIf (not (null (sagaComment x))) "description" (sagaComment x)
-        , pairIf (not (null (sagaNarrative x))) "narrative" (sagaNarrative x)
+        , pairIf (not (null (sagaComment x))) "comment" (sagaComment x)
+        , pairIf (not (null (sagaNarrative x))) "description" (sagaNarrative x)
         , pairIf (not (null (covenantFiles x))) "covenantFiles" (covenantFiles x)
         , pairIf (not (null (characterFiles x))) "characterFiles" (characterFiles x)
         , Just ("imageDir" .= imageDir x)
@@ -137,8 +137,8 @@ instance FromJSON SagaFile where
        <*> v .:? "seasons" .!= []
        <*> v .:? "currentSeason" .!= NoTime
        <*> v .:? "rootDirectory" 
+       <*> v `parseCollapsedList` "comment"
        <*> v `parseCollapsedList` "description"
-       <*> v `parseCollapsedList` "narrative"
        <*> v .:? "covenantFiles" .!= []
        <*> v .:? "characterFiles" .!= []
        <*> v .:? "imageDir"

@@ -21,6 +21,11 @@ inferences add messages.
   changes are appended after them, for characters and covenants
   alike; for optional fields, the value given by the player takes
   precedence over an inferred one.
+* The saga file uses the description key for its narrative and the
+  comment key for its comment, like the covenant concept and
+  possessions.  This is a breaking change for saga files written
+  with the old keys, where description held the comment and
+  narrative the narrative.
 
 ### Advancement pipeline
 
