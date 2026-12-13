@@ -58,6 +58,7 @@ goldenFiles =
     , "0010_GameStart/Elk's Run (Game Start).md"
     , "0010_GameStart/Library at Elk's Run (Game Start).md"
     , "1221_Spring1221/Cieran the Fletcher ex Miscellanea (Winter 1220).md"
+    , "1221_Spring1221/Tessa Tanagh (Winter 1220).md"
     , "1221_Spring1221/Elk's Run (Winter 1220).md"
     ]
 

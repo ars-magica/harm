@@ -12,6 +12,14 @@ concept:
   player: George
   quirk: Speaks in half sentences, often disrupting herself and jerking her head.
 futureAdvancement:
+- season: Spring 1220
+  mode: Taught
+  teacher:
+    character: Hieronymus
+  changes:
+  - ability: Intrigue
+    xp: 5
+  narrative: Hieronymus teaches Tessa the arts of courtly scheming.
 - season: Summer 1220
   changes:
   - ability: Animal Handling

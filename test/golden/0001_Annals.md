@@ -71,10 +71,14 @@
             + Changes
                 + joining: Character: Cieran, Character: Hieronymus
                 + acquired: *Fundamental Fast Casting* by Chief Librarian at Elk's Run (No Time), Unnamed Item, a dragon hide, Three mysterious black gems
+    + Tessa Tanagh (Taught)
+        + *Hieronymus teaches Tessa the arts of courtly scheming.*
+        + Validated: Correctly spent 5 xp.
+        + Validated: Taught by Hieronymus ex Jerbiton (SQ 5).
     + Hieronymus ex Jerbiton (Reading)
         + *Studies Mentem L16Q13 +3*
         + Reads *The Mind's Eye* by Sophia of Jerbiton (No Time)
-        + *Warning:* Undefined Source Quality. Spent 13xp.
+        + Validated: Correctly spent 13 xp.
     + Cieran the Fletcher ex Miscellanea (Reading)
         + *Studies *Root of Herbam* L6 Q21 +3*
         + This should be a straight-forward reading season with everything specified.

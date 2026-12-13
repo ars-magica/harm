@@ -87,9 +87,9 @@ pregameAdvancement:
   - ability: Intrigue
     spec: Town politics
     xp: 15
-  - ability: Guile
+  - ability: Teaching
     xp: 15
-  - ability: Leadership
+  - ability: Guile
     xp: 15
   years: 5
 - mode: Apprenticeship

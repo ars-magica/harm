@@ -1,0 +1,110 @@
+---
+title: Tessa Tanagh (Winter 1220)
+authors:
+- name: hArM
+exports:
+- format: pdf
+  template: plain_latex
+  output: Tessa-Tanagh--Winter-1220-.pdf
+---
+
+
+# Tessa Tanagh
+
+
+Grog
+: Rogue
+
+Quirk
+: Speaks in half sentences, often disrupting herself and jerking her head.
+
+Appearance
+: Small frame, a ltttle stocky but agile.  Half-long, brown, straight hair.
+
+Born
+: 1212
+
+Player
+: George
+
+
+
+Size
+: 0
+
+## Character Sheet Spring 1221
+
++ **Age:** 37 years (apparent age 37) Aging Bonus: +4 (Longevity Ritual 0, Personal Bonus 0, Living Conditions 0, Lab Health Bonus 0)
+
++ **Confidence**: 0 (0)
+
++ **Characteristics:** Int 0, Per +2, Pre 0, Com -2, Str -1, Sta +1, Dex +5, Qik +1
++ **Personality Traits:** Curious 3, Helpful 1
++ **Virtues and Flaws:** Great Characteristic [Dex] (1x2), Overconfident (-1), Small Frame (-1), Social handicap [Easily stressed and evasive in social contact] (-1), Warrior (1)
++ **Abilities:**
+    + Animal Handling [Dogs] 4 (5xp)
+    + Animal Ken [Canine] 5 (0xp)
+    + Athletics [obstacle race] 3 (0xp)
+    + Awareness [Keen sight] 4 (0xp)
+    + Bargain [Avoid cheats] 1 (0xp)
+    + Brawl [Dodge] 1 (0xp)
+    + Carouse [Hold liquor] 1 (4xp)
+    + Chirurgy [First aid] 1 (0xp)
+    + Craft: Cooking [Camping] 1 (0xp)
+    + Folk ken [Judge of character] 1 (0xp)
+    + Hunt [Track] 5 (0xp)
+    + Intrigue [  --  ] 1 (0xp)
+    + Legerdemain [pickpocket] 4 (0xp)
+    + Munster Lore [Outback] 1 (0xp)
+    + Native Language: Irish [Munster] 5 (0xp)
+    + Ride [Horse training] 1 (0xp)
+    + Single Weapon [spear] 3 (0xp)
+    + Stealth [with dogs] 4 (0xp)
+    + Survival [Hills] 4 (2xp)
+    + Swim [survival] 1 (0xp)
+    + Thrown [Shortbow] 5 (0xp)
+### Virtues and Flaws
++ Great Characteristic [Dex] (1)
+    + Taken 2 times.
++ Overconfident (-1)
++ Small Frame (-1)
++ Social handicap [Easily stressed and evasive in social contact] (-1)
++ Warrior (1)
+### Possessions
+#### Mundane Equipment
+
+#### Magic Gadgets
+
+## Combat
+| Weapon | Init | Atk | Def | Dam | Range | Load | Comment |
+|  :- |  -: |  -: |  -: |  -: |  -: |  -: | :- |
+
+## Past Advancement
++ Winter 1220 (4xp) (1 years) Practice
+    + *The long Winter nights were spent in the alehouse.*
+    + Changing traits
+        + Ability: Carouse 4xp; 
+        + Aging  No roll. 
+    + Validation
+        + Validated: Correctly spent 4 xp.
+        + **Error:** Older than 35. Aging roll required.
++ Autumn 1220 (2xp) Work (Exposure)
+    + *Tessa was foraging and hunting to prepare for Winter.*
+    + Changing traits
+        + Ability: Survival 2xp; 
+    + Validation
+        + Validated: Correctly spent 2 xp.
++ Summer 1220 (10xp) Adventure
+    + Changing traits
+        + Ability: Animal Handling 5xp; 
+        + Ability: Animal Ken 5xp; 
+    + Validation
+        + Validated: Correctly spent 10 xp.
++ Spring 1220 (5xp) Taught
+    + *Hieronymus teaches Tessa the arts of courtly scheming.*
+    + Changing traits
+        + Ability: Intrigue 5xp; 
+    + Validation
+        + Validated: Correctly spent 5 xp.
+        + Validated: Taught by Hieronymus ex Jerbiton (SQ 5).
+## Future Advancement

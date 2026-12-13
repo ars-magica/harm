@@ -40,6 +40,7 @@ module ArM.Character.CharacterSheet (
          , labTotals
          , castingTotals
          , sheetVis
+         , teacherSQcalc
        ) where
 
 import ArM.Types.Advancement
@@ -276,4 +277,14 @@ sheetVis = sortOn (\ (k,_,_) -> k ) . map f . addVis . sort . map xVis . visList
 -- | 
 -- = Derived stats 
 
--- Teacher SQ +
+-- | The source quality of being taught by this character [ArM]: the
+-- Communication and Teaching scores, adjusted by the Good Teacher
+-- (+3) and Poor Teacher (-1) virtues.
+teacherSQcalc :: Character -> Int
+teacherSQcalc c = com + teach + vmod
+   where com = sheetCharacteristicScore c (CharacteristicKey "Com")
+         (teach,_) = sheetAbilityScore c (AbilityKey "Teaching")
+         vmod = sum [ f v | v <- vfList c ]
+         f v | vfname v == "Good Teacher" = 3
+             | vfname v == "Poor Teacher" = -1
+             | otherwise = 0

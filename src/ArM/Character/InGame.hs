@@ -182,12 +182,34 @@ addRequired y a = a { inferredAdv = ia { requires = harmKey y:requires ia } }
 
 -- | Infer source qualities
 chgSQ :: AdvContext -> Character -> Character
-chgSQ _ c = chgSQ' (advancementmode $ chgCurrentAdv c) c
+chgSQ ctx c = chgSQ' ctx (advancementmode $ chgCurrentAdv c) c
 
 -- | Infer source qualities
-chgSQ' :: String -> Character -> Character
-chgSQ' "Reading" = updateCharacterAdv readingSQ
-chgSQ' _ = id
+chgSQ' :: AdvContext -> String -> Character -> Character
+chgSQ' _ "Reading" = updateCharacterAdv readingSQ
+chgSQ' ctx "Taught" = updateCharacterAdv (taughtSQ ctx)
+chgSQ' _ _ = id
+
+-- | Infer the source quality of a Taught advancement from the
+-- teacher [ArM], which is looked up in the saga through the
+-- context.  A source quality entered manually is kept, and no
+-- inference is made.
+taughtSQ :: AdvContext -> Augmented Advancement -> Augmented Advancement
+taughtSQ ctx aa
+    | isJust msrc = aa
+    | otherwise = f (teacher ad)
+    where ad = contractAdvancement aa
+          msrc = sourceQuality ad
+          setSQ q = aa { inferredAdv = (inferredAdv aa) { sourceQuality = Just q } }
+          f Nothing = addValidation
+              [ ValidationWarning "No teacher for taught season." ] aa
+          f (Just k) = g (lookupCharacter k ctx) k
+          g Nothing k = addValidation
+              [ ValidationError $ "Teacher not found: " ++ show k ] aa
+          g (Just t) _ = addValidation
+              [ Validated $ "Taught by " ++ name t
+                  ++ " (SQ " ++ show q ++ ")." ] $ setSQ q
+             where q = teacherSQcalc t
 
 -- | Check and update source qualities for reading
 --
@@ -237,10 +259,14 @@ readingSQstat pt xs = trace ("readingSQstat "++show (stat,show $ protoTrait pt,
           f (Just bk) = readingSQ4 bk
           val = [ ValidationError $ "Book does not cover the topic " ++ show (protoTrait pt) ]
 
--- | Infer source quality from book stats
+-- | Infer source quality from book stats, unless the user has
+-- entered a source quality manually.
 readingSQ4 :: BookStats -> Augmented Advancement -> Augmented Advancement 
-readingSQ4 b aa = aa { inferredAdv = f $ inferredAdv aa }
-    where f x = x { sourceQuality = quality b } 
+readingSQ4 b aa
+    | isJust msrc = aa
+    | otherwise = aa { inferredAdv = f $ inferredAdv aa }
+    where msrc = sourceQuality $ contractAdvancement aa
+          f x = x { sourceQuality = quality b } 
 
 -- | Infer `ProtoTrait` for learning from book stats.
 readingSQaddPT :: BookStats -> Augmented Advancement -> Augmented Advancement 
@@ -273,13 +299,16 @@ chgBooksRead = filterNothing . map ( bookRead . contractAdvancement )
 -- 1. BonusSQ from virtues and flaws, calculated by 'vfBonusSQ'.
 -- 2. Exposure SQ calculated by 'getSQ'.
 --
--- Source quality from reading is calculated during book management.
+-- Source quality from reading is calculated during book management,
+-- and source quality for being taught is inferred from the teacher
+-- by 'taughtSQ'.  A source quality already inferred by an earlier
+-- step is kept when this function has none to add.
 --
 -- TODO
--- 1. Infer SQ for taught from teacher
--- 2 Infer SQ for adventure from covenant
+-- 1. Infer SQ for adventure from covenant
 inferSQ :: Character -> Augmented Advancement -> Augmented Advancement
-inferSQ cs ad = ad { inferredAdv = aa { sourceQuality = sq, bonusSQ = vfBonusSQ vf ad } }
+inferSQ cs ad = ad { inferredAdv = aa { sourceQuality = sq `mplus` sourceQuality aa
+                                       , bonusSQ = vfBonusSQ vf ad } }
         where vf = vfList cs
               (sq,_) = getSQ ad
               aa = inferredAdv ad

@@ -194,6 +194,7 @@ data Advancement = Advancement
      , bonusSQ :: [ BonusSQ ]     -- ^ Bonus to Source Quality (SQ)
      , changes :: [ ProtoTrait ]  -- ^ trait changes defined by player
      , spellLevels :: Maybe Int   -- ^ spell level allowance
+     , teacher :: Maybe HarmKey   -- ^ the teacher, for Taught advancements
      , teacherSQ :: Maybe XPType  -- ^ The SQ generated as teacher
      }
    deriving (Eq,Generic,Show)
@@ -215,6 +216,7 @@ defaultAdvancement = Advancement
      , bonusSQ = []
      , changes = []
      , spellLevels = Nothing
+     , teacher = Nothing
      , teacherSQ = Nothing
      }
 
@@ -237,6 +239,7 @@ instance FromJSON Advancement where
         <*> v `parseCollapsedList` "bonusQuality"
         <*> v `parseCollapsedList` "changes"
         <*> v .:? "spellLevels"
+        <*> v .:? "teacher"
         <*> v .:? "teacherSQ"
 
 instance Timed Advancement where
@@ -289,6 +292,7 @@ instance ContractAdvancement Advancement where
           , bonusSQ = ( fmls bonusSQ ) ad
           , changes = ( fmls changes ) ad
           , spellLevels = ( fmlx spellLevels ) ad
+          , teacher = ( fmlx teacher ) ad
           , teacherSQ = ( fmlx teacherSQ ) ad
           }
 
