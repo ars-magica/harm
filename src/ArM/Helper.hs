@@ -30,6 +30,7 @@ module ArM.Helper (
          , mhead
          , italic
          , objectOmittingNull
+         , objectOmitting
          , pairIf
        ) where
 
@@ -37,7 +38,7 @@ import Data.Aeson ( ToJSON(..), Value(Null, Object), (.=) )
 import Data.Aeson.Key ( fromString )
 import Data.Aeson.Types ( Pair )
 import Data.Aeson.KeyMap ( filter, fromList )
-import Data.Maybe (fromMaybe)
+import Data.Maybe ( catMaybes, fromMaybe )
 import Data.List ( intercalate, sort )
 import qualified Network.URI.Encode as URI
 import Data.Char
@@ -95,6 +96,15 @@ objectOmittingNull = Object . filter ( /= Null ) . fromList
 pairIf :: ToJSON a => Bool -> String -> a -> Maybe Pair
 pairIf b k v | b = Just (fromString k .= v)
              | otherwise = Nothing
+
+-- | Build a JSON object from optional key-value pairs, dropping
+-- both the pairs that are not given and those whose value is
+-- null.  This is the standard shape of the 'ToJSON' instances
+-- writing human-editable YAML:  optional fields are wrapped in
+-- 'Just' or made by 'pairIf', and the nulls left over from
+-- optional values are filtered by 'objectOmittingNull'.
+objectOmitting :: [ Maybe Pair ] -> Value
+objectOmitting = objectOmittingNull . catMaybes
 
 -- | Show a Maybe value, with an empty string for Nothing
 maybeShow :: Show a => Maybe a -> String

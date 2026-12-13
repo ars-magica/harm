@@ -59,7 +59,7 @@ instance Timed Covenant where
     season = covTime
 
 instance ToJSON Covenant where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("concept" .= covenantConcept x)
         , pairIf (covTime x /= GameStart) "season" (covTime x)
         -- covenfolk keys are read from a plain list of strings
@@ -123,7 +123,7 @@ data CovenantConcept = CovenantConcept
        }  deriving (Eq,Generic)
 
 instance ToJSON CovenantConcept where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("name" .= covName x)
         , Just ("concept" .= covConcept x)
         , pairIf (not (null (covNarrative x))) "description" (covNarrative x)

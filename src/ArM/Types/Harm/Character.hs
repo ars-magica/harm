@@ -30,7 +30,6 @@ import ArM.Types.Advancement
 import ArM.Trait
 import ArM.Story
 import ArM.Helper
-import Data.Maybe ( catMaybes )
 
 
 -- |
@@ -60,7 +59,7 @@ instance Show Character where
    show = show . concept 
 
 instance ToJSON Character where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("charID" .= charID x)
         , Just ("concept" .= concept x)
         , pairIf (charTime x /= NoTime) "season" (charTime x)
@@ -132,7 +131,7 @@ data CharacterConcept = CharacterConcept
        }  deriving (Eq,Generic)
 
 instance ToJSON CharacterConcept where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("name" .= charName x)
         , Just ("charType" .= charType x)
         , Just ("concept" .= briefConcept x)

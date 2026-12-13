@@ -80,7 +80,6 @@ import ArM.Trait
 import ArM.GameRules
 
 import Data.Char
-import Data.Maybe ( catMaybes )
 import Data.Aeson 
 import Data.Aeson.Extra
 import GHC.Generics
@@ -237,7 +236,7 @@ defaultAdvancement = Advancement
 
 
 instance ToJSON Advancement where
-    toJSON a = objectOmittingNull . catMaybes $
+    toJSON a = objectOmitting $
         [ pairIf (mode a /= CharGen "Nothing") "mode" (mode a)
         , pairIf (advSeason a /= NoTime) "season" (advSeason a)
         , pairIf (years a /= 0) "years" (years a)

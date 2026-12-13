@@ -450,7 +450,7 @@ instance Countable Possession where
    addCount ob n  = ob { itemCount = itemCount ob + n }
 
 instance ToJSON Possession where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("name" .= itemName x)
         , pairIf (not (null (bookTexts x))) "books" (bookTexts x)
         , pairIf (qualityBonus x /= 0) "bonus" (qualityBonus x)

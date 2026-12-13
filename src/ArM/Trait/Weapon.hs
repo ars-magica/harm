@@ -20,7 +20,6 @@ module ArM.Trait.Weapon (
 import ArM.Helper
 import GHC.Generics
 import Data.Aeson
-import Data.Maybe ( catMaybes )
 
 data Weapon = Weapon
     { weaponName :: String
@@ -54,7 +53,7 @@ instance FromJSON Weapon where
         <*> v .:? "load" .!= 0
         <*> v .:? "cost" .!= "N/A"
 instance ToJSON Weapon where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ pairIf (weaponName x /= "") "name" (weaponName x)
         , pairIf (weaponAbility x /= "") "ability" (weaponAbility x)
         , pairIf (weaponInit x /= 0) "init" (weaponInit x)
@@ -73,7 +72,7 @@ instance FromJSON Armour where
         <*> v .:? "protection" .!= 0
         <*> v .:? "cost" .!= "N/A"
 instance ToJSON Armour where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ pairIf (armourName x /= "") "name" (armourName x)
         , pairIf (armourLoad x /= 0) "load" (armourLoad x)
         , pairIf (armourProtection x /= 0) "protection" (armourProtection x)

@@ -176,18 +176,18 @@ instance ToJSON TraitKey where
     toJSON (AbilityKey x) = object [ "ability" .= x ]
     toJSON (CharacteristicKey x) = object [ "characteristic" .= x ]
     toJSON (ArtKey x) = object [ "art" .= x ]
-    toJSON (SpellKey x y z) = objectOmittingNull . catMaybes $
+    toJSON (SpellKey x y z) = objectOmitting $
         [ Just ("spell" .= z)
         , pairIf (y /= 0) "level" y
         -- the key holds the form/technique string reversed
         , pairIf (fote x /= "TeFo") "tefo" (fote x)
         ]
     toJSON (PTraitKey x) = object [ "ptrait" .= x ]
-    toJSON (ReputationKey x y) = objectOmittingNull . catMaybes $
+    toJSON (ReputationKey x y) = objectOmitting $
         [ Just ("reputation" .= x)
         , pairIf (y /= "--") "locale" y
         ]
-    toJSON (VFKey x y) = objectOmittingNull . catMaybes $
+    toJSON (VFKey x y) = objectOmitting $
         [ Just ("virtue" .= x)
         , pairIf (y /= "") "detail" y
         ]

@@ -53,7 +53,7 @@ instance Ord BookStats where
    compare a b | quality a /= quality b = compare (quality b) (quality a)
    compare a b | otherwise = compare (reread b) (reread a)
 instance ToJSON BookStats where
-    toJSON b = objectOmittingNull . catMaybes $
+    toJSON b = objectOmitting $
         [ pairIf (topic b /= NoTrait) "topic" (topic b)
         , Just ("level" .= bookLevel b)
         , Just ("quality" .= quality b)
@@ -115,7 +115,7 @@ instance StoryObject Book where
     narrative = bookNarrative
     comment = bookAnnotation
 instance ToJSON Book where
-    toJSON b = objectOmittingNull . catMaybes $
+    toJSON b = objectOmitting $
         -- empty keys and titles are written out:  they differ from
         -- the defaults used when the field is absent
         [ pairIf (bookID b /= "No ID") "bookID" (bookID b)

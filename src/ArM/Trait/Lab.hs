@@ -53,7 +53,7 @@ instance Ord Lab where
     compare = compareKey
 
 instance ToJSON Lab where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("name" .= labName x)
         , pairIf (not (null (labDescription x))) "narrative" (labDescription x)
         , pairIf (not (null (labComment x))) "comment" (labComment x)
@@ -102,7 +102,7 @@ defaultLabState = LabState
        }  
 
 instance ToJSON LabState where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ pairIf (labTime x /= GameStart) "season" (labTime x)
         , pairIf (not (null (labVirtues x))) "virtues" (labVirtues x)
         , pairIf (labRefinement x /= 0) "refinement" (labRefinement x)
@@ -135,7 +135,7 @@ instance StoryObject LabVirtue where
     addComment s x = x { labVirtueComment = s:comment x }
 
 instance ToJSON LabVirtue where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("name" .= labVirtueName x)
         , pairIf (labVirtueDetail x /= "") "detail" (labVirtueDetail x)
         , pairIf (not (null (labVirtueDescription x))) "narrative" (labVirtueDescription x)
@@ -154,7 +154,7 @@ instance FromJSON LabVirtue where
         <*> v .:? "mechanics" .!= ""
         <*> v `parseCollapsedList` "comment" 
 instance ToJSON LabBonus where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("name" .= labTrait x)
         , pairIf (labSpecialisation x /= "") "specialisation" (labSpecialisation x)
         , pairIf (labScore x /= 0) "score" (labScore x)

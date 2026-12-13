@@ -58,7 +58,7 @@ data Age = Age
     , ageComment :: [ String ]    -- ^ freeform comment
     } deriving (Show,Ord,Eq,Generic)
 instance ToJSON Age where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ pairIf (ageYears x /= 0) "age" (ageYears x)
         , pairIf (apparentYounger x /= 0) "apparentYounger" (apparentYounger x)
         , pairIf (ageLimit x /= 35) "ageLimit" (ageLimit x)
@@ -123,7 +123,7 @@ data AgingRoll = AgingRoll
     , rollCrisisDie      :: Maybe Int    -- ^ die of the crisis roll
     } deriving (Ord,Eq,Generic)
 instance ToJSON AgingRoll where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ pairIf (isJust (rollDie x)) "die" (rollDie x)
         , pairIf (isJust (rollTotal x)) "roll" (rollTotal x)
         , pairIf (isJust (rollCharacteristic x)) "characteristic" (rollCharacteristic x)
@@ -148,7 +148,7 @@ instance Show AgingRoll where
             cr Nothing = ""
             cr (Just d) = " crisis " ++ show d
 instance ToJSON Aging where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ pairIf (addYears x /= 0) "years" (addYears x)
         , pairIf (deltaYounger x /= 0) "apparentYounger" (deltaYounger x)
         , Just ("die" .= agingRollDie x)

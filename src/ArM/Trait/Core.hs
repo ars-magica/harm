@@ -46,7 +46,6 @@ import Data.Aeson
 import Data.Aeson.Extra
 
 import GHC.Generics
-import Data.Maybe ( catMaybes )
 
 -- * The Trait Types
 
@@ -159,7 +158,7 @@ data VF = VF { vfname :: String    -- ^ name of the virtue/flaw
               }
             deriving (Ord, Eq, Generic)
 instance ToJSON VF where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("name" .= vfname x)
         , pairIf (vfDetail x /= "") "detail" (vfDetail x)
         , pairIf (vfcost x /= 0) "cost" (vfcost x)
@@ -277,7 +276,7 @@ instance Show CombatOption where
                | otherwise = ""
 
 instance ToJSON CombatOption where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ pairIf (combatName x /= "") "name" (combatName x)
         , Just ("weapon" .= combatWeapon x)
         , Just ("shield" .= combatShield x)
@@ -302,7 +301,7 @@ instance FromJSON Reputation
 instance FromJSON Confidence
 instance FromJSON OtherTrait
 instance ToJSON Ability where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("ability" .= abilityName x)
         , Just ("speciality" .= speciality x)
         , pairIf (abilityXP x /= 0) "totalxp" (abilityXP x)

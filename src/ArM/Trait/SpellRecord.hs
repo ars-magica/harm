@@ -72,7 +72,7 @@ defaultSpellRecord = SpellRecord
 
 
 instance ToJSON SpellRecord where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("spell" .= spellRecordName x)
         , Just ("level" .= lvl x)
         , Just ("technique" .= technique x)
@@ -136,7 +136,7 @@ data MagicEffect = MagicEffect
 
 
 instance ToJSON MagicEffect where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("name" .= effectName x)
         , Just ("level" .= effectLevel x)
         , Just ("technique" .= effectTechnique x)

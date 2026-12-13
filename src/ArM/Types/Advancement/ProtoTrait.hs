@@ -167,7 +167,7 @@ parseKey v = foldr mplus (pure NoTrait)
           , (parseReputationKey v), (parseSpellKey v), (parseOtherTraitKey v) ]
 
 instance ToJSON ProtoTrait where
-    toJSON p = objectOmittingNull . catMaybes $ keyPairs ++
+    toJSON p = objectOmitting $ keyPairs ++
         [ Just ("aging" .= aging p)
         , Just ("possession" .= possession p)
         , Just ("gives" .= gives p)

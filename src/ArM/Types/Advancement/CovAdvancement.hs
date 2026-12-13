@@ -29,7 +29,6 @@ import ArM.Trait
 import Data.Aeson
 import Data.Aeson.Extra
 import GHC.Generics
-import Data.Maybe ( catMaybes )
 
 -- | Advancement (changes) to a covenant.
 data CovAdvancement = CovAdvancement 
@@ -53,7 +52,7 @@ noCovAdvancement :: CovAdvancement
 noCovAdvancement = CovAdvancement NoTime [] [] [] [] [] [] Nothing [] [] "No Advancement"
 
 instance ToJSON CovAdvancement where
-    toJSON a = objectOmittingNull . catMaybes $
+    toJSON a = objectOmitting $
         [ pairIf (caSeason a /= NoTime) "season" (caSeason a)
         , pairIf (not (null (caStory a))) "story" (caStory a)
         , pairIf (not (null (caChanges a))) "changes" (caChanges a)

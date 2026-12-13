@@ -113,7 +113,7 @@ data SagaFile = SagaFile
        }  deriving (Eq,Generic,Show)
 
 instance ToJSON SagaFile where
-    toJSON x = objectOmittingNull . catMaybes $
+    toJSON x = objectOmitting $
         [ Just ("title" .= title x)
         , Just ("seasons" .= seasons x)
         , pairIf (currentSeason x /= NoTime) "currentSeason" (currentSeason x)
