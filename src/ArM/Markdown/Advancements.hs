@@ -39,10 +39,9 @@ instance HOutput Validation where
    printH (ValidationWarning x) = jhlist $ "*Warning:* " ++ x
 
 instance HOutput Advancement where
-   printH a = Just $ indentList $ HList (name a) $ filterNothing
-            [ narrativeH a
-            , commentH a
-            , usesString
+   printH a = Just $ indentList $ HList (name a) $ narrativeH a ++ commentH a
+            ++ filterNothing
+            [ usesString
             , f $ filterNothing $ map printH $ changes a
             ]
          where usesString | u == [] = Nothing
@@ -68,10 +67,9 @@ designH c  | as == [] = Nothing
             where as = pregameDesign c
 
 augAdvH :: Augmented Advancement -> HList
-augAdvH a' = indentList $ HList ( name a ) $ filterNothing
-           [ narrativeH a
-           , commentH a
-           , fmap (hlist . ("Reads "++) . name ) $ bookRead a
+augAdvH a' = indentList $ HList ( name a ) $ narrativeH a ++ commentH a
+           ++ filterNothing
+           [ fmap (hlist . ("Reads "++) . name ) $ bookRead a
            , chnl
            , infl
            , Just $ HList "Validation" $ filterNothing $ map printH $ validation a'
@@ -98,7 +96,7 @@ instance HOutput CovAdvancement where
 
 instance HOutput Story where
    printH story = Just $ HList ( storyTitle story ++ sq (storySQ story) )
-                $ filterNothing [ narrativeH story, commentH story ]
+                $ narrativeH story ++ commentH story
       where sq Nothing = " (no source quality)"
             sq (Just x) = " (SQ " ++ show x ++ ")"
 

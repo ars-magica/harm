@@ -74,8 +74,7 @@ showlistH s xs = jhlist $ s ++ commaList xs
 
 printAgeH :: Character -> HList
 printAgeH c = maybe (hlist "**Age** undefined") g (ageObject c)
-   where g ag = maybe (hlist $ bullet ageline)
-                      (\cm -> indentList $ HList (bullet ageline) [cm]) (commentH ag)
+   where g ag = indentList $ HList ageline $ commentH ag
           where yr = ageYears ag
                 ageline = "**Age:** " ++ show yr ++ " years (apparent age "
                           ++ show (yr - apparentYounger ag)  ++ ") Aging Bonus: "

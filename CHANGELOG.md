@@ -83,6 +83,16 @@ formats and the advancement pipeline are listed below.
   with, for a change applies to the trait of the character being
   advanced only;  and the spell record from the central database
   is replaced wholesale, never merged.
+* The free text is rendered in one visual style everywhere:  the
+  narrative in italics and the comment in roman type, one
+  paragraph to a line or a bullet, in the concept headers, in
+  traits, possessions, spells, and advancements, in the annals,
+  and on the covenant page alike.  The Background, Comment, and
+  Description headers are gone, for the typeface alone tells the
+  two apart;  each paragraph of a multi-paragraph entry stands at
+  the same level, where the first used to hide beneath the
+  header.  The age line lost the stray second bullet it carried
+  on the sheets of characters with an age comment.
 
 ### Advancement pipeline
 

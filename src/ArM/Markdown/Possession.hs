@@ -102,12 +102,22 @@ pName ob = name ob ++ cnt
 -- | List of functions to make Markdown output.
 -- Each function in the list provides output for one kind of Possession.
 -- Count is not included as this is set in the possession header.
-pHlist :: [ Possession -> Maybe HList ]
-pHlist = [ staffH, bookH, labtextH, weaponH, armourH, enchantedH, silverH, incomeH, visH, visrcH, acH, narrativeH, commentH, dateH ]
+-- Each function returns a list, because the free text gives one
+-- entry per paragraph;  the Maybe-valued renderers are lifted to
+-- the same kind by 'liftH'.
+pHlist :: [ Possession -> [ HList ] ]
+pHlist = map liftH [ staffH, bookH, labtextH, weaponH, armourH, enchantedH, silverH, incomeH, visH, visrcH, acH ]
+       ++ [ narrativeH, commentH ]
+       ++ map liftH [ dateH ]
+
+-- | Lift a Maybe-valued renderer to the list-valued kind used for
+-- possession entries.
+liftH :: ( Possession -> Maybe HList ) -> Possession -> [ HList ]
+liftH f ob = maybeToList ( f ob )
 
 -- | Render a composite item using the functions provided.
-pHgen :: Possession -> [Possession -> Maybe HList] -> HList
-pHgen ob = HList (pName ob) . filterNothing . map ($ ob) 
+pHgen :: Possession -> [Possession -> [ HList ]] -> HList
+pHgen ob = HList (pName ob) . concat . map ($ ob)
 
 enchantedH :: Possession -> Maybe HList
 enchantedH = printEnchantedH . enchantment
@@ -246,12 +256,12 @@ dateH = f . itemDate
 -- * Simple Items
 
 -- | List of functions to render common elements of possessions
-genList :: [ Possession -> Maybe HList ]
-genList = [ narrativeH, commentH, dateH ]
+genList :: [ Possession -> [ HList ] ]
+genList = [ narrativeH, commentH, liftH dateH ]
 
 -- | List of functions to render common elements of possessions with count
-genList' :: [ Possession -> Maybe HList ]
-genList' = [ narrativeH, commentH, countH, dateH ]
+genList' :: [ Possession -> [ HList ] ]
+genList' = [ narrativeH, commentH, liftH countH, liftH dateH ]
 
 -- | Render a possession that is only lab texts
 simpleLabTextH :: Possession -> Maybe HList
@@ -267,8 +277,8 @@ simpleLabTextH' ob xs = Just $ HList nm ( map textH xs )
                   | otherwise = name ob
 
 -- | Generic function to rander simple (non-composite) possessions 
-pHsimple :: String -> Possession -> [Possession -> Maybe HList] -> HList
-pHsimple s ob = HList s . filterNothing . map ($ ob) 
+pHsimple :: String -> Possession -> [Possession -> [ HList ]] -> HList
+pHsimple s ob = HList s . concat . map ($ ob) 
 
 -- | Render a possesion that s just an arcane connection.
 acHsimple :: Possession -> Maybe HList
@@ -291,7 +301,7 @@ visrcHsimple ob | isVisSrc ob = Just $ pHsimple ( visrc ob ) ob genList'
 -- | Render the general entries for Possession display.
 -- This is used to append to book and lab text displays.
 genEntries :: Possession -> [ HList ]
-genEntries ob = filterNothing $ map ($ ob) genList'
+genEntries ob = concatMap ($ ob) genList'
 
 addGen :: ( Possession -> Maybe HList ) -> Possession -> Maybe HList
 addGen f ob = fmap (appendToHList ls) $ f ob

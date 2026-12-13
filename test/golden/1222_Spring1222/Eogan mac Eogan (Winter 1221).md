@@ -143,18 +143,16 @@ Size
         + Validated: Correctly spent 2 xp.
 + Autumn 1220 (2xp) "Taming" (Other Exposure)
     + *Train three lymers and two greyhounds to Loyal +1.*
-    + Comment
-        + Assume that Eogan has four each of greyhounds. lymers, and mastiffs already loyal to him.  He can train these further from canon stats [LoM:51].
-        + Eogans taming total is 10.
-        + Each dog has zero confidence and thus an effective might of 1.
+    + Assume that Eogan has four each of greyhounds. lymers, and mastiffs already loyal to him.  He can train these further from canon stats [LoM:51].
+    + Eogans taming total is 10.
+    + Each dog has zero confidence and thus an effective might of 1.
     + Changing traits
         + Ability: Animal Handling 2xp; 
     + Validation
         + Validated: Correctly spent 2 xp.
 + Summer 1220 (10+3xp) Adventure
-    + Background
-        + *Eogan was approached by a man from a village half a day away, needing help with a wild horse with wounds that would not heal.  The horse was chased by three dark fey, a rabbit, a ram, and a wolf.  They meet a magic owl in a tree with an ancient hole, saying that the hole was made by the horn of a unicorn who since lost the horn to someone who made it into a weapon.  On the second visit, the tree is gone.  Tiou and Sean recover the horn from a mound which also contains an Hermetic sanctum.  Eogan stays out of the mound, for fear of the magi's dangers.  The aura there is faerie.*
-        + *Eogan brings: horse, spear, bow, four hunting dogs, standard grog pack.*
+    + *Eogan was approached by a man from a village half a day away, needing help with a wild horse with wounds that would not heal.  The horse was chased by three dark fey, a rabbit, a ram, and a wolf.  They meet a magic owl in a tree with an ancient hole, saying that the hole was made by the horn of a unicorn who since lost the horn to someone who made it into a weapon.  On the second visit, the tree is gone.  Tiou and Sean recover the horn from a mound which also contains an Hermetic sanctum.  Eogan stays out of the mound, for fear of the magi's dangers.  The aura there is faerie.*
+    + *Eogan brings: horse, spear, bow, four hunting dogs, standard grog pack.*
     + SQ10 + Independent Study.
     + Changing traits
         + Ability: Animal Ken 3xp; 
@@ -166,11 +164,10 @@ Size
 ## Future Advancement
 + Spring 1222 (2xp) Training (Exposure)
     + *Train second lymer in hunt +8 xp (+16 total).*
-    + Comment
-        + Lymer 1-2. Loyal +2.  Hunt 16xp.
-        + Lymer 3. Loyal +1.
-        + Greyhound 1-2. Loyal +1.
-        + Mastiff 1. Loyal +1.
+    + Lymer 1-2. Loyal +2.  Hunt 16xp.
+    + Lymer 3. Loyal +1.
+    + Greyhound 1-2. Loyal +1.
+    + Mastiff 1. Loyal +1.
     + 
         + Ability: Hunt 2xp; 
 + Summer 1222 (4xp) Practice
@@ -185,12 +182,11 @@ Size
         + Ability: Hunt 2xp; 
 + Spring 1223 (2xp) Training (Exposure)
     + *Train one lymer in hunt +8 xp (+32 total).*
-    + Comment
-        + Lymer 1. Loyal +2.  Hunt 32xp.
-        + Lymer 2. Loyal +2.  Hunt 16xp.
-        + Lymer 3. Loyal +1.
-        + Greyhound 1-2. Loyal +1.
-        + Mastiff 1. Loyal +1.
+    + Lymer 1. Loyal +2.  Hunt 32xp.
+    + Lymer 2. Loyal +2.  Hunt 16xp.
+    + Lymer 3. Loyal +1.
+    + Greyhound 1-2. Loyal +1.
+    + Mastiff 1. Loyal +1.
     + 
         + Ability: Hunt 2xp; 
 + Summer 1223 (4xp) Practice
@@ -205,10 +201,9 @@ Size
         + Ability: Hunt 2xp; 
 + Spring 1224 (2xp) Training (Exposure)
     + *Train second lymer in hunt +8 xp (+32 total).*
-    + Comment
-        + Lymer 1-2. Loyal +2.  Hunt 32xp.
-        + Lymer 3. Loyal +1.
-        + Greyhound 1-2. Loyal +1.
-        + Mastiff 1. Loyal +1.
+    + Lymer 1-2. Loyal +2.  Hunt 32xp.
+    + Lymer 3. Loyal +1.
+    + Greyhound 1-2. Loyal +1.
+    + Mastiff 1. Loyal +1.
     + 
         + Ability: Hunt 2xp; 

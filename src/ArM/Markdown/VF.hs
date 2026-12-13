@@ -24,7 +24,7 @@ import Data.HList
 -- | Render a 'VF' object
 vfH :: VF -> HList 
 vfH ob = HList n hs
-   where hs = filterNothing [ f (count ob), narrativeH ob , commentH ob ]
+   where hs = filterNothing [ f (count ob) ] ++ narrativeH ob ++ commentH ob
          n = name ob ++ " (" ++ show (vfcost ob) ++ ")"
          f 1 = Nothing
          f x = Just $ HList ( "Taken " ++ show x ++ " times." ) []

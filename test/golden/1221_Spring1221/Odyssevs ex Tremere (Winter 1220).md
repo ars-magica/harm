@@ -98,12 +98,11 @@ personal ambition occasionally distracts him from the greater good.*
 to Salinator, who specialised in Aquam and Auram for the control of the
 weather at sea.*
 + Enemies [Faeries of the Sea] (-3)
-    + Background
-        + *On one of the journeys on the Black Sea, Odyssevs and his master
+    + *On one of the journeys on the Black Sea, Odyssevs and his master
 came into foul weather.  Trying to make this a learning opportunity,
 Salinator asked Odyssevs to make a spell to quiet the sea, but he botched,
 and the result angered the Faerie King of the Sea.*
-        + *As a result, Odyssevs gave up his master's vocation, but he can nevery be 
+    + *As a result, Odyssevs gave up his master's vocation, but he can nevery be 
 sure that the king does not have agents upriver.*
     + Story flaw
 + Good teacher (1)

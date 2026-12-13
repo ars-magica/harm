@@ -13,8 +13,7 @@
 --
 -----------------------------------------------------------------------------
 module ArM.Markdown.HList (
-          effectMP
-         , bullet
+          bullet
          , narrativeH
          , commentH
          , paragraphsH
@@ -34,19 +33,18 @@ import Data.Maybe
 bullet :: String -> String
 bullet s = "+ " ++ s
 
--- | Render comment and narrative
-effectMP :: String -> [String] -> Maybe HList 
-effectMP _ [] = Nothing
-effectMP _ [x] = Just $ HList x []
-effectMP h xs = Just $ HList h $ map ( \ s -> HList s [] ) xs
+-- | Render the narrative, one 'HList' entry per paragraph, so that
+-- each paragraph becomes one bullet or one line.  The narrative is
+-- set in italics, which is what tells it apart from the comment.
+narrativeH :: StoryObject a => a -> [ HList ]
+narrativeH = map hlist . map italic . filter (not . null) . narrative
 
--- | Render the narrative comment.
-narrativeH :: StoryObject a => a -> Maybe HList
-narrativeH = effectMP "Background" . map italic . narrative
-
--- | Render the comment.
-commentH :: StoryObject a => a -> Maybe HList
-commentH = effectMP "Comment" . comment
+-- | Render the comment, one 'HList' entry per paragraph, so that
+-- each paragraph becomes one bullet or one line.  The comment is
+-- set in roman type, which is what tells it apart from the
+-- narrative.
+commentH :: StoryObject a => a -> [ HList ]
+commentH = map hlist . filter (not . null) . comment
 
 paragraphsH :: [ String ] -> HList
 paragraphsH = HList "" . map (\x -> HList "" [ hlist x ] )

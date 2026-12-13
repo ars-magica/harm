@@ -20,11 +20,11 @@ module ArM.Markdown.Spell (
        ) where
 
 import ArM.Trait
-import ArM.Story
 import ArM.GameRules
 import ArM.Helper
 import ArM.Markdown.HList
 import Data.List ( intercalate )
+import Data.Maybe ( maybeToList )
 import Data.HList
 -- import Data.Maybe
 
@@ -46,16 +46,17 @@ spellH x = HList ( spellSignatureMD x ) ( map f $ spellDetails x )
 
 -- | Render the details of a 'MagicEffect' (auxiliary for 'textH').
 effectDetails :: MagicEffect -> [ HList ]
-effectDetails x = filter (not . isEmptyHList) $ filterNothing $ map ($ x ) ls
-  where ls = [ maybeHList . requirements
-             , maybeHList . showRDT
-             , maybeHList . intercalate ", " . effectModifiers
-             , effectMP "Description" . map italic . narrative
-             , maybeHList . trs . effectTrigger
-             , effectMP "Comment" . comment
-             , maybeHList . effectDesign
-             , maybeHList . effectReference ]
-        trs "" = ""
+effectDetails x = filter (not . isEmptyHList) $ concatMap ($ x)
+    [ maybeToList . maybeHList . requirements
+    , maybeToList . maybeHList . showRDT
+    , maybeToList . maybeHList . intercalate ", " . effectModifiers
+    , narrativeH
+    , maybeToList . maybeHList . trs . effectTrigger
+    , commentH
+    , maybeToList . maybeHList . effectDesign
+    , maybeToList . maybeHList . effectReference
+    ]
+  where trs "" = ""
         trs y = "Trigger: " ++ y
 
 
@@ -98,10 +99,8 @@ spellDescH' s = filterNothing ( masteryH s:map (jhlist . italic)
 
 -- | Render the spell record as an HList
 coreSpellRecordH :: SpellRecord -> [ HList ]
-coreSpellRecordH sp = filterNothing hs
-    where hs = nh:ch:(map jhlist $ spellDetails sp)
-          nh = narrativeH sp
-          ch = commentH sp
+coreSpellRecordH sp = narrativeH sp ++ commentH sp
+                   ++ map hlist (spellDetails sp)
 
 -- | Set all information from mastery on one line.
 -- This includes mastery score, xp, and mastery options.

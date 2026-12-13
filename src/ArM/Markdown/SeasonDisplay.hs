@@ -85,7 +85,7 @@ instance StoryObject CovAug where
 -}
 
 storyHList :: StoryObject a => a -> HList 
-storyHList ob = HList ( name ob ) $ filterNothing [ narrativeH ob, commentH ob ]
+storyHList ob = HList ( name ob ) $ narrativeH ob ++ commentH ob
 
 instance HOutput CharAug where
    printH (CharAug c a') = Just 

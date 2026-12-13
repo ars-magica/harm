@@ -42,8 +42,7 @@ listVFH = HList "### Virtues and Flaws" . map indentList . map vfH
 
 -- | Render a StoryObject
 traitH :: (Show t, StoryObject t) => t -> HList
-traitH ob = HList (show ob) hs
-   where hs = filterNothing [ narrativeH ob , commentH ob ]
+traitH ob = HList (show ob) $ narrativeH ob ++ commentH ob
 
 -- | Make a list of possessions in Markdown.  Books owned by the
 -- character are listed; the covenant library has its own page.
@@ -87,7 +86,7 @@ instance HOutput Trait where
    printH x = jhlist $ show x
 
 instance HOutput Age where
-   printH c = Just $ HList h $ filterNothing [ lrh, commentH c ]
+   printH c = Just $ HList h $ filterNothing [ lrh ] ++ commentH c
       where y = ageYears c
             lrs = longevityRitual c
             lrh | lrs < 0 = Nothing
@@ -105,11 +104,10 @@ instance HOutput Lab where
          , jhlist $ "Traits: " ++ commaList ts
          , jhlist $ "Art Specialisations: " ++ commaList arsp
          , jhlist $ "Activity Specialisations: " ++ commaList acsp
-         , narrativeH lb
-         , commentH lb
-         , Just $ HList "Virtues and Flaws"
-                $ filterNothing $ map printH $ labVirtues $ labState lb
          ]
+         ++ narrativeH lb ++ commentH lb
+         ++ [ HList "Virtues and Flaws"
+                $ filterNothing $ map printH $ labVirtues $ labState lb ]
        where ts = filter ( (=="") . labSpecialisation ) tb
              arsp = filter ( (=="Art") . labTrait ) tb
              acsp = filter ( (=="Activity") . labTrait ) tb
@@ -121,11 +119,8 @@ instance HOutput Lab where
              sfl = showSigned $ safety lb
 
 instance HOutput LabVirtue where
-   printH v = Just $ HList (name v) $ filterNothing
-                   [ narrativeH v
-                   , commentH v
-                   , jhlist ts
-                   ]
+   printH v = Just $ HList (name v) $ narrativeH v ++ commentH v
+                   ++ filterNothing [ jhlist ts ]
         where ts = "Bonuses: " ++ commaList (labVirtueBonus v)
 
 instance HOutput LabBonus where

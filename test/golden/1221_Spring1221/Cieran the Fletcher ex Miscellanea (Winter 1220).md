@@ -256,9 +256,8 @@ Total: 150 levels of spells.
     + Traits: Aestetics +5, General Quality +1, Health +2, Safety +1, Upkeep +2, Warping +1
     + Art Specialisations: Ig +1, Me +1, Re +1
     + Activity Specialisations: Experimentation +3, Spells +7
-    + Background
-        + *The redecorated workshop is inaugurated with a small solstice gathering.*
-        + *A large house in the village, with living quarters and a workshop serving both as an Hermetic lab and a fletcher's workshop.*
+    + *The redecorated workshop is inaugurated with a small solstice gathering.*
+    + *A large house in the village, with living quarters and a workshop serving both as an Hermetic lab and a fletcher's workshop.*
     + Back from Jerome's tower, Cieran airs the workshop for the winter and installs the vis and the tools he found.
     + Virtues and Flaws
         + Dedicated Building
@@ -270,9 +269,8 @@ Total: 150 levels of spells.
             + Magic Item from Folio-1109 installed Spring 1227
             + Bonuses: General Quality +1, Experimentation +1
         + Precious Ingredients
-            + Comment
-                + From 1227
-                + The virtue grants +1 Longevity ritual, but this is suspended to allow for use of the Bookstand of Hespera.
+            + From 1227
+            + The virtue grants +1 Longevity ritual, but this is suspended to allow for use of the Bookstand of Hespera.
             + Bonuses: General Quality +1, Upkeep +2
         + Major Feature: Antechamber
             + *The Antechamber is actually a small courtyard which can be accessed only through the sanctum.*
@@ -285,9 +283,8 @@ Total: 150 levels of spells.
             + From 1235
             + Bonuses: Health +1
         + Faerie Ingredients
-            + Comment
-                + From 1238
-                + Provides +1 Experimentation and +1 appropriate specialisation, which is also taken for experimentation.
+            + From 1238
+            + Provides +1 Experimentation and +1 appropriate specialisation, which is also taken for experimentation.
             + Bonuses: Warping +1, General Quality +1, Upkeep -1, Experimentation +2
         + Magical Heating
             + *Fan of Summer Breezes*

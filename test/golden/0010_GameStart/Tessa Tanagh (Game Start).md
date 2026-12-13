@@ -40,7 +40,7 @@ Size
 
 ## Character Sheet Game Start
 
-+ + **Age:** 37 years (apparent age 37) Aging Bonus: +4 (Longevity Ritual 0, Personal Bonus 0, Living Conditions 0, Lab Health Bonus 0)
++ **Age:** 37 years (apparent age 37) Aging Bonus: +4 (Longevity Ritual 0, Personal Bonus 0, Living Conditions 0, Lab Health Bonus 0)
     + The later life passes the age limit of 35, so an aging roll is due for every year past it.  The second roll is a crisis, and the aging points it calls for are recorded on the characteristics.
 
 + **Confidence**: 0 (0)

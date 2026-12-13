@@ -98,12 +98,11 @@ personal ambition occasionally distracts him from the greater good.*
 to Salinator, who specialised in Aquam and Auram for the control of the
 weather at sea.*
 + Enemies [Faeries of the Sea] (-3)
-    + Background
-        + *On one of the journeys on the Black Sea, Odyssevs and his master
+    + *On one of the journeys on the Black Sea, Odyssevs and his master
 came into foul weather.  Trying to make this a learning opportunity,
 Salinator asked Odyssevs to make a spell to quiet the sea, but he botched,
 and the result angered the Faerie King of the Sea.*
-        + *As a result, Odyssevs gave up his master's vocation, but he can nevery be 
+    + *As a result, Odyssevs gave up his master's vocation, but he can nevery be 
 sure that the king does not have agents upriver.*
     + Story flaw
 + Good teacher (1)
@@ -313,11 +312,10 @@ Total: 180 levels of spells.
     + Virtues and Flaws
 ## Game start design
 + Post Gauntlet (0xp) (1 years)
-    + Comment
-        + One season for the Stone-Cutting Knife [@cov]. Lab-Total 24 + Inventive Genius 3 + Bronze 3 = 30
-        + One season for the Porter's Glove [@cov]. Lab-Total 24 + Inventive Genius 3 + Glove 4 = 31
-        + One season to invest another 10p Vim Vis in the Talisman.
-        + One season to enchant talisman with the *Shriek of the Impending Shafts* (InHe15) effect. Lab Total 23 + Inventive Genius 3 + Talisman 5 + Intellego 2 = 33) Duration Conc and item maintains concentration.  Two uses.
+    + One season for the Stone-Cutting Knife [@cov]. Lab-Total 24 + Inventive Genius 3 + Bronze 3 = 30
+    + One season for the Porter's Glove [@cov]. Lab-Total 24 + Inventive Genius 3 + Glove 4 = 31
+    + One season to invest another 10p Vim Vis in the Talisman.
+    + One season to enchant talisman with the *Shriek of the Impending Shafts* (InHe15) effect. Lab Total 23 + Inventive Genius 3 + Talisman 5 + Intellego 2 = 33) Duration Conc and item maintains concentration.  Two uses.
     + Changing traits
         + Possession: Odyssevs' Staff
         + Possession: Porter's Glove
@@ -333,9 +331,8 @@ Total: 180 levels of spells.
     + Validation
         + Validated: Correctly spent 0 xp.
 + Post Gauntlet (0xp) (1 years)
-    + Comment
-        + Four seasons to invent spells.
-        + Lab totals: InAu 37, CrAu 31, PeIg 30, PeTe 30
+    + Four seasons to invent spells.
+    + Lab totals: InAu 37, CrAu 31, PeIg 30, PeTe 30
     + Changing traits
         + Spell: CrAu15 Charge of the Angry Winds 0xp
         + Spell: InAu15 Whispering Winds 0xp
