@@ -256,7 +256,10 @@ Total: 150 levels of spells.
     + Traits: Aestetics +5, General Quality +1, Health +2, Safety +1, Upkeep +2, Warping +1
     + Art Specialisations: Ig +1, Me +1, Re +1
     + Activity Specialisations: Experimentation +3, Spells +7
-    + *A large house in the village, with living quarters and a workshop serving both as an Hermetic lab and a fletcher's workshop.*
+    + Background
+        + *The redecorated workshop is inaugurated with a small solstice gathering.*
+        + *A large house in the village, with living quarters and a workshop serving both as an Hermetic lab and a fletcher's workshop.*
+    + Back from Jerome's tower, Cieran airs the workshop for the winter and installs the vis and the tools he found.
     + Virtues and Flaws
         + Dedicated Building
             + Bonuses: Aestetics +1, Upkeep +1, Re +1
@@ -300,6 +303,7 @@ Total: 150 levels of spells.
         + Ability: Second Sight 4xp; 
         + Possession: Perdo Vis from Jerome's body
         + Possession: Rego Vis from Jerome's body (3)
+        + Lab: "Cieran's Workshop"
         + Aging 1 years; apparent 1 years. No roll. 
     + Inferred traits
         + Possession: Dagger (-1)

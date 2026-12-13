@@ -41,6 +41,9 @@ inferences add messages.
 * The Age trait carries its comment, and the sheet shows it under
   the age line; advancing an existing Age adds the comment of the
   new aging change instead of dropping it.
+* Advancing a lab adds the description and comment of the change to
+  the free text the lab already has, as possessions are advanced;
+  the name and the state of the new lab still replace the old.
 
 ### Advancement pipeline
 

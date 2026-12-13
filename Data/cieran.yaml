@@ -400,6 +400,101 @@ futureAdvancement:
       name: Dagger
     gives:
       character: Tessa
+  - lab:
+      comment: Back from Jerome's tower, Cieran airs the workshop for the
+        winter and installs the vis and the tools he found.
+      name: Cieran's Workshop
+      narrative: The redecorated workshop is inaugurated with a small
+        solstice gathering.
+      state:
+        aura: 8
+        virtues:
+        - bonus:
+          - name: Aestetics
+            score: 1
+          - name: Upkeep
+            score: 1
+          - name: Art
+            score: 1
+            specialisation: Re
+          name: Dedicated Building
+        - bonus:
+          - name: Aestetics
+            score: 1
+          - name: Safety
+            score: 1
+          - name: Art
+            score: 1
+            specialisation: Me
+          name: Servant
+          narrative: Originally, one of the Brigands from Clon mac Noise. Selected
+            the most Intelligent one.
+        - bonus:
+          - name: General Quality
+            score: 1
+          - name: Activity
+            score: 1
+            specialisation: Experimentation
+          comment: Magic Item from Folio-1109 installed Spring 1227
+          name: Safe Cauldron
+        - bonus:
+          - name: General Quality
+            score: 1
+          - name: Upkeep
+            score: 2
+          comment:
+          - From 1227
+          - The virtue grants +1 Longevity ritual, but this is suspended to allow
+            for use of the Bookstand of Hespera.
+          name: Precious Ingredients
+        - bonus:
+          - name: Aestetics
+            score: 2
+          - name: Activity
+            score: 3
+            specialisation: Spells
+          comment: From 1228
+          name: 'Major Feature: Antechamber'
+          narrative: The Antechamber is actually a small courtyard which can be accessed
+            only through the sanctum.
+        - bonus:
+          - name: General Quality
+            score: -2
+          - name: Activity
+            score: 4
+            specialisation: Spells
+          comment: From 1228
+          name: 'Major Focus: Antechamber'
+        - bonus:
+          - name: Health
+            score: 1
+          comment: From 1235
+          name: Hermetic Chamber Pot
+        - bonus:
+          - name: Warping
+            score: 1
+          - name: General Quality
+            score: 1
+          - name: Upkeep
+            score: -1
+          - name: Activity
+            score: 2
+            specialisation: Experimentation
+          comment:
+          - From 1238
+          - Provides +1 Experimentation and +1 appropriate specialisation, which is
+            also taken for experimentation.
+          name: Faerie Ingredients
+        - bonus:
+          - name: Health
+            score: 1
+          - name: Aestetics
+            score: 1
+          - name: Art
+            score: 1
+            specialisation: Ig
+          name: Magical Heating
+          narrative: Fan of Summer Breezes
   mode: Adventure
   narrative: Jerome's Tower - covenant service
   comment: 'This is a test case for giving a possession to another

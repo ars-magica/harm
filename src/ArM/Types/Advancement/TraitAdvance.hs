@@ -199,8 +199,14 @@ advanceItem new old = old
      , itemDate = itemDate new
      }
 
+-- | Advance a lab.  The new lab replaces the old one, name and
+-- state alike, except that the free text is carried over:  the
+-- description and comment of the change are added before the text
+-- the lab already has, as 'advanceItem' does for possessions.
 advanceLab :: ProtoTrait -> Lab -> Lab
-advanceLab p x = fromMaybe x $ lab p
+advanceLab p x = maybe x f (lab p)
+   where f l = l { labDescription = labDescription l ++ labDescription x
+                 , labComment = labComment l ++ labComment x }
 
 advanceCombatOption :: ProtoTrait -> CombatOption -> (CombatOption, [ Validation ])
 advanceCombatOption p x = maybe ( x, [ ValidationError "Advancing combat option with no option given" ] )
