@@ -6,9 +6,11 @@
                 + *A beast plagued the herds of the covenant through the winter, and Tessa tracked it through the snow.*
             + Changes
                 + leaving: Character: Eogan mac Eogan
+                + boonhook: Monster, Hidden Resources
                 + acquired: *Tracks and Trails* by Tessa Tanagh (Summer 1221)
                 + lost: Jewelled Longsword
         + Validation
+            + Validated: Hooks and boons balance at 6 points.
             + Validated: Harvested 2 pawns of Aquam vis from The seasonal spring.
             + Validated: Income: 100 pounds per year from Cattle.
             + Validated: Inhabitants: 20 points of covenfolk, including 3 servants and 1 teamsters needed to run the covenant.

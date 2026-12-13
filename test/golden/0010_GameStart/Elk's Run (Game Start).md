@@ -37,6 +37,15 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
 + Aura (1)
     + Taken 2 times.
 + Castle (-3)
+    + *The castle was raised with the leave of the old king, and the barons of Munster have not forgotten it.*
++ Edifice (1)
+    + *The tower rises over the warm valley, built to inspire awe in visiting Redcaps.*
++ Hermetic Politics (-1)
+    + *The covenant owes favors to three covenants of the tribunal, and is owed three favors in turn.*
++ Important Building (1)
++ Prestige (1)
++ Protector (-1)
+    + *The covenant protects the villages of the valley below, and the villagers call on the magi when the herds are plagued.*
 
 ### Possessions
 #### Mundane Equipment

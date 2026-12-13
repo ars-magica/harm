@@ -60,5 +60,10 @@ tags:
     + [ ] OtherTrait
         + [ ] health
         + [ ] aura
-    + [ ] VF (hooks and boons)
+    + [x] VF (hooks and boons):  parsed as boonhook on the covenant
+      and on every advancement, merged on advancement, rendered on
+      the covenant page, and budget-validated against the rules;
+      boons are paid for by hooks, and the budget must balance
+      exactly.
+    + [ ] Boon effects, e.g. Aura on the labs, Wealth on income.
     + [ ] Reputation ?

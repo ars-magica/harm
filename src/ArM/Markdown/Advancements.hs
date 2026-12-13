@@ -103,11 +103,13 @@ instance HOutput Story where
             sq (Just x) = " (SQ " ++ show x ++ ")"
 
 printCovChangesH :: CovAdvancement -> [ HList ]
-printCovChangesH a = filterNothing [ j, lv, acq, lst ]
+printCovChangesH a = filterNothing [ j, lv, bh, acq, lst ]
      where j | joining a == [] = Nothing
              | otherwise = jhlist $  "joining: " ++ intercalate ", " (map show $ joining a)
            lv | leaving a == [] = Nothing
               | otherwise = jhlist $  "leaving: " ++ intercalate ", " (map show $ leaving a)
+           bh | bhChanges a == [] = Nothing
+              | otherwise = jhlist $  "boonhook: " ++ intercalate ", " (map name $ bhChanges a)
            acq | acquired a == [] = Nothing
                | otherwise = jhlist $  "acquired: " ++ intercalate ", " (map name $ acquired a)
            lst | lost a == [] = Nothing

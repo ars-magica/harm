@@ -50,8 +50,11 @@ stepCovState st adv = stepBH adv $ stepPossessions adv $ stepCovenFolk adv st
 -- | Apply one pre-game CovAdvancement to the `Covenant`.
 -- This is an auxiliary for `covGen`.
 genStep :: Covenant -> CovAdvancement -> Covenant
-genStep cov adv = f $ stepCovState cov adv
-   where aa = covAddValidation $ Adv adv noCovAdvancement []
+genStep cov adv = f cov'
+   where cov' = stepCovState cov adv
+         -- the entry is validated against the covenant as it is
+         -- after the entry is applied
+         aa = covAddValidation cov' $ Adv adv noCovAdvancement []
          f x = x { covenantPregame = aa:covenantPregame x }
 
 -- | Advance the `covenfolk` attribute of the `Covenant`.

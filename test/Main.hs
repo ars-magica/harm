@@ -40,6 +40,7 @@ import Test.GameRules ( gameRulesTests )
 import Test.HList ( hlistTests )
 import Test.RoundTrip ( roundTripTests )
 import Test.StoryObject ( storyObjectTests )
+import Test.Covenant ( covenantTests )
 
 runTest :: (String, Property) -> IO Bool
 runTest (name, p) = do
@@ -61,7 +62,7 @@ main = do
     oks <- mapM runTest
         (concat [ gameRulesTests, calendarTests, hlistTests
                 , dataTests, dbPropertyTests, agingTests
-                , financeTests, storyObjectTests ])
+                , financeTests, storyObjectTests, covenantTests ])
     dbs <- mapM runIOTest dbTests
     rts <- mapM runIOTest roundTripTests
     goks <- mapM runIOTest goldenTests

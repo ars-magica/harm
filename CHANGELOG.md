@@ -16,6 +16,13 @@ formats and the advancement pipeline are listed below.
   Winter 1221, taking the Jewelled Longsword with him, and the
   gold chest and the Castle hook are given as covenant state
   rather than design.
+* The boons and hooks of the covenant follow the rules:  hooks
+  taken for their stories, a balanced budget of boons paid for by
+  hooks, and an in-game pair gained with the story of the beast.
+  The names and point values are those of the rules:  Aura, 
+  Edifice, Prestige, and Important Building among the boons;
+  Castle, Hermetic Politics, Protector, and Monster among the
+  hooks.
 
 ### Narrative and comment
 
@@ -70,6 +77,13 @@ formats and the advancement pipeline are listed below.
   the season, the saga state, and the states of all completed
   seasons.  Steps can read other characters and covenants; the
   character database is dissolved into plain queries on the saga.
+* The Boons and Hooks budget of a covenant is validated against the
+  rules:  boons are paid for by hooks, a minor one being worth one
+  point and a major one three, each taking counted, and the budget
+  balancing exactly;  hooks alone are allowed, for the stories they
+  bring.  The validation runs whenever an advancement changes the
+  boons and hooks, in the design and in play alike, and the annals
+  list the boons and hooks an advancement gains.
 * Source quality is inferred where the rules give it: reading from
   the book, taught seasons from the teacher (Communication + Teaching
   adjusted for teacher virtues), and adventures from the stories the

@@ -22,6 +22,16 @@ traits:
 boonhook:
 - name: Castle
   cost: -3
+  narrative: The castle was raised with the leave of the old king, and the
+    barons of Munster have not forgotten it.
+- name: Hermetic Politics
+  cost: -1
+  narrative: The covenant owes favors to three covenants of the tribunal,
+    and is owed three favors in turn.
+- name: Protector
+  cost: -1
+  narrative: The covenant protects the villages of the valley below, and
+    the villagers call on the magi when the herds are plagued.
 possessions:
 - a chest of ancient gold coins
 labs:
@@ -53,6 +63,14 @@ design:
       - name: Aura
         cost: 1
         count: 2
+      - name: Edifice
+        cost: 1
+        narrative: The tower rises over the warm valley, built to inspire
+          awe in visiting Redcaps.
+      - name: Prestige
+        cost: 1
+      - name: Important Building
+        cost: 1
   - type: Build Points
     bookFile: Data/books.yaml
     acquired:
@@ -223,6 +241,15 @@ plan:
     narrative: A beast plagued the herds of the covenant through the
       winter, and Tessa tracked it through the snow.
     SQ: 15
+  boonhook:
+  - name: Monster
+    cost: -1
+    narrative: The beast of the winter pastures was not slain, and the
+      covenfolk say it will return.
+  - name: Hidden Resources
+    cost: 1
+    narrative: The beast's lair in the high pastures held a cache of the
+      founders' vis, which Tessa carried home.
   leaving:
   - Eogan mac Eogan
   lost:

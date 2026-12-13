@@ -23,9 +23,11 @@ module ArM.Covenant.InGame (
 import ArM.Types.Harm
 import ArM.Types.Advancement
 import ArM.Covenant.Covenant
+import ArM.Covenant.Validation ( bhValidation )
 import ArM.Saga.Context
 import ArM.Story
 import ArM.Helper
+import ArM.Processing ( addCovenantValidation )
 import Data.Maybe
 
 -- | Initialise `Covenant` object for advancement
@@ -69,6 +71,12 @@ cvgCovenFolk _ c = stepCovenFolk (cvgCurrentAdv c) c
 
 -- | Apply one CovAdvancement object to the `CovenantState`.
 -- This is the same for pre-game and in-game advancement.
+--
+-- The Boons and Hooks budget is validated when the advancement
+-- changes it;  see 'bhValidation'.
 cvgStep :: AdvContext -> Covenant -> Covenant
-cvgStep _ c = stepBH adv $ stepPossessions adv c
+cvgStep _ c = f $ stepBH adv $ stepPossessions adv c
           where adv = cvgCurrentAdv c
+                f c' | null (bhChanges adv) = c'
+                     | otherwise = addCovenantValidation
+                         (maybe [] (:[]) (bhValidation (boonhook c'))) c'
