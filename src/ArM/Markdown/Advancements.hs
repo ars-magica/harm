@@ -99,7 +99,7 @@ instance HOutput CovAdvancement where
 instance HOutput Story where
    printH story = Just $ HList ( storyTitle story ++ sq (storySQ story) )
                 $ filterNothing [ narrativeH story, commentH story ]
-      where sq Nothing = "(no source quality)"
+      where sq Nothing = " (no source quality)"
             sq (Just x) = " (SQ " ++ show x ++ ")"
 
 printCovChangesH :: CovAdvancement -> [ HList ]

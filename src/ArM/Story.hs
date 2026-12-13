@@ -35,6 +35,7 @@ module ArM.Story ( Story(..)
 
 import ArM.Story.Calendar
 import ArM.Story.HarmObject
+import ArM.Helper
 import Data.Aeson 
 import Data.Aeson.Extra
 import GHC.Generics
@@ -50,7 +51,18 @@ data Story = Story
 instance Timed Story where
     season = storySeason
 
-instance ToJSON Story 
+-- | The keys are those read by the parser:  season, title,
+-- narrative, comment, and SQ.  Optional fields with their default
+-- value are left out of the output.
+instance ToJSON Story where
+    toJSON s = objectOmitting $
+        [ pairIf (storySeason s /= NoTime) "season" (storySeason s)
+        , pairIf (storyTitle s /= "") "title" (storyTitle s)
+        , pairIf (not (null (storyNarrative s))) "narrative" (storyNarrative s)
+        , pairIf (not (null (storyComment s))) "comment" (storyComment s)
+        , Just ("SQ" .= storySQ s)
+        ]
+
 instance FromJSON Story where
     parseJSON = withObject "Story" $ \v -> Story
         <$> v .:? "season" .!= NoTime

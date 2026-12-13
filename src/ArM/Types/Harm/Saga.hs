@@ -25,6 +25,7 @@ import ArM.Helper
 import Data.Maybe 
 import Data.List 
 import Data.Aeson
+import Data.Aeson.Extra ( parseCollapsedList )
 import Data.Aeson.Types (Parser)
 import Data.Aeson.Key (fromString)
 import GHC.Generics
@@ -136,8 +137,8 @@ instance FromJSON SagaFile where
        <*> v .:? "seasons" .!= []
        <*> v .:? "currentSeason" .!= NoTime
        <*> v .:? "rootDirectory" 
-       <*> v .:? "description"  .!= []
-       <*> v .:? "narrative"  .!= []
+       <*> v `parseCollapsedList` "description"
+       <*> v `parseCollapsedList` "narrative"
        <*> v .:? "covenantFiles" .!= []
        <*> v .:? "characterFiles" .!= []
        <*> v .:? "imageDir"

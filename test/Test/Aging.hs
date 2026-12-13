@@ -27,12 +27,34 @@ import ArM.GameRules ( pyramidScore )
 import ArM.Trait
 import ArM.Types.Advancement.ProtoTrait ( updateOther )
 import ArM.Character.Inference ( addInference )
-import ArM.Story ( SeasonTime(..), Season(..) )
+import ArM.Story ( SeasonTime(..), Season(..), Story(..) )
 import ArM.Types.Advancement
 import ArM.Types.Harm ( Character(..), CharacterConcept(..)
                       , CharacterType(..) )
 import Data.KeyPair ( KeyPairList(..) )
 import Data.Maybe ( listToMaybe )
+
+-- |
+-- = Merging Explicit and Inferred Changes
+
+-- | The changes written by the player come first, and the
+-- inferred changes are appended after them;  for optional fields,
+-- the value given by the player takes precedence over the
+-- inferred one.
+prop_explicitBeforeInferred :: Property
+prop_explicitBeforeInferred = conjoin
+    [ changes (contractAdvancement charAdv) === [ xpPT 1, xpPT 2 ]
+    , sourceQuality (contractAdvancement charAdv') === Just 7
+    , caStory (contractAdvancement covAdv) === [ covStory "A", covStory "B" ]
+    ]
+  where charAdv = Adv (defaultAdvancement { changes = [ xpPT 1 ] })
+                      (defaultAdvancement { changes = [ xpPT 2 ] }) []
+        charAdv' = Adv (defaultAdvancement { sourceQuality = Just 7 })
+                       (defaultAdvancement { sourceQuality = Just 8 }) []
+        covAdv = Adv (noCovAdvancement { caStory = [ covStory "A" ] })
+                     (noCovAdvancement { caStory = [ covStory "B" ] }) []
+        covStory t = Story NoTime t [] [] Nothing
+        xpPT n = defaultPT { xp = Just n }
 
 -- |
 -- = The Aging Table
@@ -384,7 +406,8 @@ prop_inferAgingPointsSpurious =
 
 agingTests :: [(String, Property)]
 agingTests =
-    [ ("ArM.Trait.Aging: no apparent aging on 2 or less", property prop_agingTable_noApparentAging)
+    [ ("explicit changes precede inferred changes", property prop_explicitBeforeInferred)
+    , ("ArM.Trait.Aging: no apparent aging on 2 or less", property prop_agingTable_noApparentAging)
     , ("ArM.Trait.Aging: plain years from 3 to 12", property prop_agingTable_plainYears)
     , ("ArM.Trait.Aging: crisis on 13 and 22+", property prop_agingTable_crisis)
     , ("ArM.Trait.Aging: named characteristics from 14 to 21", property prop_agingTable_rows)

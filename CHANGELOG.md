@@ -7,6 +7,21 @@ formats and the advancement pipeline are listed below; the output of
 the demo saga is byte-identical except where new validations and new
 inferences add messages.
 
+### Narrative and comment
+
+* The free-text fields are handled consistently across types.
+  Stories, the free-text entries of covenant advancements, are now
+  written with the same keys as they are read, so covenant history
+  and plans round-trip through YAML; the keys are season, title,
+  narrative, comment, and SQ.
+* The narrative and comment of the saga file and of the covenant
+  concept accept a single string as well as a list, like every
+  other free-text field.
+* Explicit changes written by the player come first, and inferred
+  changes are appended after them, for characters and covenants
+  alike; for optional fields, the value given by the player takes
+  precedence over an inferred one.
+
 ### Advancement pipeline
 
 * Every advancement step receives the same context, giving access to

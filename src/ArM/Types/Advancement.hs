@@ -426,11 +426,17 @@ showSQ (Just x) (y) = " (" ++ showNum x ++ f y ++ "xp)"
     where f 0 = ""
           f z = "+" ++ showNum z
 
+-- | Merge a list field of the explicit and the inferred
+-- advancement.  The changes written by the player come first, and
+-- the inferred changes are appended after them.
 fmls :: (a -> [b]) -> Augmented a -> [b]
-fmls f a = f (inferredAdv a) ++ f (explicitAdv a) 
+fmls f a = f (explicitAdv a) ++ f (inferredAdv a)
 
+-- | Merge an optional field of the explicit and the inferred
+-- advancement.  The value given by the player takes precedence;
+-- the inferred value is used only when the player gave none.
 fmlx :: Show b => (a -> Maybe b) -> Augmented a -> Maybe b
-fmlx f aa = inf `mplus` exa
+fmlx f aa = exa `mplus` inf
    where exa =  f (explicitAdv aa)
          inf =  f (inferredAdv aa)
 fmlmax :: (a -> Int) -> Augmented a -> Int
@@ -445,20 +451,19 @@ fmlmax f aa = inf `max` exa
 -- here, next to the corresponding instances for `Advancement`.
 
 instance ContractAdvancement CovAdvancement where
-  contractAdvancement aug  = CovAdvancement
+  contractAdvancement aug = CovAdvancement
      { caSeason = season aug
-     , caStory = caStory aa ++ caStory ad
-     , caChanges = caChanges aa ++ caChanges ad
-     , newTraits = newTraits aa ++ newTraits ad
-     , bhChanges = bhChanges aa ++ bhChanges ad
-     , joining = joining aa ++ joining ad
-     , leaving = leaving aa ++ leaving ad
-     , bookFile = bookFile aa
-     , acquired = acquired aa ++ acquired ad
-     , lost = lost aa ++ lost ad
-     , caType = caType aa
-     } 
-     where (Adv aa ad _) = aug
+     , caStory = fmls caStory aug
+     , caChanges = fmls caChanges aug
+     , newTraits = fmls newTraits aug
+     , bhChanges = fmls bhChanges aug
+     , joining = fmls joining aug
+     , leaving = fmls leaving aug
+     , bookFile = fmlx bookFile aug
+     , acquired = fmls acquired aug
+     , lost = fmls lost aug
+     , caType = caType (explicitAdv aug)
+     }
 
 class (Timed a) => GenAdvancement a where
     advancementmode :: a -> String

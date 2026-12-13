@@ -120,6 +120,9 @@
 + ## Summer 1220
     + Elk's Run
         + 
+            + The Folio of 1109 (no source quality)
+                + *A pedlar turned up at the covenant with a folio of loose quires, claiming it was salvaged from a burned covenant in Wales. The magi let him keep his tongue about where it truly came from.*
+                + The folio is a Magic Theory summa of quality 13, bought for 40 build points.
             + Changes
                 + joining: Character: Tessa, Character: Eogan mac Eogan
                 + acquired: The Folio of 1109

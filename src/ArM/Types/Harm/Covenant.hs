@@ -138,8 +138,8 @@ instance FromJSON CovenantConcept where
     parseJSON = withObject "CovenantConcept" $ \v -> CovenantConcept
         <$> v .: "name"
         <*> v .:? "concept"
-        <*> v .:? "description" .!= []
-        <*> v .:? "comment" .!= []
+        <*> v `parseCollapsedList` "description"
+        <*> v `parseCollapsedList` "comment"
         <*> v .:? "founded"
         <*> v .:? "appearance"
         <*> v .:? "tribunal"
