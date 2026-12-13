@@ -14,8 +14,6 @@
 -----------------------------------------------------------------------------
 module ArM.Covenant.InGame (
           initCovAdvancement
-         , noAdvT
-         , noAdv
          , cvgCovenFolk
          , cvgStep
        ) where
@@ -42,15 +40,6 @@ initCovAdvancement t c = c { pastCovAdvancement = x:pastCovAdvancement c
 -- Currently no inference is made.
 icaPrepare :: CovAdvancement -> Augmented CovAdvancement
 icaPrepare a = Adv a noCovAdvancement []
-
--- | Empty augmented advancement object with the given time stamp
-noAdvT :: SeasonTime -> Augmented CovAdvancement
-noAdvT t = Adv a noCovAdvancement []
-   where a = noCovAdvancement { caSeason = t }
-
--- | Empty augmented advancement object
-noAdv :: Augmented CovAdvancement
-noAdv = noAdvT NoTime
 
 -- | Take the head off the future advancement if the time is right.
 -- An entry for a later season is kept, like 'iaHead' does for

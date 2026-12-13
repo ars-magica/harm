@@ -222,6 +222,12 @@ formats and the advancement pipeline are listed below.
 * The `CharacterLike` class is dissolved into plain functions, and
   the `PostProcessor` type and the covenant validation stub are
   retired.
+* The empty advancement of a season is defined once, for every
+  kind of advancement:  the `ContractAdvancement` class gains the
+  `noAdvancement` method, giving the empty advancement its season,
+  and the shared `noAdvT` and `noAdv` build the empty augmented
+  advancement from it.  The character and covenant modules had a
+  definition each, under the same names.
 * Every module has an explicit export list.
 
 ### Testing

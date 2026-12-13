@@ -47,6 +47,8 @@
 module ArM.Types.Advancement ( Advancement(..) 
                              , defaultAdvancement
                              , Augmented(..) 
+                             , noAdvT
+                             , noAdv
                              , ContractAdvancement(..)
                              , AdvancementLike(..) 
                              , AdvancementType(..)
@@ -312,6 +314,9 @@ instance FromJSON BonusSQ
 class GenAdvancement a => ContractAdvancement a where
     -- | Merge explicit and inferred advancement into one object
     contractAdvancement :: Augmented a -> a
+    -- | The empty advancement of the given season, used where the
+    -- design or the plan has no entry for the season
+    noAdvancement :: SeasonTime -> a
 
 instance ContractAdvancement Advancement where
     contractAdvancement ad = Advancement 
@@ -334,6 +339,7 @@ instance ContractAdvancement Advancement where
           , writes = ( fmlx writes ) ad
           , keep = ( fmlx keep ) ad
           }
+    noAdvancement t = defaultAdvancement { advSeason = t }
 
 -- |
 -- The AdvancementLike class gives a common API to Advancement and
@@ -393,6 +399,17 @@ data Augmented a = Adv
 
 addValidation :: [Validation] -> Augmented a -> Augmented a
 addValidation vs a = a { validation = vs ++ validation a }
+
+-- | An empty augmented advancement for the given season, used
+-- where the design or the plan has no entry for the season.  The
+-- explicit advancement carries the season;  the inferred one is
+-- the empty advancement proper.
+noAdvT :: ContractAdvancement a => SeasonTime -> Augmented a
+noAdvT t = Adv (noAdvancement t) (noAdvancement NoTime) []
+
+-- | An empty augmented advancement of no season in particular
+noAdv :: ContractAdvancement a => Augmented a
+noAdv = noAdvT NoTime
 
 instance ToJSON a => ToJSON (Augmented a) where
     toEncoding = genericToEncoding defaultOptions
@@ -464,6 +481,7 @@ instance ContractAdvancement CovAdvancement where
      , lost = fmls lost aug
      , caType = caType (explicitAdv aug)
      }
+  noAdvancement t = noCovAdvancement { caSeason = t }
 
 class (Timed a) => GenAdvancement a where
     advancementmode :: a -> String

@@ -14,8 +14,6 @@
 -----------------------------------------------------------------------------
 module ArM.Character.InGame (
           initAdvancement
-         , noAdvT
-         , noAdv
          , prepareAdvancement
          , chgCurrentAdv
          , chgStep
@@ -55,15 +53,6 @@ initAdvancement t c = f $ iaHead t c $ futureAdvancement c
                                , futureAdvancement = xs 
                                , charTime = t
                                }
-
--- | Empty augmented advancement object with the given time stamp
-noAdvT :: SeasonTime -> Augmented Advancement
-noAdvT t = Adv a defaultAdvancement []
-   where a = defaultAdvancement { advSeason = t }
-
--- | Empty augmented advancement object
-noAdv :: Augmented Advancement
-noAdv = noAdvT NoTime
 
 -- | Take the head off the future advancement if the time is right.
 iaHead :: SeasonTime -> Character 
