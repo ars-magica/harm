@@ -259,18 +259,31 @@ readingSQstat pt xs = trace ("readingSQstat "++show (stat,show $ protoTrait pt,
           f (Just bk) = readingSQ4 bk
           val = [ ValidationError $ "Book does not cover the topic " ++ show (protoTrait pt) ]
 
+-- | Check a manually entered source quality against the quality of
+-- the book.  A mismatch is reported as a validation error; the
+-- source quality is kept as entered.
+checkSQ :: BookStats -> Augmented Advancement -> Augmented Advancement
+checkSQ b aa = case (sourceQuality ad, quality b) of
+          (Just sq, Just q) | sq /= q -> addValidation [ val sq q ] aa
+          _ -> aa
+    where ad = contractAdvancement aa
+          val sq q = ValidationError
+                   $ "Source quality " ++ showNum sq
+                   ++ " does not match the book quality " ++ showNum q ++ "."
+
 -- | Infer source quality from book stats, unless the user has
--- entered a source quality manually.
+-- entered a source quality manually; a manually entered source
+-- quality is checked against the book by 'checkSQ'.
 readingSQ4 :: BookStats -> Augmented Advancement -> Augmented Advancement 
 readingSQ4 b aa
-    | isJust msrc = aa
+    | isJust msrc = checkSQ b aa
     | otherwise = aa { inferredAdv = f $ inferredAdv aa }
     where msrc = sourceQuality $ contractAdvancement aa
           f x = x { sourceQuality = quality b } 
 
 -- | Infer `ProtoTrait` for learning from book stats.
 readingSQaddPT :: BookStats -> Augmented Advancement -> Augmented Advancement 
-readingSQaddPT bk aa = aa { inferredAdv = ia { changes = pt:changes ia } }
+readingSQaddPT bk aa = checkSQ bk $ aa { inferredAdv = ia { changes = pt:changes ia } }
     where pt = defaultPT { protoTrait = topic bk }
           ia = inferredAdv aa
           

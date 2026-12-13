@@ -217,6 +217,9 @@ futureAdvancement:
   reads:
     book: MagicTheoryL5Q12
   narrative: Studies book found in Jerome's Tower
+  comment: 'This is a test case for the source quality check.  The book is
+    quality 12, so the source quality 14 does not match and must be reported
+    as an error.'
 - season: Spring 1221
   sourceQuality: 14
   reads:

@@ -47,8 +47,10 @@
         + **Error:** Older than 35. Aging roll required.
     + Hieronymus ex Jerbiton (Reading)
         + *Studies book found in Jerome's Tower*
+        + This is a test case for the source quality check.  The book is quality 12, so the source quality 14 does not match and must be reported as an error.
         + Reads *New omnibus after Bonisagus* by Unknown (No Time)
         + Validated: Correctly spent 14 xp.
+        + **Error:** Source quality 14 does not match the book quality 12.
     + Cieran the Fletcher ex Miscellanea (Adventure)
         + *Jerome's Tower - covenant service*
         + Validated: Correctly spent 14 xp.

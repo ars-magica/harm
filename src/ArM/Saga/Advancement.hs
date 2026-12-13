@@ -252,7 +252,9 @@ updateCharMembership _ ch = addCharacterValidation val ch
 -- 1. `addBooks` add book objects to the character for each book key.
 --    A ValidationError is created if the book is not found.
 -- 2. `bookCollision` checks for conflicting use requests
--- 3. **TODO** `bookSQ` checks the source quality, if the book is read
+-- 3. The source quality is inferred from the book, and a manually
+--    entered source quality is checked against the book, by
+--    `readingSQ` in the character step `chgSQ`.
 -- 4. Repeat reading of tractatus is checked by the character step
 --    `chgRepeat`; the `reread` count of the book stats gives the
 --    number of times the text can be read.
