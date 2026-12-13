@@ -1,0 +1,271 @@
+{-# LANGUAGE DeriveGeneric #-}
+-----------------------------------------------------------------------------
+-- |
+-- Module      :  ArM.Covenant.Finances
+-- Copyright   :  (c) Hans Georg Schaathun <hg+gamer@schaathun.net>
+-- License     :  see LICENSE
+--
+-- Maintainer :  hg+gamer@schaathun.net
+--
+-- Description :  The yearly finances of a covenant.
+--
+-- The finances are inferred once a year, in Winter.  Income is
+-- inferred from the income sources among the covenant's
+-- possessions, and expenditure from the covenfolk:  one pound per
+-- point of inhabitants, plus writing materials, weapons and
+-- armour, and laboratories, less the pounds saved by labourers.
+-- The savings of the covenant change by the difference, and the
+-- accounts are recorded as validation messages on the covenant's
+-- Winter advancement.
+--
+-- Not yet implemented:  inflation, craftsmen's cost savings, and
+-- cost savings from magic.
+--
+-----------------------------------------------------------------------------
+module ArM.Covenant.Finances (
+          -- * The yearly covenant finances
+          cvgFinances
+          -- * Covenfolk counted in points of inhabitants
+        , FolkPoints(..)
+        , noFolk
+        , totalInhabitants
+        , servantsTotal
+        , teamstersTotal
+          -- * Expenditure items
+        , weaponsArmourPounds
+        , labourerSaving
+       ) where
+
+import ArM.Types.Harm
+import ArM.Types.Advancement
+import ArM.Saga.Context
+import ArM.Character ( characterType, characterLab )
+import ArM.Trait
+import ArM.Story
+import ArM.Processing ( addCovenantValidation )
+import ArM.Helper
+
+import Data.Char ( toLower )
+import Data.List ( intercalate, isInfixOf, sort )
+import Data.Maybe
+
+-- |
+-- = Covenfolk in points of inhabitants
+--
+-- Magi count five points of inhabitants each, companions three,
+-- grogs and other one-point staff one, and specialists two [Cov].
+
+-- | The covenfolk of a covenant counted in points of inhabitants.
+data FolkPoints = FolkPoints
+     { fpMagi :: Int        -- ^ magi, five points each
+     , fpCompanions :: Int  -- ^ companions, three points each
+     , fpGrogs :: Int       -- ^ grogs and dependents, one point each
+     , fpSpecialists :: Int -- ^ specialists and craftsmen, two points each
+     , fpServants :: Int    -- ^ servants listed, one point each
+     , fpTeamsters :: Int   -- ^ teamsters listed, one point each
+     , fpLabourers :: Int   -- ^ labourers, one point each
+     } deriving ( Eq, Show )
+
+-- | A covenant with no covenfolk at all.
+noFolk :: FolkPoints
+noFolk = FolkPoints 0 0 0 0 0 0 0
+
+-- | The points of inhabitants listed on the covenant's own roster;
+-- servants, teamsters, and labourers are counted separately.
+listedPoints :: FolkPoints -> Int
+listedPoints f = fpMagi f + fpCompanions f + fpGrogs f + fpSpecialists f
+
+-- | The servants of the covenant.  One servant is needed for every
+-- five points of other covenfolk [Cov];  servants listed on the
+-- roster count towards the need.
+servantsTotal :: FolkPoints -> Int
+servantsTotal f = max (fpServants f) (listedPoints f // 5)
+
+-- | The teamsters of the covenant.  One teamster is needed for
+-- every ten points of the other covenfolk, but labourers need less
+-- service and subtract two points each [Cov];  teamsters listed on
+-- the roster count towards the need.
+teamstersTotal :: FolkPoints -> Int
+teamstersTotal f = max (fpTeamsters f)
+       (max 0 (listedPoints f + servantsTotal f - 2*fpLabourers f) // 10)
+
+-- | The total points of inhabitants, including the servants and
+-- teamsters needed to run the covenant [Cov].
+totalInhabitants :: FolkPoints -> Int
+totalInhabitants f = listedPoints f + servantsTotal f
+                         + teamstersTotal f + fpLabourers f
+
+-- |
+-- = Expenditure items
+
+-- | The yearly cost of weapons and armour:  one pound per 320
+-- points [Cov].  A standard outfit for a grog is 32 points.
+weaponsArmourPounds :: Int -> Int
+weaponsArmourPounds n = (32*n) // 320
+
+-- | The pounds saved by labourers, one each [Cov].  The saving is
+-- capped at half the provisions, which are five pounds per ten
+-- points of inhabitants.
+labourerSaving :: Int -> Int -> Int
+labourerSaving n inhab = min n (((5*inhab) // 10) // 2)
+
+-- |
+-- = The finances of a covenant
+
+-- | Infer the yearly finances of a covenant and update its savings.
+-- The accounts are recorded as validation messages on the
+-- covenant's current advancement;  see the module description.
+cvgFinances :: AdvContext -> Covenant -> Covenant
+cvgFinances ctx cov
+   | not tracked = cov
+   | otherwise = updateSavings delta
+               $ addCovenantValidation (financeReport ctx cov) cov
+  where tracked = hasCovenFolk cov || covenantIncome cov > 0
+                  || isJust (savingsPossession cov)
+        delta = covenantIncome cov - covenantExpenditure ctx cov
+
+-- | Does the covenant have any covenfolk recorded?
+hasCovenFolk :: Covenant -> Bool
+hasCovenFolk = not . null . covenFolkID
+
+-- | The total annual income of the covenant, inferred from the
+-- income sources among its possessions.
+covenantIncome :: Covenant -> Int
+covenantIncome = sum . map silverYield . possessions
+
+-- | The names of the income sources of the covenant.
+incomeSources :: Covenant -> [ String ]
+incomeSources cov = [ name p | p <- possessions cov, silverYield p /= 0 ]
+
+-- | The savings of the covenant, the first possession holding
+-- silver.
+savingsPossession :: Covenant -> Maybe Possession
+savingsPossession = listToMaybe . filter ((> 0) . silver) . possessions
+
+-- | Change the savings of the covenant by the given amount.  A
+-- surplus is added to the savings, or recorded as new savings if
+-- the covenant has none;  a deficit that cannot be covered is
+-- reported but not recorded.
+updateSavings :: Int -> Covenant -> Covenant
+updateSavings 0 cov = cov
+updateSavings delta cov
+   | (before, p:after) <- break holdsSilver (possessions cov)
+       = cov { possessions = before ++ p { silver = silver p + delta }:after }
+   | delta > 0
+       = cov { possessions = sort
+                  (defaultPossession { itemName = Just "Savings"
+                                     , silver = delta }:possessions cov) }
+   | otherwise
+       = addCovenantValidation
+           [ ValidationWarning $ "Covenant has no savings to cover a deficit of "
+             ++ show (negate delta) ++ " pounds; the debt is not recorded." ] cov
+  where holdsSilver p = silver p > 0
+
+-- | The yearly expenditure of the covenant, inferred from the
+-- covenfolk and its possessions [Cov].  Buildings, consumables,
+-- provisions, and wages sum to one pound per point of inhabitants.
+covenantExpenditure :: AdvContext -> Covenant -> Int
+covenantExpenditure ctx cov = inhab + writingMaterials
+                                + weaponsArmourPounds weapons + labPounds - saving
+  where folk = covenFolkPoints ctx cov
+        inhab = totalInhabitants folk
+        writingMaterials = length $ literateCovenfolk ctx cov
+        weapons = sum (map count (filter isArmed (possessions cov)))
+        labPounds = length (labs cov)
+                  + length (filter (isJust . characterLab)
+                                   (covenFolkCharacters ctx cov))
+        saving = labourerSaving (fpLabourers folk) inhab
+
+-- | Is the possession a weapon or armour?
+isArmed :: Possession -> Bool
+isArmed p = isWeapon p || isArmour p
+
+-- | The characters of the covenant, looked up in the saga.
+covenFolkCharacters :: AdvContext -> Covenant -> [ Character ]
+covenFolkCharacters ctx cov = filterNothing
+    [ lookupCharacter k ctx | k <- covenFolkID cov ]
+
+-- | The covenfolk of the covenant counted in points of
+-- inhabitants;  characters by type, and staff possessions by kind.
+covenFolkPoints :: AdvContext -> Covenant -> FolkPoints
+covenFolkPoints ctx cov = foldl countStaff (foldl countChar noFolk chars)
+                          (possessions cov)
+  where chars = covenFolkCharacters ctx cov
+        countChar f c = case characterType c of
+            Magus -> f { fpMagi = fpMagi f + 5 }
+            Companion -> f { fpCompanions = fpCompanions f + 3 }
+            Grog -> f { fpGrogs = fpGrogs f + 1 }
+        countStaff f p = case staff p of
+            Just (Specialist _) -> f { fpSpecialists = fpSpecialists f + 2 }
+            Just (CovenGrog _) -> f { fpGrogs = fpGrogs f + count p }
+            Just Labourer -> f { fpLabourers = fpLabourers f + count p }
+            Just Servant -> f { fpServants = fpServants f + count p }
+            Just Teamster -> f { fpTeamsters = fpTeamsters f + count p }
+            _ -> f
+
+-- | The covenfolk who need writing materials:  each magus, and
+-- those who work with books, scribes, bookbinders, and
+-- illuminators [Cov].  Literate covenfolk who do not use letters in
+-- their role are not charged.
+literateCovenfolk :: AdvContext -> Covenant -> [ String ]
+literateCovenfolk ctx cov = map name magi
+                        ++ [ name c | c <- others, isBookTrader (traits c) ]
+                        ++ [ name p | p <- possessions cov
+                             , Just (Specialist ts) <- [ staff p ]
+                             , isBookTrader ts ]
+  where chars = covenFolkCharacters ctx cov
+        magi = filter ((== Magus) . characterType) chars
+        others = filter ((/= Magus) . characterType) chars
+
+-- | Does the trait list include a trade in books?
+isBookTrader :: [ Trait ] -> Bool
+isBookTrader ts = any (isBookTrade . abilityName) (filterTrait ts)
+
+-- | Is the ability a trade in books, scribe, bookbinder, or
+-- illuminator?
+isBookTrade :: String -> Bool
+isBookTrade s = any (`isInfixOf` map toLower s)
+                  [ "scribe", "bookbind", "illuminat" ]
+
+-- | The yearly accounts of the covenant, as validation messages.
+financeReport :: AdvContext -> Covenant -> [ Validation ]
+financeReport ctx cov = filterNothing
+    [ incomeMsg
+    , Just $ Validated $ "Inhabitants: " ++ show inhab ++ " points of covenfolk, "
+        ++ "including " ++ show servants ++ " servants and "
+        ++ show teamsters ++ " teamsters needed to run the covenant."
+    , Just $ Validated $ "Expenditure: " ++ show expenditure ++ " pounds; "
+        ++ show inhab ++ " for inhabitants, " ++ show materials
+        ++ " for writing materials (" ++ intercalate ", " literate ++ "), "
+        ++ show (weaponsArmourPounds weapons) ++ " for weapons and armour, and "
+        ++ show labPounds ++ " for laboratories, less "
+        ++ show saving ++ " saved by labourers."
+    , savingsMsg
+    ]
+  where income = covenantIncome cov
+        sources = incomeSources cov
+        folk = covenFolkPoints ctx cov
+        inhab = totalInhabitants folk
+        servants = servantsTotal folk
+        teamsters = teamstersTotal folk
+        literate = literateCovenfolk ctx cov
+        materials = length literate
+        weapons = sum (map count (filter isArmed (possessions cov)))
+        labPounds = length (labs cov)
+                  + length (filter (isJust . characterLab)
+                                   (covenFolkCharacters ctx cov))
+        saving = labourerSaving (fpLabourers folk) inhab
+        expenditure = inhab + materials
+                        + weaponsArmourPounds weapons + labPounds - saving
+        incomeMsg | income == 0 && null sources = Just $ ValidationWarning
+                      "No income sources; the covenant lives off its savings."
+                  | otherwise = Just $ Validated
+                      $ "Income: " ++ show income ++ " pounds per year from "
+                      ++ intercalate ", " sources ++ "."
+        savingsMsg = case savingsPossession cov of
+            Nothing -> Just $ ValidationWarning
+                "Covenant has no savings; income and expenditure are not recorded."
+            Just p -> Just $ Validated
+                $ "Finances: savings of " ++ show (silver p)
+                ++ " pounds change by " ++ show (income - expenditure)
+                ++ " to " ++ show (silver p + income - expenditure) ++ " pounds."

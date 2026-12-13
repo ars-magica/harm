@@ -4,6 +4,11 @@
         + 
             + Changes
                 + acquired: *Tracks and Trails* by Tessa Tanagh (Summer 1221)
+        + Validation
+            + Validated: Income: 100 pounds per year from Cattle.
+            + Validated: Inhabitants: 25 points of covenfolk, including 4 servants and 2 teamsters needed to run the covenant.
+            + Validated: Expenditure: 26 pounds; 25 for inhabitants, 2 for writing materials (Cieran the Fletcher ex Miscellanea, Hieronymus ex Jerbiton), 1 for weapons and armour, and 1 for laboratories, less 3 saved by labourers.
+            + Validated: Finances: savings of 138 pounds change by 74 to 212 pounds.
     + Tessa Tanagh (Adventure)
         + *Tessa tracks a beast that plagues the covenant's herds.*
         + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
@@ -73,6 +78,11 @@
         + 
             + Changes
                 + acquired: Writing Materials
+        + Validation
+            + Validated: Income: 100 pounds per year from Cattle.
+            + Validated: Inhabitants: 25 points of covenfolk, including 4 servants and 2 teamsters needed to run the covenant.
+            + Validated: Expenditure: 26 pounds; 25 for inhabitants, 2 for writing materials (Cieran the Fletcher ex Miscellanea, Hieronymus ex Jerbiton), 1 for weapons and armour, and 1 for laboratories, less 3 saved by labourers.
+            + Validated: Finances: savings of 64 pounds change by 74 to 138 pounds.
     + Tessa Tanagh (Practice)
         + *The long Winter nights were spent in the alehouse.*
         + Validated: Correctly spent 4 xp.

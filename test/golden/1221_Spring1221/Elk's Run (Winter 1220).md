@@ -47,7 +47,7 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
     + Cattle
         + Income source: 100 mythic pounds per year
     + Savings
-        + 64 mythic pounds
+        + 138 mythic pounds
 + Weapons
     + Longbow
         + Cieran brought this from Wales.

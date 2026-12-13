@@ -32,6 +32,7 @@ import Test.QuickCheck
 
 import Golden ( goldenTests )
 import Test.Aging ( agingTests )
+import Test.Finances ( financeTests )
 import Test.Calendar ( calendarTests )
 import Test.Data ( dataTests )
 import Test.DB ( dbTests, dbPropertyTests )
@@ -58,7 +59,8 @@ main :: IO ()
 main = do
     oks <- mapM runTest
         (concat [ gameRulesTests, calendarTests, hlistTests
-                , dataTests, dbPropertyTests, agingTests ])
+                , dataTests, dbPropertyTests, agingTests
+                , financeTests ])
     dbs <- mapM runIOTest dbTests
     rts <- mapM runIOTest roundTripTests
     goks <- mapM runIOTest goldenTests

@@ -37,6 +37,17 @@ inferences add messages.
   none for the season.  Possessions which are not owned, and
   recipients which are not found, are reported as validation
   errors.
+* The yearly finances of a covenant are inferred each Winter.  The
+  income is inferred from the income sources among the covenant's
+  possessions, and the expenditure from the covenfolk:  one pound
+  per point of inhabitants, with the servants and teamsters needed
+  to run the covenant inferred, one pound per magus and book-trade
+  covenfolk for writing materials, one pound per 320 points of
+  weapons and armour, and one per laboratory, less one pound per
+  labourer capped at half the provisions.  The savings change by
+  the difference, and the accounts are recorded on the covenant's
+  Winter advancement, and thus in the annals;  validation messages
+  of covenant advancements are now shown in the annals.
 * A book created by copying or writing goes to the library of the
   author's covenant by default; the acquisition is inferred from
   the delivery, and the book appears among the covenant's

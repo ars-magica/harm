@@ -94,8 +94,12 @@ instance HOutput CharAug where
        where a = contractAdvancement a'
              bk = fmap (hlist . ("Reads "++) . name ) $ bookRead  a
 instance HOutput CovAug where
-   printH (CovAug c a') = f $ filterNothing [ printH a ]
+   printH (CovAug c a') = f $ filterNothing [ printH a, valH ]
      where a = contractAdvancement a'
+           valH | null vs = Nothing
+                | otherwise = Just $ HList "Validation"
+                           $ filterNothing $ map printH vs
+           vs = validation a'
            f [] = Nothing
            f xs = Just $ HList (name c) xs
 instance HOutput EitherAug where

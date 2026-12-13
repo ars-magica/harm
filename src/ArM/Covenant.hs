@@ -25,8 +25,11 @@ module ArM.Covenant ( CostBP(..)
            , initCovAdvancement
            , cvgCovenFolk
            , cvgStep
+           -- * Finances
+           , module ArM.Covenant.Finances
            ) where
 
 import ArM.Covenant.Covenant
 import ArM.Covenant.CostBP
+import ArM.Covenant.Finances
 import ArM.Covenant.InGame

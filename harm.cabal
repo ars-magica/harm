@@ -197,6 +197,7 @@ common harm-deps
                        , ArM.Markdown.SeasonDisplay
                        , ArM.Markdown.Saga
                        , ArM.Covenant.CostBP
+                       , ArM.Covenant.Finances
                        , ArM.Covenant.InGame
                        , ArM.Covenant.Validation
                        , ArM.Covenant.Covenant
@@ -234,6 +235,7 @@ test-suite harm-test
   main-is:            test/Main.hs
   hs-source-dirs:     ./src, ./test
   other-modules:      Golden
+                     , Test.Finances
                      , Test.Common
                      , Test.GameRules
                      , Test.Calendar

@@ -178,6 +178,7 @@ stepSaga hist saga0 = foldl step (bumpSagaSeason saga0) steps
           steps = [ stepInit                    -- initialise characters
                   , stepCovenFolk               -- initialise covenants and covenfolk
                   , stepMembership              -- update covenant affiliation
+                  , stepFinances                -- covenant finances, inferred each Winter
                   , stepBook                    -- look up books and check for conflict
                   , charMap chgSQ               -- infer SQ on individual characters
                   , charMap chgRepeat           -- check for repeated reading of tractatus
@@ -462,3 +463,12 @@ addAcquiredChange :: Possession
                   -> Augmented CovAdvancement -> Augmented CovAdvancement
 addAcquiredChange item a = a { inferredAdv = (inferredAdv a)
                               { acquired = item:acquired (inferredAdv a) } }
+
+-- | Infer the yearly finances of every covenant, in Winter.  The
+-- income is inferred from the income sources among its possessions,
+-- the expenditure from the covenfolk, and the savings change by the
+-- difference;  see 'ArM.Covenant.Finances'.
+stepFinances :: AdvContext -> Saga -> Saga
+stepFinances ctx st
+   | isWinter (acSeason ctx) = covenMap cvgFinances ctx st
+   | otherwise = st
