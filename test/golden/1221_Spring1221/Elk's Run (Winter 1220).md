@@ -66,9 +66,15 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
     + Creo vis: 1 pawns
         + *Bright read gems with 1p vis each.*
         + 5 pieces
+    + Aquam vis
+        + Aquam vis: 2 pawns
+    + Herbam vis
+        + Herbam vis: 3 pawns
 + Vis sources
     + The flowers of vis
         + Vis source: 3 pawns Herbam per year (harvest in Summer)
+    + The seasonal spring
+        + Vis source: 2 pawns Aquam per year
 + Arcane Connections
     + The pine tree copse in the Pennines
         + Darius collected this when he first met Lise.

@@ -45,6 +45,12 @@ design:
          there is always three large specimens, each bearing one pawn of Herbam vis.
          The vis dissipates when they flowers decay, but can be transferred to another
          vessel in the lab in the usual way.
+    - name: The seasonal spring
+      art: Aquam
+      yield: 2
+      narrative: A spring above the covenant never freezes.  On the eve of each
+         new year, two drops of water from its basin hold one pawn of Aquam
+         vis each, and the vis dissipates with the morning.
     - a chest of ancient gold coins
     - art: Creo
       count: 5

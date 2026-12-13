@@ -22,6 +22,8 @@ import Test.QuickCheck
 
 import ArM.Helper ( (//) )
 import ArM.Covenant.Finances
+import ArM.Trait
+import ArM.Story ( Season(..) )
 
 -- | The covenfolk of a covenant, in points of inhabitants [Cov]:
 -- five per magus, three per companion, two per specialist or
@@ -99,6 +101,75 @@ prop_labourerSaving = conjoin
 prop_noFolk :: Property
 prop_noFolk = totalInhabitants noFolk === 0
 
+-- |
+-- = The vis economy
+
+-- | A vis stock of loose vis, one pawn per item.
+looseVis :: Int -> Possession
+looseVis n = (defaultPossession { itemName = Just "Herbam vis"
+                                , itemArt = Just "Herbam"
+                                , pawns = 1 }) { itemCount = n }
+
+-- | A vis stock of vis held in a single item.
+heldVis :: Int -> Possession
+heldVis n = defaultPossession { itemName = Just "Herbam vis"
+                              , itemArt = Just "Herbam"
+                              , pawns = n }
+
+-- | Vis added to a stock held in a single multi-pawn item adds to
+-- the pawns of the item.
+prop_addHeldVis :: Property
+prop_addHeldVis = forAll (choose (2, 20)) $ \n ->
+    addVisPawns 3 (heldVis n) === Just (heldVis (n + 3))
+
+-- | Vis added to a stock of loose vis adds to the count.
+prop_addLooseVis :: Property
+prop_addLooseVis = forAll (choose (2, 20)) $ \n ->
+    addVisPawns 3 (looseVis n) === Just (looseVis (n + 3))
+
+-- | Vis cannot be added to a stock of several multi-pawn items;
+-- it is recorded as a stock of its own instead.
+prop_addBulkyVis :: Property
+prop_addBulkyVis = addVisPawns 3 bulk === Nothing
+  where bulk = (heldVis 2) { itemCount = 3 }
+
+-- | Adding vis never changes the total:  pawns times count.
+prop_visConserved :: Property
+prop_visConserved = forAll (choose (0, 20)) $ \n ->
+    forAll (choose (1, 10)) $ \p ->
+    forAll (choose (1, 10)) $ \c -> visConserved n p c
+
+visConserved :: Int -> Int -> Int -> Property
+visConserved n p c = counterexample (show (n, p, c)) $ case addVisPawns n v of
+    Just v' -> pawns v' * itemCount v' === p * c + n
+    Nothing -> property (c /= 1 && p /= 1)
+  where v = (heldVis p) { itemCount = c }
+
+-- | A harvest without a stock of the same art records a new stock
+-- of the art, and leaves other vis alone.
+prop_newVisStock :: Property
+prop_newVisStock = addVisStock "Herbam" 3 [aquamVis]
+    === [ aquamVis, heldVis 3 ]
+  where aquamVis = defaultPossession
+                     { itemName = Just "Aquam vis"
+                     , itemArt = Just "Aquam", pawns = 1 }
+
+-- | A harvest merges into the stock of the same art, and leaves
+-- other possessions alone.
+prop_mergeVisStock :: Property
+prop_mergeVisStock = addVisStock "Herbam" 3 ps === heldVis 6:rest
+  where ps = heldVis 3:rest
+        rest = [ looseVis 2 ]
+
+-- | A vis source is harvested in its season, Winter by default.
+prop_harvestSeason :: Property
+prop_harvestSeason = conjoin
+    [ harvestSeason src === Summer
+    , harvestSeason src' === Winter
+    , harvestSeason defaultPossession === Winter ]
+  where src = defaultPossession { visYield = 3, visTime = Just Summer }
+        src' = defaultPossession { visYield = 3 }
+
 financeTests :: [ ( String, Property ) ]
 financeTests =
     [ ( "Vernus base covenant has 77 points of inhabitants", prop_vernus_base )
@@ -111,4 +182,11 @@ financeTests =
     , ( "Weapons and armour cost one pound per 320 points", prop_weaponsArmour )
     , ( "Labourer savings are capped by the provisions", prop_labourerSaving )
     , ( "A covenant without covenfolk has no inhabitants", prop_noFolk )
+    , ( "Vis added to a single item adds to the pawns", prop_addHeldVis )
+    , ( "Vis added to loose vis adds to the count", prop_addLooseVis )
+    , ( "Vis cannot be added to a stock of multi-pawn items", prop_addBulkyVis )
+    , ( "Adding vis conserves the total pawns", prop_visConserved )
+    , ( "A harvest without a stock records a new stock", prop_newVisStock )
+    , ( "A harvest merges into the stock of the same art", prop_mergeVisStock )
+    , ( "Vis sources are harvested in season, Winter by default", prop_harvestSeason )
     ]

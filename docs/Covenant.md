@@ -36,6 +36,18 @@ tags:
     + [ ] low maintenance covenfolk
     + [ ] inflation, craftsmen's cost savings, cost savings from magic
 
++ [x] Vis economy
+    + [x] Vis stocks:  possessions with `pawns` of vis per item and
+      `count` items of the same Art.
+    + [x] Vis sources:  possessions with `yield` pawns per year and
+      an art.
+    + [x] Automatic harvest:  each year, in the `harvest` season of
+      the source, Winter by default, the yield is added to the
+      covenant's vis stock of the same Art, a new stock being
+      recorded if there is none.  Loose vis, one pawn per item, is
+      added to the count of the stock, and vis held in a single
+      multi-pawn item to the pawns of the item.
+    + [ ] Pay vis to members
 + [ ] Covenant members
 	+ [ ] Link by name or ID.
 	+ [ ] Validation: check that the character is in game

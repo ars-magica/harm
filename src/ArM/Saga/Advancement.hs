@@ -179,6 +179,7 @@ stepSaga hist saga0 = foldl step (bumpSagaSeason saga0) steps
                   , stepCovenFolk               -- initialise covenants and covenfolk
                   , stepMembership              -- update covenant affiliation
                   , stepFinances                -- covenant finances, inferred each Winter
+                  , stepVisHarvest              -- harvest vis from the sources in season
                   , stepBook                    -- look up books and check for conflict
                   , charMap chgSQ               -- infer SQ on individual characters
                   , charMap chgRepeat           -- check for repeated reading of tractatus
@@ -472,3 +473,12 @@ stepFinances :: AdvContext -> Saga -> Saga
 stepFinances ctx st
    | isWinter (acSeason ctx) = covenMap cvgFinances ctx st
    | otherwise = st
+
+-- | Harvest the vis of every covenant's vis sources in the season
+-- of harvest, adding the yield to the covenant's vis stock of the
+-- same Art;  see 'ArM.Covenant.Finances'.
+stepVisHarvest :: AdvContext -> Saga -> Saga
+stepVisHarvest ctx = covenMap f ctx
+  where f ctx' = cvgVisHarvest (theSeason (acSeason ctx'))
+        theSeason (SeasonTime s _) = s
+        theSeason _ = NoSeason

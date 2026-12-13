@@ -18,13 +18,22 @@
 -- accounts are recorded as validation messages on the covenant's
 -- Winter advancement.
 --
--- Not yet implemented:  inflation, craftsmen's cost savings, and
--- cost savings from magic.
+-- The vis economy runs alongside:  the yield of every vis source
+-- is harvested in its harvest season, Winter by default, and
+-- added to the covenant's vis stock of the same Art.
+--
+-- Not yet implemented:  inflation, craftsmen's cost savings, cost
+-- savings from magic, and vis paid out to members.
 --
 -----------------------------------------------------------------------------
 module ArM.Covenant.Finances (
           -- * The yearly covenant finances
           cvgFinances
+          -- * The vis economy
+        , cvgVisHarvest
+        , addVisStock
+        , addVisPawns
+        , harvestSeason
           -- * Covenfolk counted in points of inhabitants
         , FolkPoints(..)
         , noFolk
@@ -46,7 +55,7 @@ import ArM.Processing ( addCovenantValidation )
 import ArM.Helper
 
 import Data.Char ( toLower )
-import Data.List ( intercalate, isInfixOf, sort )
+import Data.List ( insert, intercalate, isInfixOf, sort )
 import Data.Maybe
 
 -- |
@@ -269,3 +278,69 @@ financeReport ctx cov = filterNothing
                 $ "Finances: savings of " ++ show (silver p)
                 ++ " pounds change by " ++ show (income - expenditure)
                 ++ " to " ++ show (silver p + income - expenditure) ++ " pounds."
+
+-- |
+-- = The vis economy
+--
+-- Vis sources are possessions yielding a number of pawns of vis
+-- per year, harvested in a given season.  Vis stocks are
+-- possessions holding pawns of vis, one possession per Art.
+
+-- | The season in which a vis source is harvested:  the `harvest`
+-- option of the source, Winter, the season of the yearly
+-- accounts, by default.
+harvestSeason :: Possession -> Season
+harvestSeason = fromMaybe Winter . visTime
+
+-- | Harvest the vis of a covenant's vis sources in the given
+-- season and add it to the vis stock.  The harvest of each source
+-- is recorded as a validation message on the covenant's current
+-- advancement;  sources without an art, or without a positive
+-- yield, are reported as warnings.
+cvgVisHarvest :: Season -> Covenant -> Covenant
+cvgVisHarvest s cov0 = foldl harvest cov0 sources
+  where sources = filter ((== s) . harvestSeason)
+                     (filter isVisSrc (possessions cov0))
+        harvest cov src = case visArt src of
+            Nothing -> addCovenantValidation
+                [ ValidationWarning $ "Vis source " ++ name src
+                  ++ " has no art; no vis harvested." ] cov
+            Just a | n > 0 -> record a n src cov
+                   | otherwise -> addCovenantValidation
+                [ ValidationWarning $ "Vis source " ++ name src
+                  ++ " yields no vis." ] cov
+              where n = visYield src
+        record a n src cov = addCovenantValidation
+            [ Validated $ "Harvested " ++ show n ++ " pawns of " ++ a
+              ++ " vis from " ++ name src ++ "." ]
+            $ cov { possessions = addVisStock a n (possessions cov) }
+
+-- | Add n pawns of vis of the given Art to the vis stock among
+-- the possessions.  The stock of the same Art is increased if
+-- there is one, and otherwise the vis is recorded as a new
+-- stock, named for its Art.
+addVisStock :: String -> Int -> [ Possession ] -> [ Possession ]
+addVisStock a n ps = case break isStock ps of
+    (before, p:after) -> maybe (insert (newVis a n) (before ++ p:after))
+                              (\p' -> before ++ p':after)
+                              (addVisPawns n p)
+    (before, []) -> insert (newVis a n) before
+  where isStock p = isVis p && visArt p == Just a
+
+-- | Add n pawns of vis to a vis stock.  Loose vis, one pawn per
+-- item, is added to the count;  vis held in a single multi-pawn
+-- item is added to the pawns of the item;  vis that cannot be
+-- added to a stock of several multi-pawn items gives Nothing, and
+-- is recorded as a stock of its own.
+addVisPawns :: Int -> Possession -> Maybe Possession
+addVisPawns n p
+    | pawns p == 1 = Just p { itemCount = count p + n }
+    | count p == 1 = Just p { pawns = pawns p + n }
+    | otherwise = Nothing
+
+-- | A new vis stock of n pawns of the given Art, held in a single
+-- item named for the Art.
+newVis :: String -> Int -> Possession
+newVis a n = defaultPossession { itemName = Just (a ++ " vis")
+                               , itemArt = Just a
+                               , pawns = n }

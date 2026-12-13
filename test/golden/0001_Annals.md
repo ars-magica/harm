@@ -5,6 +5,7 @@
             + Changes
                 + acquired: *Tracks and Trails* by Tessa Tanagh (Summer 1221)
         + Validation
+            + Validated: Harvested 2 pawns of Aquam vis from The seasonal spring.
             + Validated: Income: 100 pounds per year from Cattle.
             + Validated: Inhabitants: 25 points of covenfolk, including 4 servants and 2 teamsters needed to run the covenant.
             + Validated: Expenditure: 26 pounds; 25 for inhabitants, 2 for writing materials (Cieran the Fletcher ex Miscellanea, Hieronymus ex Jerbiton), 1 for weapons and armour, and 1 for laboratories, less 3 saved by labourers.
@@ -43,6 +44,9 @@
         + Reads *Musings from the Edge of Twilight* by Serafinus of Criamon (No Time)
         + Validated: Correctly spent 12 xp.
 + ## Summer 1221
+    + Elk's Run
+        + Validation
+            + Validated: Harvested 3 pawns of Herbam vis from The flowers of vis.
     + Tessa Tanagh (Authoring (Exposure))
         + *Tessa writes down her knowledge of the hunt.*
         + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.  The keep option leaves the book with Tessa instead of the covenant library; she gives it to Elk's Run in Winter 1221.
@@ -79,6 +83,7 @@
             + Changes
                 + acquired: Writing Materials
         + Validation
+            + Validated: Harvested 2 pawns of Aquam vis from The seasonal spring.
             + Validated: Income: 100 pounds per year from Cattle.
             + Validated: Inhabitants: 25 points of covenfolk, including 4 servants and 2 teamsters needed to run the covenant.
             + Validated: Expenditure: 26 pounds; 25 for inhabitants, 2 for writing materials (Cieran the Fletcher ex Miscellanea, Hieronymus ex Jerbiton), 1 for weapons and armour, and 1 for laboratories, less 3 saved by labourers.
@@ -118,6 +123,8 @@
             + Changes
                 + joining: Character: Tessa, Character: Eogan mac Eogan
                 + acquired: The Folio of 1109
+        + Validation
+            + Validated: Harvested 3 pawns of Herbam vis from The flowers of vis.
     + Tessa Tanagh (Adventure)
         + Validated: Correctly spent 10 xp.
     + Hieronymus ex Jerbiton (Reading)

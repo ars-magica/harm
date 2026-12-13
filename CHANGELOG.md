@@ -37,6 +37,16 @@ inferences add messages.
   none for the season.  Possessions which are not owned, and
   recipients which are not found, are reported as validation
   errors.
+* The vis of a covenant's vis sources is harvested and added to
+  the vis stock.  Each source is harvested once a year, in the
+  season given by its `harvest` option, Winter by default;  the
+  yield is added to the covenant's vis stock of the same Art, and
+  recorded as a new stock when the covenant holds none.  Loose
+  vis, one pawn per item, is added to the count of the stock, and
+  vis held in a single multi-pawn item to the pawns of the item.
+  The harvest is recorded on the covenant's advancement, and thus
+  in the annals.  Sources without an art, or without a positive
+  yield, are reported as warnings.
 * The yearly finances of a covenant are inferred each Winter.  The
   income is inferred from the income sources among the covenant's
   possessions, and the expenditure from the covenfolk:  one pound
