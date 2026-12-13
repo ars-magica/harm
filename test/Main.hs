@@ -19,6 +19,7 @@
 --  * "Test.Data"        -- the data support modules
 --  * "Test.DB"          -- the database loader and book references
 --  * "Test.RoundTrip"   -- YAML serialisation of the data model
+--  * "Test.Aging"       -- the aging table and age bookkeeping
 --  * "Golden"           -- golden file tests for the full pipeline
 --
 -- The suite is run with @cabal test@.
@@ -30,6 +31,7 @@ import System.Exit (exitFailure, exitSuccess)
 import Test.QuickCheck
 
 import Golden ( goldenTests )
+import Test.Aging ( agingTests )
 import Test.Calendar ( calendarTests )
 import Test.Data ( dataTests )
 import Test.DB ( dbTests, dbPropertyTests )
@@ -56,7 +58,7 @@ main :: IO ()
 main = do
     oks <- mapM runTest
         (concat [ gameRulesTests, calendarTests, hlistTests
-                , dataTests, dbPropertyTests ])
+                , dataTests, dbPropertyTests, agingTests ])
     dbs <- mapM runIOTest dbTests
     rts <- mapM runIOTest roundTripTests
     goks <- mapM runIOTest goldenTests

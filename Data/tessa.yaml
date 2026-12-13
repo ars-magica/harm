@@ -82,6 +82,9 @@ futureAdvancement:
 - season: Winter 1221
   mode: Adventure
   changes:
+  - aging:
+      characteristic: Str
+      die: 7
   - ability: Hunt
     xp: 5
   - ability: Awareness
@@ -91,7 +94,9 @@ futureAdvancement:
   narrative: Tessa tracks a beast that plagues the covenant's herds.
   comment: 'This is a test case for inferring the adventure SQ from the
     covenant.  Elk''s Run defines Adventure SQ 15 in its data block, and no
-    source quality is given here.'
+    source quality is given here.  The aging roll of 7 with bonus 4 gives
+    a total of 11 on the aging table, for one aging point in a
+    characteristic chosen by the player.'
 pregameAdvancement:
 - changes:
   - cost: 1
@@ -153,6 +158,12 @@ pregameAdvancement:
 - mode: Later Life
   years: 32
   changes:
+  - aging:
+      comment: The later life passes the age limit of 35, so an aging roll
+        is due for every year past it.
+      rolls:
+      - die: 3
+      - die: 10
   - ability: Animal Handling
     spec: Dogs
     xp: 50

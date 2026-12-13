@@ -291,7 +291,7 @@ instance Ord ProtoTrait where
      compare x y = compare (traitKey x) (traitKey y)
 
 showAging :: ProtoTrait -> String
-showAging p | Nothing == aging p = ""
+showAging p | Nothing == agingPts p = ""
             | otherwise = " (" ++ (ishow $ agingPts p) ++ " aging points)"
     where ishow Nothing = "-"
           ishow (Just x) = show x

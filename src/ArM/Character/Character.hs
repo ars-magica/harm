@@ -26,6 +26,7 @@ module ArM.Character.Character (
                           -- * Aging
                           , charAgingBonusList
                           , charAgingBonus
+                          , charAgingBonusAt
                           -- * Convenience Functions
                           , module ArM.Character.CharacterSheet
                           ) where
@@ -40,8 +41,19 @@ import ArM.Helper
 import ArM.Types.Harm
 
 charAgingBonus :: Character -> Int
-charAgingBonus c = ag - sum ( map snd (charAgingBonusList c) )
-    where ag = age c // 10
+charAgingBonus c = charAgingBonusAt c (age c)
+
+-- | The character's aging roll bonus at a given age [ArM]:
+-- the age divided by ten, rounding up, less the modifiers from
+-- the Longevity Ritual, personal bonuses, living conditions, and
+-- the health of the laboratory.
+--
+-- The bonus is the modifier added to the stress die of an aging
+-- roll;  the age is given as an argument so that the bonus can be
+-- computed for a hypothetical age, e.g. when aging rolls are made
+-- for each of several years covered by one advancement.
+charAgingBonusAt :: Character -> Int -> Int
+charAgingBonusAt c a = a // 10 - sum ( map snd (charAgingBonusList c) )
 
 charAgingBonusList :: Character -> [ (String,Int) ]
 charAgingBonusList c = [ ( "Longevity Ritual", af longevityRitual )

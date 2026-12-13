@@ -2,10 +2,10 @@
 + ## Winter 1221
     + Tessa Tanagh (Adventure)
         + *Tessa tracks a beast that plagues the covenant's herds.*
-        + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.
+        + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.
         + Validated: Correctly spent 15 xp.
         + Validated: Adventure SQ 15 from Elk's Run.
-        + **Error:** Older than 35. Aging roll required.
+        + Validated: Aging roll 11 (7) at age 39.
     + Hieronymus ex Jerbiton (Reading)
         + *Returns to Maine's Mentem tractatus.*
         + The volume counts as two tractatus, so the second reading is valid.
@@ -61,7 +61,7 @@
     + Tessa Tanagh (Practice)
         + *The long Winter nights were spent in the alehouse.*
         + Validated: Correctly spent 4 xp.
-        + **Error:** Older than 35. Aging roll required.
+        + Validated: Aging roll 9 (5) at age 38.
     + Hieronymus ex Jerbiton (Reading)
         + *Studies book found in Jerome's Tower*
         + This is a test case for the source quality check.  The book is quality 12, so the source quality 14 does not match and must be reported as an error.

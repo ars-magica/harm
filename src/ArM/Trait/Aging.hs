@@ -18,13 +18,23 @@
 --
 -----------------------------------------------------------------------------
 module ArM.Trait.Aging ( Age(..)
-                       , Aging, addYears
+                       , Aging
+                       , AgingRoll(..)
+                       , AgingOutcome(..)
+                       , noAgingOutcome
+                       , agingTable
+                       , addYears
+                       , deltaYounger
+                       , agingRollDie
+                       , agingRoll
+                       , agingRolls
+                       , agingCharacteristic
+                       , longevity
                        , advanceAge
                        , toAge
                        , agingLimit
                        , agingBonus
                        , defaultAging
-                       , agingRoll
                        ) where
 
 import Data.List ( intercalate )
@@ -73,6 +83,8 @@ defaultAging = Aging
     , longevity      = Nothing
     , agingBonus     = Nothing
     , agingComment   = []
+    , agingRolls     = []
+    , agingCharacteristic = Nothing
     }
 -- | The `Aging` is a `ProtoTrait` representing changes to the
 -- `Age` trait.
@@ -86,7 +98,43 @@ data Aging = Aging
     , agingLimit     :: Maybe Int    -- ^ age when aging rolls are required
     , agingBonus     :: Maybe Int    -- ^ Bonus to aging rolls (excluding LR)
     , agingComment   :: [ String ]   -- ^ freeform comment
+    , agingRolls     :: [ AgingRoll ] -- ^ aging rolls for multi-year advancements
+    , agingCharacteristic :: Maybe String
+        -- ^ characteristic chosen for aging points from a single roll
     } deriving (Ord,Eq,Generic)
+
+-- | A single aging roll [ArM].  The result of the stress die is
+-- given as 'rollDie';  the total of the roll is inferred from the
+-- die and the character's aging roll bonus, but can be given
+-- directly as 'rollTotal'.  For results of 10 to 12 on the aging
+-- table, the player chooses the characteristic that takes the
+-- aging point;  the choice is given as 'rollCharacteristic'.
+data AgingRoll = AgingRoll
+    { rollDie            :: Maybe Int    -- ^ result of the stress die
+    , rollTotal          :: Maybe Int    -- ^ total of the aging roll
+    , rollCharacteristic :: Maybe String -- ^ chosen characteristic
+    } deriving (Ord,Eq,Generic)
+instance ToJSON AgingRoll where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ pairIf (isJust (rollDie x)) "die" (rollDie x)
+        , pairIf (isJust (rollTotal x)) "roll" (rollTotal x)
+        , pairIf (isJust (rollCharacteristic x)) "characteristic" (rollCharacteristic x)
+        ]
+instance FromJSON AgingRoll where
+    parseJSON = withObject "AgingRoll" $ \v -> AgingRoll
+        <$> v .:? "die"
+        <*> v .:? "roll"
+        <*> v .:? "characteristic"
+
+instance Show AgingRoll where
+    show x = t ++ f (rollCharacteristic x)
+      where t = case (rollTotal x, rollDie x) of
+                  (Just r, Just d)  -> "Rolled " ++ show r ++ " (" ++ show d ++ ")"
+                  (Just r, Nothing) -> "Rolled " ++ show r
+                  (Nothing, Just d) -> "Die " ++ show d
+                  (Nothing, Nothing) -> "No roll"
+            f Nothing = ""
+            f (Just c) = " in " ++ c
 instance ToJSON Aging where
     toJSON x = objectOmittingNull . catMaybes $
         [ pairIf (addYears x /= 0) "years" (addYears x)
@@ -96,6 +144,8 @@ instance ToJSON Aging where
         , Just ("longevity" .= longevity x)
         , Just ("ageLimit" .= agingLimit x)
         , Just ("agingRollBonus" .= agingBonus x)
+        , pairIf (not (null (agingRolls x))) "rolls" (agingRolls x)
+        , pairIf (isJust (agingCharacteristic x)) "characteristic" (agingCharacteristic x)
         , pairIf (not (null (agingComment x))) "comment" (agingComment x)
         ]
 instance FromJSON Aging where
@@ -108,10 +158,12 @@ instance FromJSON Aging where
         <*> v .:? "ageLimit"  
         <*> v .:? "agingRollBonus"  
         <*> v `parseCollapsedList` "comment"  
+        <*> v .:? "rolls" .!= []
+        <*> v .:? "characteristic"
 
 instance Show Aging where
     show x = "Aging " ++ y ++ lr ++ roll ++ lim ++ b 
-       ++ f (agingComment x)
+       ++ rrs ++ f (agingComment x)
        where y | 0 == yr = ""
                | otherwise = show yr ++ " years; apparent " 
                     ++ show (yr-del) ++ " years."
@@ -123,11 +175,60 @@ instance Show Aging where
                  | otherwise = ""
              b | Just v <- agingBonus x = "(bonus " ++ show v ++ ") "
                 | otherwise = ""
-             roll | Just v <- agingRoll x = "Rolled " ++ show v ++ " ("
-                           ++ show (fromMaybe (-1) $ agingRollDie x) ++ ") "
+             roll | Just v <- agingRoll x = " Rolled " ++ show v ++ " ("
+                           ++ show (fromMaybe (-1) $ agingRollDie x) ++ ")"
+                           ++ fc (agingCharacteristic x) ++ " "
+                  | Just d <- agingRollDie x
+                      = " Die " ++ show d ++ fc (agingCharacteristic x) ++ " "
                   | otherwise = " No roll. "
+             fc Nothing = ""
+             fc (Just c) = " in " ++ c
              f [] = ""
              f xs = " [" ++ intercalate ", " xs ++ "]"
+             rrs | null (agingRolls x) = ""
+                 | otherwise = " Rolls: "
+                     ++ intercalate ", " (map show (agingRolls x)) ++ "."
+
+-- |
+-- = The Aging Table
+
+-- | The effect of an aging roll on the aging table [ArM].  Aging
+-- points are given per characteristic;  a crisis calls for the
+-- Decrepitude and Crisis rules to be applied by hand.
+data AgingOutcome = AgingOutcome
+    { agingApparent   :: Int                -- ^ years the apparent age falls behind
+    , agingPointList  :: [ (String, Int) ]  -- ^ aging points per characteristic
+    , agingCrisis     :: Bool               -- ^ does the roll cause a crisis
+    } deriving (Ord,Eq,Show)
+
+-- | An aging roll with no effect beyond the passing of a year.
+noAgingOutcome :: AgingOutcome
+noAgingOutcome = AgingOutcome 0 [] False
+
+-- | The aging table [ArM]:  the effect of the total of an aging
+-- roll.  A total of 2 or less means no apparent aging;  3 or more
+-- that the apparent age increases by a year.  Results of 10 to 12
+-- give one aging point in a characteristic chosen by the player,
+-- and are resolved by the caller;  the named characteristics are
+-- those of the remaining rows of the table.  Totals of 13 and 22
+-- or more are crises.
+agingTable :: Int           -- ^ total of the aging roll
+           -> AgingOutcome
+agingTable r
+   | r <= 2  = AgingOutcome 1 [] False
+   | r <= 9  = noAgingOutcome
+   | r <= 12 = noAgingOutcome
+   | r == 13 = AgingOutcome 0 [] True
+   | r == 14 = pt "Qik"
+   | r == 15 = pt "Sta"
+   | r == 16 = pt "Per"
+   | r == 17 = pt "Pre"
+   | r == 18 = AgingOutcome 0 [ ("Str",1), ("Sta",1) ] False
+   | r == 19 = AgingOutcome 0 [ ("Dex",1), ("Qik",1) ] False
+   | r == 20 = AgingOutcome 0 [ ("Com",1), ("Pre",1) ] False
+   | r == 21 = AgingOutcome 0 [ ("Int",1), ("Per",1) ] False
+   | otherwise = AgingOutcome 0 [] True
+   where pt c = AgingOutcome 0 [ (c,1) ] False
 
 advanceAge :: Aging -> Age -> Age
 advanceAge ag x = trace "[advanceAge]"

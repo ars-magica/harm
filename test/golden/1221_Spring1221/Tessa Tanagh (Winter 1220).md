@@ -34,11 +34,12 @@ Size
 
 ## Character Sheet Spring 1221
 
-+ **Age:** 37 years (apparent age 37) Aging Bonus: +4 (Longevity Ritual 0, Personal Bonus 0, Living Conditions 0, Lab Health Bonus 0)
++ **Age:** 38 years (apparent age 38) Aging Bonus: +4 (Longevity Ritual 0, Personal Bonus 0, Living Conditions 0, Lab Health Bonus 0)
 
 + **Confidence**: 0 (0)
 
-+ **Characteristics:** Int 0, Per +2, Pre 0, Com -2, Str -1, Sta +1, Dex +5, Qik +1
++ **Decrepitude**: 0 (1)
++ **Characteristics:** Int 0, Per +2, Pre 0, Com -2, Str -1, Sta +1, Dex +5, Qik +1 (1 aging points)
 + **Personality Traits:** Curious 3, Helpful 1
 + **Virtues and Flaws:** Great Characteristic [Dex] (1x2), Overconfident (-1), Small Frame (-1), Social handicap [Easily stressed and evasive in social contact] (-1), Warrior (1)
 + **Abilities:**
@@ -84,10 +85,10 @@ Size
     + *The long Winter nights were spent in the alehouse.*
     + Changing traits
         + Ability: Carouse 4xp; 
-        + Aging  No roll. 
+        + Aging 1 years; apparent 1 years. Rolled 9 (5) 
     + Validation
         + Validated: Correctly spent 4 xp.
-        + **Error:** Older than 35. Aging roll required.
+        + Validated: Aging roll 9 (5) at age 38.
 + Autumn 1220 (2xp) Work (Exposure)
     + *Tessa was foraging and hunting to prepare for Winter.*
     + Changing traits
@@ -125,8 +126,9 @@ Size
         + Ability: Folk ken 2xp; 
 + Winter 1221 Adventure
     + *Tessa tracks a beast that plagues the covenant's herds.*
-    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.
+    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.
     + 
+        + Aging  Die 7 in Str 
         + Ability: Hunt 5xp; 
         + Ability: Awareness 5xp; 
         + Ability: Survival 5xp; 

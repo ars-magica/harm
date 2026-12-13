@@ -54,13 +54,22 @@ module ArM.Trait (
          -- * Aging
          , Age(..)
          , Aging
+         , AgingRoll(..)
+         , AgingOutcome(..)
+         , noAgingOutcome
+         , agingTable
          , advanceAge
          , toAge
          , agingLimit
          , agingBonus
          , defaultAging
          , addYears
+         , deltaYounger
+         , agingRollDie
          , agingRoll
+         , agingRolls
+         , agingCharacteristic
+         , longevity
 
          -- * TraitKey
          , TraitKey(..)

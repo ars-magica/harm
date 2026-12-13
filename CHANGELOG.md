@@ -30,6 +30,18 @@ inferences add messages.
 * Fixed a serious pipeline bug: the advancement of an idle character
   was re-applied every season, inflating xp and aging and repeating
   validation messages.
+* Aging works for both pre-game and in-game advancement.  The aging
+  change now carries the years of the advancement, so a character
+  ages even when the change only records the roll, and the roll
+  total is computed from the die and the character's aging bonus.
+  Each year past the age limit calls for a roll, and multi-year
+  pre-game advancements take a list of rolls, one per year.  The
+  aging table is applied: apparent age falls behind on low rolls,
+  aging points are placed on the characteristics named by the table
+  or, on results of 10 to 12, chosen by the player, and the matching
+  Decrepitude points are inferred.  A crisis is reported as a
+  warning and spends the Longevity Ritual, which also gives one
+  warping point per year.
 
 ### Robustness
 
@@ -48,6 +60,11 @@ inferences add messages.
   central book catalogue, and parse errors report file name and line
   number.
 * Output files are written with explicit LF newlines.
+* The data model can be written back to YAML through
+  `ArM.IO.YAML`, for interactive applications.  The `ToJSON`
+  instances are rewritten to mirror the input parsers, writing the
+  keys as they are read and omitting optional and default fields,
+  and the output is readable block style YAML.
 * The generated pages form a self-contained Jupyter Book project
   with a generated `myst.yml`.
 
@@ -66,7 +83,13 @@ inferences add messages.
 
 * Golden file regression tests cover the markdown output of the demo
   saga; the demo data includes test cases for the new validations
-  and inferences.
+  and inferences, and the golden set includes the sheets of the
+  aging test character.
+* Aging has its own test module, covering the aging table row by
+  row, the age bookkeeping, the aging inference, and the
+  serialisation of aging objects.
+* Round trip tests decode every input file of the demo saga,
+  serialise it, and decode it again.
 * The test suite is split into per-area modules and includes
   QuickCheck properties; tests run in the release workflow.
 

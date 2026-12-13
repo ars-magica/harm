@@ -19,61 +19,25 @@ import ArM.Character.Character
 import ArM.Types.Harm
 import ArM.Types.Advancement
 import ArM.Trait
-import ArM.Story
-
-import ArM.Debug.Trace
 
 import Data.Maybe
-import Data.List
 
--- | Handle aging and some warping for Winter advancements.
--- Non-winter advancements are left unmodified.
+-- | Add the warping caused by the Longevity Ritual for each year
+-- the advancement covers [ArM].  A Longevity Ritual is a
+-- continuous mystical effect and gives one warping point per
+-- year.  Advancements covering no years, like the ordinary
+-- in-game seasons, are left unmodified.
 winterEvents :: Character             -- ^ Current Character State
              -> Augmented Advancement -- ^ Advancement 
              -> Augmented Advancement -- ^ modified Advancement
-winterEvents c = addWarping c . ageValidation c
-
-ageValidation :: Character             -- ^ Current Character State
-             -> Augmented Advancement -- ^ Advancement 
-             -> Augmented Advancement -- ^ modified Advancement
-ageValidation c a 
-    | years ad > 0 = addVal a
-    | otherwise = a
-    where ageOb = ageObject c
-          y = age c
-          ad = contractAdvancement a
-          -- check for aging roll is made if required
-          pt = find ( (AgeKey ==) . traitKey ) $ changes ad
-          -- Update stats
-          agingOb | Just p <- pt = aging p
-                   | otherwise = Nothing
-          yl | Just ob <- ageOb = ageLimit ob
-             | otherwise = trace "No age object" 35
-
-          -- Validation
-          addVal = validateAging (y >* yl) agingOb  
-          validateAging False _ =  id
-          validateAging True Nothing = addValidation  [err]
-          validateAging True (Just ob) 
-                   | isNothing (agingRoll ob) = addValidation [err]
-                   | otherwise =  addValidation [val]
-          err = ValidationError $ "Older than " ++ show yl ++ ". Aging roll required."
-          val = Validated $ "Aging roll made"
+winterEvents c a | getLR c <= 0 || yrs <= 0 = a
+                 | otherwise = addChange lrWarping a
+    where yrs = years $ contractAdvancement a
+          lrWarping = defaultPT { protoTrait = OtherTraitKey "Warping"
+                                , points = Just yrs
+                                , ptComment = [ "from Longevity Ritual" ] }
 
 getLR :: Character -> Int
 getLR = fromMaybe 0 . fmap longevityRitual . ageObject
-
-addWarping :: Character             -- ^ Current Character State
-             -> Augmented Advancement -- ^ Advancement 
-             -> Augmented Advancement -- ^ modified Advancement
-addWarping c | getLR c <= 0 = id 
-             | otherwise = addChange lrWarping
-
-
--- | ProtoTrait representing the warping point from Longevity Ritual.
-lrWarping :: ProtoTrait
-lrWarping = defaultPT { protoTrait = OtherTraitKey "Warping"
-                      , points = Just 1
-                      , ptComment = [ "from Longevity Ritual" ] }
 
 

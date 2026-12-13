@@ -17,15 +17,14 @@
 module ArM.Character.Inference (addInference) where
 
 import ArM.Character.Winter
+import ArM.Character.Character
 import ArM.Types.Advancement
 import ArM.Types.Harm
-import ArM.Character.CharacterSheet
 import ArM.Story
 import ArM.Trait
 import ArM.Character.Virtues
 import ArM.GameRules
-
-import ArM.Debug.Trace
+import ArM.Helper
 
 import Data.Maybe 
 import Data.List 
@@ -34,15 +33,18 @@ import Data.List
 -- and the existing `Character`.
 --
 -- Currently included
--- 1. Inference of Decrepitude from Aging objects
+-- 1. Inference of Decrepitude from aging points on characteristics
 -- 2. Inference from new Virtues and Flaws
 -- 3. Inference from existing Virtues and Flaws
 -- 4. Adding duration in years if required, including +1 in Winter.
--- 5. Winter Events, including
---     + Warping from the Longevity Ritual
---     + Validating Aging
+-- 5. Aging, including
+--     + the years covered by the advancement
+--     + the totals of the aging rolls
+--     + the aging table, i.e. apparent age, aging points on
+--       characteristics, and Decrepitude
+-- 6. Warping from the Longevity Ritual, one point per year
 addInference :: Character -> Advancement -> Augmented Advancement
-addInference cs = winterEvents cs . inferAge . augmentAdvancement cs 
+addInference cs = winterEvents cs . agingInference cs . augmentAdvancement cs 
 
 -- | Make the Augmented Advancement, by making inferences.
 augmentAdvancement :: Character -> Advancement -> Augmented Advancement
@@ -79,15 +81,116 @@ inferProtoTraits cs xs =  g xs ++ f xs  ++ h xs
            g =  inferDecrepitude 
            h =   vfInference $ vfList cs 
 
-inferAge :: Augmented Advancement -> Augmented Advancement
-inferAge ad 
-     | yr == 0 = ad
-     | isJust ag = ad
-     | otherwise = addChange a ad
-     where ag = find ( (AgeKey ==) . traitKey ) $ changes cntad
-           yr = years cntad 
-           cntad = contractAdvancement ad
-           a = trace ("[inferAge] " ++ show (agePT yr) ++ " [" ++ show (traitKey $ agePT yr) ++ "]") $ agePT yr
+-- | Complete the aging change of an advancement and apply the
+-- aging table [ArM].
+--
+-- The aging change is created if need be, and the number of years
+-- covered by the advancement is entered, so that the character
+-- ages even when the change only records the aging roll.  An
+-- aging roll is due for every year of age gained past the age
+-- limit, 35 by default.  The rolls are given in the aging change,
+-- either as a list of rolls for multi-year advancements, or as a
+-- single 'die' or 'roll';  the single roll applies to the last
+-- year of the advancement, and the rolls of the list to one year
+-- each, counting back.  The total of each roll is inferred from
+-- the die and the character's aging roll bonus, unless it is
+-- given directly.
+--
+-- The aging table is applied to each roll.  Apparent age falls
+-- behind on totals of 2 or less;  aging points are added to the
+-- characteristics named by the table, or, for totals of 10 to 12,
+-- to the characteristic chosen by the player;  and the matching
+-- Decrepitude points are inferred.  A crisis, on totals of 13 and
+-- 22 or more, is reported as a warning and spends the Longevity
+-- Ritual;  its remaining effects are resolved by hand.
+agingInference :: Character -> Augmented Advancement -> Augmented Advancement
+agingInference cs ad
+  | yr <= 0 = ad
+  | otherwise = addValidation (dueVal ++ vals)
+               $ ad { explicitAdv = (explicitAdv ad) { changes = newChanges } }
+  where
+    yr = years $ contractAdvancement ad
+
+    -- the ages covered by the advancement, and the age limit
+    a0 = age cs
+    a1 = a0 + yr
+    yl = fromMaybe 35 $ fmap ageLimit $ ageObject cs
+    -- one roll is due for every year of age gained past the limit
+    due = length [ () | a <- [a0+1 .. a1], a > yl ]
+    dueVal | due == 0 || n >= due = []
+           | otherwise = [ ValidationError $
+                  "Aging roll required for each year past the age limit "
+                  ++ show yl ++ " (" ++ show due ++ " due, "
+                  ++ show n ++ " given)." ]
+
+    -- the aging change given in the advancement, if any
+    old = [ p | p <- changes (explicitAdv ad), traitKey p == AgeKey ]
+    others = [ p | p <- changes (explicitAdv ad), traitKey p /= AgeKey ]
+    ag0 = fromMaybe defaultAging $ aging =<< mhead old
+
+    -- the rolls given:  the list of rolls, plus the single roll of
+    -- the 'die' and 'roll' fields, which applies to the last year
+    legacyRoll = case (agingRollDie ag0, agingRoll ag0) of
+        (Nothing, Nothing) -> []
+        (d, t) -> [ AgingRoll d t (agingCharacteristic ag0) ]
+    rs = agingRolls ag0 ++ legacyRoll
+    n = length rs
+    rollAges = [ a1 - n + i | i <- [1 .. n] ]
+
+    -- apply the aging table to each roll
+    (apper, cpts, crisis, vals, rs') = applyRolls (zip rs rollAges)
+    applyRolls [] = ( 0, [], False, [], [] )
+    applyRolls ((r,a):rest) = ( ap + ap', cp ++ cp', cr || cr', v ++ vs, r' : rs'' )
+      where (ap, cp, cr, vs, rs'') = applyRolls rest
+            (ap', cp', cr', v, r') = oneRoll r a
+    oneRoll r a = case totalOf r a of
+        Nothing -> ( 0, [], False
+                  , [ ValidationError $ "Aging roll for age " ++ show a
+                      ++ " has neither die nor roll." ], r )
+        Just t -> ( agingApparent oc, cp, agingCrisis oc
+                  , Validated okmsg : vs, r { rollTotal = Just t } )
+          where oc = agingTable t
+                (cp, vs)
+                  | t >= 10 && t <= 12 = case rollCharacteristic r of
+                        Nothing -> ( [], [ ValidationError $
+                              "Aging roll " ++ show t ++ " at age " ++ show a
+                              ++ ": the characteristic for the aging point is not chosen." ] )
+                        Just c -> ( [ (c,1) ], [] )
+                  | otherwise = ( agingPointList oc, [] )
+                okmsg = "Aging roll " ++ show t ++ " (" ++ showDie (rollDie r)
+                      ++ ") at age " ++ show a ++ "."
+                showDie (Just d) = show d
+                showDie Nothing = "no die"
+    -- the total of a roll:  given directly, or inferred from the
+    -- die and the aging roll bonus of the character at that age
+    totalOf r a = case rollTotal r of
+        Just t -> Just t
+        Nothing -> fmap (\d -> cap a (d + charAgingBonusAt cs a)) (rollDie r)
+    -- a Longevity Ritual caps the roll before the age limit [ArM]
+    cap a t | lr > 0 && a <= yl = min t 9
+            | otherwise = t
+    lr = fromMaybe 0 $ fmap longevityRitual $ ageObject cs
+
+    -- a crisis spends the Longevity Ritual [ArM]
+    longevity' | crisis && lr > 0 && isNothing (longevity ag0) = Just 0
+               | otherwise = longevity ag0
+
+    -- the aging points as changes on the characteristics, and the
+    -- matching Decrepitude points [ArM]
+    cPTs = [ defaultPT { protoTrait = CharacteristicKey c, agingPts = Just k }
+           | (c,k) <- accumChar cpts ]
+    dPTs = [ defaultPT { protoTrait = OtherTraitKey "Decrepitude", points = Just p }
+           | let p = sum (map snd cpts), p > 0 ]
+    accumChar xs = [ (c, sum [ k | (c',k) <- xs, c' == c ]) | c <- nub (map fst xs) ]
+
+    -- the aging change with years and the computed rolls entered
+    ag' = ag0 { addYears = yr
+              , deltaYounger = deltaYounger ag0 + apper
+              , longevity = longevity'
+              , agingRolls = take (length (agingRolls ag0)) rs'
+              , agingRoll = rollTotal =<< mhead (drop (length (agingRolls ag0)) rs')
+              }
+    newChanges = defaultPT { aging = Just ag' } : others ++ cPTs ++ dPTs
 
 -- |
 -- Infer Decrepitude points from aging points on characteristics
@@ -134,7 +237,4 @@ elementalMagic (x:xs) | isEl "Te" x = mk "Ig" x:mk "Au" x:mk "Aq" x:elementalMag
         isEl s y = protoTrait y == ArtKey s && isJust (xp y)
 
 
--- | Return a `ProtoTrait` for aging advancing a number of years.
-agePT :: Int -- ^ Number of years
-      ->  ProtoTrait -- ^ Resulting ProtoTrait
-agePT x = defaultPT { aging = Just $ defaultAging { addYears = x } }
+
