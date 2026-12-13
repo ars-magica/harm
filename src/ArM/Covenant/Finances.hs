@@ -116,10 +116,61 @@ weaponsArmourPounds n = (32*n) // 320
 -- capped at half the provisions, which are five pounds per ten
 -- points of inhabitants.
 labourerSaving :: Int -> Int -> Int
-labourerSaving n inhab = min n (((5*inhab) // 10) // 2)
+labourerSaving n inhabitantPoints
+    = min n (((5*inhabitantPoints) // 10) // 2)
 
 -- |
 -- = The finances of a covenant
+
+-- | The yearly accounts of a covenant:  the income inferred from
+-- the income sources, the expenditure inferred from the
+-- covenfolk, and the quantities both are computed from.  The
+-- accounts are computed once a year and shared by the report on
+-- the covenant's advancement and the update of the savings.
+data Accounts = Accounts
+     { income :: Int                -- ^ total annual income, in pounds
+     , sources :: [ String ]        -- ^ the income sources
+     , folk :: FolkPoints           -- ^ the covenfolk in points of inhabitants
+     , inhab :: Int                 -- ^ total points of inhabitants
+     , servants :: Int              -- ^ servants, listed or needed
+     , teamsters :: Int             -- ^ teamsters, listed or needed
+     , literate :: [ String ]       -- ^ covenfolk needing writing materials
+     , weapons :: Int               -- ^ weapons and armour counted
+     , labPounds :: Int             -- ^ pounds for laboratories
+     , saving :: Int                -- ^ pounds saved by labourers
+     , savings :: Maybe Possession  -- ^ the savings, if any
+     , expenditure :: Int           -- ^ total yearly expenditure, in pounds
+     } deriving ( Eq, Show )
+
+-- | Infer the yearly accounts of a covenant from its possessions
+-- and covenfolk;  see the module description.  Buildings,
+-- consumables, provisions, and wages sum to one pound per point of
+-- inhabitants, plus writing materials, weapons and armour, and
+-- laboratories, less the pounds saved by labourers.
+covenantAccounts :: AdvContext -> Covenant -> Accounts
+covenantAccounts ctx cov = Accounts
+     { income = covenantIncome cov
+     , sources = incomeSources cov
+     , folk = fp
+     , inhab = inhabPts
+     , servants = servantsTotal fp
+     , teamsters = teamstersTotal fp
+     , literate = literati
+     , weapons = weaponsNo
+     , labPounds = labNo
+     , saving = savingPts
+     , savings = savingsPossession cov
+     , expenditure = inhabPts + length literati
+                       + weaponsArmourPounds weaponsNo + labNo - savingPts
+     }
+  where fp = covenFolkPoints ctx cov
+        literati = literateCovenfolk ctx cov
+        weaponsNo = sum (map count (filter isArmed (possessions cov)))
+        labNo = length (labs cov)
+              + length (filter (isJust . characterLab)
+                               (covenFolkCharacters ctx cov))
+        inhabPts = totalInhabitants fp
+        savingPts = labourerSaving (fpLabourers fp) inhabPts
 
 -- | Infer the yearly finances of a covenant and update its savings.
 -- The accounts are recorded as validation messages on the
@@ -128,10 +179,10 @@ cvgFinances :: AdvContext -> Covenant -> Covenant
 cvgFinances ctx cov
    | not tracked = cov
    | otherwise = updateSavings delta
-               $ addCovenantValidation (financeReport ctx cov) cov
-  where tracked = hasCovenFolk cov || covenantIncome cov > 0
-                  || isJust (savingsPossession cov)
-        delta = covenantIncome cov - covenantExpenditure ctx cov
+               $ addCovenantValidation (financeReport a) cov
+  where a = covenantAccounts ctx cov
+        tracked = hasCovenFolk cov || income a > 0 || isJust (savings a)
+        delta = income a - expenditure a
 
 -- | Does the covenant have any covenfolk recorded?
 hasCovenFolk :: Covenant -> Bool
@@ -169,21 +220,6 @@ updateSavings delta cov
            [ ValidationWarning $ "Covenant has no savings to cover a deficit of "
              ++ show (negate delta) ++ " pounds; the debt is not recorded." ] cov
   where holdsSilver p = silver p > 0
-
--- | The yearly expenditure of the covenant, inferred from the
--- covenfolk and its possessions [Cov].  Buildings, consumables,
--- provisions, and wages sum to one pound per point of inhabitants.
-covenantExpenditure :: AdvContext -> Covenant -> Int
-covenantExpenditure ctx cov = inhab + writingMaterials
-                                + weaponsArmourPounds weapons + labPounds - saving
-  where folk = covenFolkPoints ctx cov
-        inhab = totalInhabitants folk
-        writingMaterials = length $ literateCovenfolk ctx cov
-        weapons = sum (map count (filter isArmed (possessions cov)))
-        labPounds = length (labs cov)
-                  + length (filter (isJust . characterLab)
-                                   (covenFolkCharacters ctx cov))
-        saving = labourerSaving (fpLabourers folk) inhab
 
 -- | Is the possession a weapon or armour?
 isArmed :: Possession -> Bool
@@ -237,47 +273,37 @@ isBookTrade s = any (`isInfixOf` map toLower s)
                   [ "scribe", "bookbind", "illuminat" ]
 
 -- | The yearly accounts of the covenant, as validation messages.
-financeReport :: AdvContext -> Covenant -> [ Validation ]
-financeReport ctx cov = filterNothing
+financeReport :: Accounts -> [ Validation ]
+financeReport a = filterNothing
     [ incomeMsg
-    , Just $ Validated $ "Inhabitants: " ++ show inhab ++ " points of covenfolk, "
-        ++ "including " ++ show servants ++ " servants and "
-        ++ show teamsters ++ " teamsters needed to run the covenant."
-    , Just $ Validated $ "Expenditure: " ++ show expenditure ++ " pounds; "
-        ++ show inhab ++ " for inhabitants, " ++ show materials
-        ++ " for writing materials (" ++ intercalate ", " literate ++ "), "
-        ++ show (weaponsArmourPounds weapons) ++ " for weapons and armour, and "
-        ++ show labPounds ++ " for laboratories, less "
-        ++ show saving ++ " saved by labourers."
+    , Just $ Validated $ "Inhabitants: " ++ show (inhab a)
+        ++ " points of covenfolk, "
+        ++ "including " ++ show (servants a) ++ " servants and "
+        ++ show (teamsters a) ++ " teamsters needed to run the covenant."
+    , Just $ Validated $ "Expenditure: " ++ show (expenditure a) ++ " pounds; "
+        ++ show (inhab a) ++ " for inhabitants, "
+        ++ show (length (literate a))
+        ++ " for writing materials (" ++ intercalate ", " (literate a) ++ "), "
+        ++ show (weaponsArmourPounds (weapons a))
+        ++ " for weapons and armour, and "
+        ++ show (labPounds a) ++ " for laboratories, less "
+        ++ show (saving a) ++ " saved by labourers."
     , savingsMsg
     ]
-  where income = covenantIncome cov
-        sources = incomeSources cov
-        folk = covenFolkPoints ctx cov
-        inhab = totalInhabitants folk
-        servants = servantsTotal folk
-        teamsters = teamstersTotal folk
-        literate = literateCovenfolk ctx cov
-        materials = length literate
-        weapons = sum (map count (filter isArmed (possessions cov)))
-        labPounds = length (labs cov)
-                  + length (filter (isJust . characterLab)
-                                   (covenFolkCharacters ctx cov))
-        saving = labourerSaving (fpLabourers folk) inhab
-        expenditure = inhab + materials
-                        + weaponsArmourPounds weapons + labPounds - saving
-        incomeMsg | income == 0 && null sources = Just $ ValidationWarning
-                      "No income sources; the covenant lives off its savings."
+  where incomeMsg | income a == 0 && null (sources a)
+                      = Just $ ValidationWarning
+                          "No income sources; the covenant lives off its savings."
                   | otherwise = Just $ Validated
-                      $ "Income: " ++ show income ++ " pounds per year from "
-                      ++ intercalate ", " sources ++ "."
-        savingsMsg = case savingsPossession cov of
+                      $ "Income: " ++ show (income a) ++ " pounds per year from "
+                      ++ intercalate ", " (sources a) ++ "."
+        savingsMsg = case savings a of
             Nothing -> Just $ ValidationWarning
                 "Covenant has no savings; income and expenditure are not recorded."
             Just p -> Just $ Validated
                 $ "Finances: savings of " ++ show (silver p)
-                ++ " pounds change by " ++ show (income - expenditure)
-                ++ " to " ++ show (silver p + income - expenditure) ++ " pounds."
+                ++ " pounds change by " ++ show (income a - expenditure a)
+                ++ " to " ++ show (silver p + income a - expenditure a)
+                ++ " pounds."
 
 -- |
 -- = The vis economy
@@ -298,8 +324,8 @@ harvestSeason = fromMaybe Winter . visTime
 -- advancement;  sources without an art, or without a positive
 -- yield, are reported as warnings.
 cvgVisHarvest :: Season -> Covenant -> Covenant
-cvgVisHarvest s cov0 = foldl harvest cov0 sources
-  where sources = filter ((== s) . harvestSeason)
+cvgVisHarvest s cov0 = foldl harvest cov0 dueSources
+  where dueSources = filter ((== s) . harvestSeason)
                      (filter isVisSrc (possessions cov0))
         harvest cov src = case visArt src of
             Nothing -> addCovenantValidation
