@@ -182,6 +182,8 @@ pregameAdvancement:
   - level: 20
     mastery:
     - Penetration
+    narrative: Cieran found this spell in Jerome's tower and practised it
+      on the rats in the cellar.
     spell: Wound without Cause
     tefo: PeCo
   - level: 5

@@ -26,6 +26,16 @@ inferences add messages.
   possessions.  This is a breaking change for saga files written
   with the old keys, where description held the comment and
   narrative the narrative.
+* Spell traits carry their own narrative and comment, read and
+  written under the usual keys, and rendered on the character
+  sheet.  The free text of a spell change is added to the
+  character's spell, in the standard order, while the spell record
+  from the central database is only ever replaced wholesale.
+* The narrative of a book, parsed but never shown, is rendered on
+  the library page and wherever books are listed.
+* The Age trait carries its comment, and the sheet shows it under
+  the age line; advancing an existing Age adds the comment of the
+  new aging change instead of dropping it.
 
 ### Advancement pipeline
 

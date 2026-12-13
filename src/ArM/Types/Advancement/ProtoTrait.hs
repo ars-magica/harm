@@ -405,6 +405,7 @@ computeTrait' (SpellKey ft lv sn) p =  Just $ SpellTrait $
                       , spellExcessXP = y
                       , spellMultiplier = m
                       , spellCastingScore = Nothing
+                      , spellNarrative = ptNarrative p
                       , spellTComment = ptComment p
                       , spellTRecord = spellRecord p
                       }

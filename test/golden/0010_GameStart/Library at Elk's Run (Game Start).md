@@ -113,6 +113,7 @@ exports:
 + *Fundamental Fast Casting* by Kallias of Tremere (No Time)
     + Finesse Q11
     + **Key** KalliasQ11Finesse
+    + *Kallias sets out the fast-casting technique that made his name, with examples drawn from his own wizard wars.*
     + Published only in 1209, one of the earliest works of the young Kallias, the noted Spell Master author of House Tremere. This copy is badly damaged, a gift Lucas brought with him from Lambaird.
 + *Intrigue Q9* (No Time)
     + **Key** intrigue-q9

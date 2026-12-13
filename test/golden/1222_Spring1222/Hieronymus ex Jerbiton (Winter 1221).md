@@ -50,7 +50,10 @@ Size
 
 ## Character Sheet Spring 1222
 
-+ **Age:** 27 years (apparent age 26) Aging Bonus: -2 (Longevity Ritual +4, Personal Bonus +1, Living Conditions 0, Lab Health Bonus 0)
++ + **Age:** 27 years (apparent age 26) Aging Bonus: -2 (Longevity Ritual +4, Personal Bonus +1, Living Conditions 0, Lab Health Bonus 0)
+    + Comment
+        + Under the ritual, rolls of ten and more count as nine before the age limit.
+        + A longevity ritual, cast by his pater as a parting gift at the end of the apprenticeship.
 
 + **Confidence**: 1 (3)
 

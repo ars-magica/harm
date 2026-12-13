@@ -123,6 +123,7 @@ data Spell = Spell { spellName :: String
                     , spellMultiplier :: Float
                     , masteryOptions :: [String]
                     , spellCastingScore :: Maybe Int
+                    , spellNarrative :: [ String ]
                     , spellTComment :: [ String ]
                     , spellTRecord :: Maybe SpellRecord
                     }
@@ -295,7 +296,20 @@ instance FromJSON CombatOption where
 -- * JSON instances
 
 instance FromJSON Art
-instance FromJSON Spell
+instance FromJSON Spell where
+    parseJSON = withObject "Spell" $ \v -> Spell
+        <$> v .:? "spellName" .!= ""
+        <*> v .:? "spellTeFo" .!= ""
+        <*> v .:? "spellLevel" .!= 0
+        <*> v .:? "spellXP" .!= 0
+        <*> v .:? "masteryScore" .!= 0
+        <*> v .:? "spellExcessXP" .!= 0
+        <*> v .:? "spellMultiplier" .!= 1
+        <*> v .:? "masteryOptions" .!= []
+        <*> v .:? "spellCastingScore"
+        <*> v `parseCollapsedList` "narrative"
+        <*> v `parseCollapsedList` "comment"
+        <*> v .:? "spellTRecord"
 instance FromJSON PTrait
 instance FromJSON Reputation
 instance FromJSON Confidence
@@ -314,7 +328,21 @@ instance ToJSON Ability where
         ]
 instance ToJSON Characteristic
 instance ToJSON Art
-instance ToJSON Spell
+instance ToJSON Spell where
+    toJSON x = objectOmitting $
+        [ Just ("spellName" .= spellName x)
+        , Just ("spellTeFo" .= spellTeFo x)
+        , pairIf (spellLevel x /= 0) "spellLevel" (spellLevel x)
+        , pairIf (spellXP x /= 0) "spellXP" (spellXP x)
+        , pairIf (masteryScore x /= 0) "masteryScore" (masteryScore x)
+        , pairIf (spellExcessXP x /= 0) "spellExcessXP" (spellExcessXP x)
+        , pairIf (spellMultiplier x /= 1) "spellMultiplier" (spellMultiplier x)
+        , pairIf (not (null (masteryOptions x))) "masteryOptions" (masteryOptions x)
+        , Just ("spellCastingScore" .= spellCastingScore x)
+        , pairIf (not (null (spellNarrative x))) "narrative" (spellNarrative x)
+        , pairIf (not (null (spellTComment x))) "comment" (spellTComment x)
+        , Just ("spellTRecord" .= spellTRecord x)
+        ]
 instance ToJSON PTrait
 instance ToJSON Reputation
 instance ToJSON Confidence

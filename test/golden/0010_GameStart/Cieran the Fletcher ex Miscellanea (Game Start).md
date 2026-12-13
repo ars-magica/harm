@@ -145,6 +145,7 @@ Size
 
 + *Wound without Cause* PeCo20 (17)
     + Mastery: 1 (0xp) Penetration
+    + *Cieran found this spell in Jerome's tower and practised it on the rats in the cellar.*
     + *The target takes a heavy wound*
     + Range: Touch; Duration: Mom; Target: Ind
     + Base 15, touch +1

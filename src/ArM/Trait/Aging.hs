@@ -41,6 +41,7 @@ module ArM.Trait.Aging ( Age(..)
 
 import Data.List ( intercalate )
 import ArM.Helper
+import ArM.Story.HarmObject ( StoryObject(..) )
 import ArM.Debug.Trace
 
 import GHC.Generics
@@ -269,7 +270,8 @@ advanceAge ag x = trace "[advanceAge]"
                 $ updateLR (longevity ag ) 
                 $ updateABonus ( agingBonus ag )
                 $ updateAge ( addYears ag )
-                $ x { apparentYounger = apparentYounger x + del }
+                $ x { apparentYounger = apparentYounger x + del
+                    , ageComment = agingComment ag ++ ageComment x }
           where updateLR Nothing y = y
                 updateLR (Just lr) y = y { longevityRitual = lr }
                 updateABonus Nothing y = y
@@ -284,3 +286,9 @@ toAge ag = Age { ageYears = addYears ag
                 , longevityRitual = (fromMaybe 0 $ longevity ag)
                 , agingRollBonus = ( fromMaybe 0 $ agingBonus ag ) 
                 , ageComment = agingComment ag }
+
+-- | The 'Age' trait carries its comment in the standard way, though
+-- it has no narrative of its own.
+instance StoryObject Age where
+    name _ = "Age"
+    comment = ageComment

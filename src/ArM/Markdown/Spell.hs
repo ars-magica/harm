@@ -92,7 +92,9 @@ spellDescH (s,Nothing) = trace ("No SpellRecord " ++ show s)
    $ HList ( show s ) $ spellDescH' s
 spellDescH (s,Just y) = HList (show s) $ spellDescH' s ++ coreSpellRecordH y
 spellDescH' :: Spell -> [ HList ]
-spellDescH' s = filterNothing ( masteryH s:map jhlist ( spellTComment s ) )
+spellDescH' s = filterNothing ( masteryH s:map (jhlist . italic)
+                                        ( spellNarrative s )
+                                ++ map jhlist ( spellTComment s ) )
 
 -- | Render the spell record as an HList
 coreSpellRecordH :: SpellRecord -> [ HList ]

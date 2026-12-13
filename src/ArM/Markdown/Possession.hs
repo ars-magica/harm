@@ -74,11 +74,12 @@ printPossessionsH s ps = Just $ HList s $ map printPossessionH $ sort ps
 printBookH :: Book -> HList
 printBookH book = HList (name book) (map (\x->HList x []) lns) 
    where
-      lns = filter (/="") $ statline:keyline:lng:ans
+      lns = filter (/="") $ [statline, keyline, lng] ++ nrs ++ ans
       keyline = "**Key** " ++ bookID book
       statline | "" == (trim $ bookTitle book) =  ""
                | otherwise = intercalate ", " $ map show (bookStats book) 
       lng = trim $ fromMaybe "" $ bookLanguage book
+      nrs = map italic $ bookNarrative book
       ans = map trim $ bookAnnotation book
 
 -- * Render composite items

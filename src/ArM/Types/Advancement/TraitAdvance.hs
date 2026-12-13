@@ -133,14 +133,20 @@ advanceSpell :: ProtoTrait -> Spell -> Spell
 advanceSpell a x = updateSpellXP y           -- add XP and update score
                  $ updateSpellMastery ms     -- add new mastery options
                  $ um (multiplyXP a)         -- update multiplier 
+                 $ addText
                  $ f (spellRecord a) x
   where y = calcXP m (spellExcessXP x) (xp a) + fromMaybe 0 (bonusXP a)
         m = spellMultiplier x
         ms = fromMaybe [] $ mastery a
         um Nothing ab = ab 
         um abm ar = ar { spellMultiplier = fromMaybe 1.0 abm }
+        -- the spell record from the central database is replaced
+        -- wholesale, never merged:  the free text of the change
+        -- goes to the character's own text on the spell trait
         f Nothing xx = xx
         f (Just r) xx = xx { spellTRecord = Just r }
+        addText xx = xx { spellNarrative = ptNarrative a ++ spellNarrative xx
+                        , spellTComment = ptComment a ++ spellTComment xx }
 advanceReputation :: ProtoTrait -> Reputation -> Reputation
 advanceReputation a x = updateRepXP y x
   where y = (repExcessXP x) + (fromMaybe 0 $ xp a)

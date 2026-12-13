@@ -87,11 +87,11 @@ instance HOutput Trait where
    printH x = jhlist $ show x
 
 instance HOutput Age where
-   printH c = Just $ HList h lr
+   printH c = Just $ HList h $ filterNothing [ lrh, commentH c ]
       where y = ageYears c
             lrs = longevityRitual c
-            lr | lrs < 0 = []
-               | otherwise = [ hlist $ " Longevity Ritual: " ++ show lrs ]
+            lrh | lrs < 0 = Nothing
+                | otherwise = Just $ hlist $ " Longevity Ritual: " ++ show lrs
             h = bullet ("**Age:** " ++ show y ++ " years (apparent age "
                 ++ show (y - apparentYounger c)  ++ ")" )
 
