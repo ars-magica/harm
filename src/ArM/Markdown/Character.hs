@@ -102,8 +102,8 @@ sheetSheetH c = HList ( "## Character Sheet " ++ (show $ gameSeason c) )
                $ filterNothing
                [ briefTraitsH c
                , Just $ indentList $ HList "**Abilities:**"
-                        (map traitH ( sortTraits $ abilityList c ))
-               , Just $ listVFH $ vfList c
+                        (map ( storyObjectH show ) ( sortTraits $ abilityList c ))
+               , Just $ listVFH "### Virtues and Flaws" $ vfList c
                , Just $ listPossessionsH $ characterPossessions c
                , characterBooksH c
                , jhlist ""

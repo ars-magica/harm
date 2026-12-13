@@ -228,6 +228,14 @@ formats and the advancement pipeline are listed below.
   and the shared `noAdvT` and `noAdv` build the empty augmented
   advancement from it.  The character and covenant modules had a
   definition each, under the same names.
+* A story object is rendered to a list entry by one shared helper,
+  taking the header line as its argument:  the abilities of the
+  sheet head their entries with the full stat line, the story
+  entries of the annals with the name.  The virtues and flaws of
+  the character and the boons and hooks of the covenant go through
+  one list builder, under their own headers;  the boons and hooks
+  now sit directly beneath their header, as the virtues and flaws
+  always did.
 * Every module has an explicit export list.
 
 ### Testing

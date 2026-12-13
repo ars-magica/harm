@@ -14,13 +14,12 @@
 --                possessions.
 --
 -- This module holds the rendering of the simple trait types, as well
--- as the shared helpers 'traitH', 'listVFH', and 'listPossessionsH'
+-- as the shared helpers 'listVFH' and 'listPossessionsH' used by the
 -- used by the character and covenant sheets.
 --
 -----------------------------------------------------------------------------
 module ArM.Markdown.Traits (
-          traitH
-         , listVFH
+          listVFH
          , listPossessionsH
        ) where
 
@@ -36,13 +35,10 @@ import ArM.Types.Advancement
 import ArM.Story
 import ArM.Helper
 
--- | Make a list of virtues and flaws
-listVFH :: [ VF ] -> HList
-listVFH = HList "### Virtues and Flaws" . map indentList . map vfH
-
--- | Render a StoryObject
-traitH :: (Show t, StoryObject t) => t -> HList
-traitH ob = HList (show ob) $ narrativeH ob ++ commentH ob
+-- | Make a list of virtues and flaws, or of boons and hooks,
+-- under the given header.
+listVFH :: String -> [ VF ] -> HList
+listVFH h = HList h . map indentList . map vfH
 
 -- | Make a list of possessions in Markdown.  Books owned by the
 -- character are listed; the covenant library has its own page.

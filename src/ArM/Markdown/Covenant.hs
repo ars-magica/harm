@@ -20,7 +20,6 @@ import ArM.Markdown.Output
 import ArM.Markdown.HList
 import ArM.Markdown.Traits
 import ArM.Markdown.Possession
-import ArM.Markdown.VF
 import ArM.Sheet.Library
 import ArM.Trait
 import ArM.Types.Harm
@@ -50,8 +49,7 @@ printCovenant cov idx = Just $ HList ( "# " ++ (name cov ) ) $ filterNothing
         , specH $ filter isStaff $ possessions cov
         , jhlist ""
         , jhlist (bullet $ pagesLink $ stateName $ getLibrary cov)
-        , hheader "### Boons and Hooks"
-        , Just $ HList "" $ map ( indentList . vfH ) ( boonhook cov )
+        , Just $ listVFH "### Boons and Hooks" $ boonhook cov
         , jhlist ""
         , Just $ listPossessionsH $ possessions cov
         ]

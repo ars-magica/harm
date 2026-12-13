@@ -84,13 +84,10 @@ instance StoryObject CovAug where
    comment (CovAug _ a) = comment a
 -}
 
-storyHList :: StoryObject a => a -> HList 
-storyHList ob = HList ( name ob ) $ narrativeH ob ++ commentH ob
-
 instance HOutput CharAug where
    printH (CharAug c a') = Just 
        $ appendToHList ( filterNothing $ bk:( map printH $ validation a' ) )
-       $ storyHList (CharAug c a') 
+       $ storyObjectH name (CharAug c a') 
        where a = contractAdvancement a'
              bk = fmap (hlist . ("Reads "++) . name ) $ bookRead  a
 instance HOutput CovAug where

@@ -16,6 +16,7 @@ module ArM.Markdown.HList (
           bullet
          , narrativeH
          , commentH
+         , storyObjectH
          , paragraphsH
          , dlMaybeH
          , indexH
@@ -43,6 +44,13 @@ narrativeH = map hlist . map italic . filter (not . null) . narrative
 -- narrative.
 commentH :: StoryObject a => a -> [ HList ]
 commentH = map hlist . filter (not . null) . comment
+
+-- | Render a story object as an 'HList':  the header line built by
+-- the given function, followed by the free text of the object.
+-- The caller supplies the header:  a trait heads its entry with
+-- the full stat line, a story entry with its name.
+storyObjectH :: StoryObject a => ( a -> String ) -> a -> HList
+storyObjectH f ob = HList ( f ob ) $ narrativeH ob ++ commentH ob
 
 paragraphsH :: [ String ] -> HList
 paragraphsH = HList "" . map (\x -> HList "" [ hlist x ] )

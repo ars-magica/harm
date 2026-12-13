@@ -35,9 +35,7 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
         + Specialist: Profession: Cattle Herd 5, Leadership 4, 
 
 + [](Library%20at%20Elk%27s%20Run%20%28Winter%201220%29)
-
 ### Boons and Hooks
-
 + Aura (1)
     + Taken 2 times.
 + Castle (-3)
