@@ -49,14 +49,11 @@ pregameAdvancement:
       awe in visiting Redcaps.
   - name: Prestige
     cost: 1
+    detail: warm welcome to wanderers (Local)
   - name: Important Building
     cost: 1
 - type: Build Points
   bookFile: Data/books.yaml
-  traits:
-  - trait: Reputation of the Covenant
-    otherScore: 2
-    otherExcess: 0
   acquired:
   - staff: labourer
     count: 3
@@ -135,10 +132,6 @@ futureAdvancement:
   - trait: Inhabitants
     otherScore: 0
     otherExcess: 3
-  traits:
-  - trait: Reputation of the Covenant
-    otherScore: 1
-    otherExcess: 0
   acquired:
   - books:
       - bookID: KalliasQ12Finesse

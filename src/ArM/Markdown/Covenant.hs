@@ -46,6 +46,7 @@ printCovenant cov idx = Just $ HList ( "# " ++ (name cov ) ) $ filterNothing
         , printH $ covenantConcept cov
         , hheader ( "## Updated " ++ (show $ season cov) )
         , idx
+        , reputationsH cov
         , specH $ filter isStaff $ possessions cov
         , jhlist ""
         , jhlist (bullet $ pagesLink $ stateName $ getLibrary cov)
@@ -54,6 +55,13 @@ printCovenant cov idx = Just $ HList ( "# " ++ (name cov ) ) $ filterNothing
         , Just $ listPossessionsH $ possessions cov
         ]
        where specH = fmap indentList . printPossessionsH "Other covenfolk"
+
+-- | Render the reputations of the covenant in the style of the
+-- character sheet.
+reputationsH :: Covenant -> Maybe HList
+reputationsH cov | null rs = Nothing
+                 | otherwise = jhlist $ bullet "**Reputations:** " ++ commaList rs
+   where rs = reputations cov
 instance HOutput CovenantConcept where
     printH cc = Just $ HList "" $ hs1:hs2:hs
       where hs = ( map hlist . map bullet . covconceptHelper ) cc

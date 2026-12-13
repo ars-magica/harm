@@ -25,6 +25,9 @@ module ArM.Covenant.Covenant (
          , stepBH
          , stepTraits
          , stepLabs
+         , stepReputation
+         , prestigeRep
+         , addReputation
          , stepPossessions
        ) where
 
@@ -48,7 +51,8 @@ covGen cov = foldl genStep cov' as
 -- This is the same for pre-game and in-game advancement.
 stepCovState :: Covenant -> CovAdvancement -> Covenant
 stepCovState st adv = stepBH adv $ stepPossessions adv $ stepLabs adv
-                    $ stepTraits adv $ stepCovenFolk adv st
+                    $ stepTraits adv $ stepReputation adv
+                    $ stepCovenFolk adv st
 
 -- | Apply one pre-game CovAdvancement to the `Covenant`.
 -- This is an auxiliary for `covGen`.
@@ -105,6 +109,51 @@ addCovTrait x (y:ys) | trait x == trait y = mergeOT x y:ys
                      | otherwise = y:addCovTrait x ys
     where mergeOT x' y' = x' { otherScore = otherScore x' + otherScore y'
                              , otherExcess = otherExcess x' + otherExcess y' }
+
+-- | Advance the `reputations` attribute of the `Covenant`.  The
+-- Prestige boon gives the covenant a reputation:  a minor one of
+-- score 3, a major one of score 9, its content and type given in
+-- the detail of the boon [ArM5 DE, Chapter Six].  The boon may be
+-- taken several times, for a different group each time, and each
+-- taking is written as its own entry.
+stepReputation :: CovAdvancement -> Covenant -> Covenant
+stepReputation aa st = st { reputations = sort
+                          $ foldr addReputation (reputations st) rs }
+   where rs = [ prestigeRep vf | vf <- bhChanges aa
+                                , vfname vf == "Prestige" ]
+
+-- | The reputation inferred from one Prestige boon.  Auxiliary for
+-- `stepReputation`.
+prestigeRep :: VF -> Reputation
+prestigeRep vf = Reputation { reputationName = nm
+                            , repLocale = loc
+                            , repXP = 0
+                            , repScore = sc
+                            , repExcessXP = 0 }
+   where (nm,loc) = parseVFDetail (vfDetail vf)
+         sc | vfcost vf >= 3 = 9
+            | otherwise = 3
+
+-- | Split the detail of a boon into the content and the type, the
+-- type given in parentheses at the end:  "famous library
+-- (Hermetic)".  Without parentheses, the detail is the content
+-- alone and the type is unknown.
+parseVFDetail :: String -> ( String, String )
+parseVFDetail s = f $ break (== '(') s
+   where f (x,'(':y) | not (null y) && last y == ')' = (trim x, trim (init y))
+                     | otherwise = (trim s, "--")
+         f _ = (trim s, "--")
+
+-- | Add one reputation to a list, summing the scores of
+-- reputations of the same content and type.  Auxiliary for
+-- `stepReputation`.
+addReputation :: Reputation -> [ Reputation ] -> [ Reputation ]
+addReputation x [] = [x]
+addReputation x (y:ys) | reputationName x == reputationName y
+                       && repLocale x == repLocale y
+                         = mergeRep x y:ys
+                       | otherwise = y:addReputation x ys
+    where mergeRep x' y' = x' { repScore = repScore x' + repScore y' }
 
 -- | Advance the `labs` attribute of the `Covenant`.  A lab of the
 -- same name is gained only once.

@@ -105,6 +105,14 @@ formats and the advancement pipeline are listed below.
   bring.  The validation runs whenever an advancement changes the
   boons and hooks, in the design and in play alike, and the annals
   list the boons and hooks an advancement gains.
+* The Prestige boon gives the covenant its reputation:  a minor
+  boon a reputation of score 3, a major one of score 9 [ArM5 DE,
+  Chapter Six], the content and the type of the reputation written
+  in the detail of the boon, and each taking for a different group
+  giving its own reputation.  The reputations render on the
+  covenant page in the style of the character sheet.  The
+  reputation of the demo covenant, hand-written as a trait before,
+  is now inferred from its Prestige boon.
 * Source quality is inferred where the rules give it: reading from
   the book, taught seasons from the teacher (Communication + Teaching
   adjusted for teacher virtues), and adventures from the stories the

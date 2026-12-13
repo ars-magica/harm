@@ -28,6 +28,7 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
     + [](Hieronymus%20ex%20Jerbiton%20%28Winter%201220%29)
     + [](Odyssevs%20ex%20Tremere%20%28Winter%201220%29)
     + [](Tessa%20Tanagh%20%28Winter%201220%29)
++ **Reputations:** warm welcome to wanderers [Local] 3 (0) 
 + Other covenfolk
     + Labourer
         + 3 pieces
@@ -45,7 +46,7 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
 + Hermetic Politics (-1)
     + *The covenant owes favors to three covenants of the tribunal, and is owed three favors in turn.*
 + Important Building (1)
-+ Prestige (1)
++ Prestige [warm welcome to wanderers (Local)] (1)
 + Protector (-1)
     + *The covenant protects the villages of the valley below, and the villagers call on the magi when the herds are plagued.*
 

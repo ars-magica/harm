@@ -46,6 +46,7 @@ data Covenant = Covenant
          , covTime :: SeasonTime
          , covenFolkID :: [ HarmKey ]
          , caTraits :: [ OtherTrait ]
+         , reputations :: [ Reputation ]
          , boonhook :: [ VF ]
          , possessions :: [ Possession ]
          , labs :: [ Lab ]
@@ -74,6 +75,7 @@ instance FromJSON Covenant where
     parseJSON = withObject "Covenant" $ \v -> Covenant
         <$> v .: "concept"
         <*> pure GameStart
+        <*> pure []
         <*> pure []
         <*> pure []
         <*> pure []

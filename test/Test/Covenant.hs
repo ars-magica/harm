@@ -21,8 +21,9 @@ module Test.Covenant ( covenantTests ) where
 import Test.QuickCheck
 
 import ArM.Covenant.Validation ( bhValidation )
+import ArM.Covenant.Covenant ( prestigeRep, addReputation )
 import ArM.Types.Advancement ( Validation(..) )
-import ArM.Trait ( VF(..) )
+import ArM.Trait ( VF(..), Reputation(..) )
 
 -- |
 -- = The Boons and Hooks Budget
@@ -61,6 +62,40 @@ prop_bhEmpty :: Bool
 prop_bhEmpty = bhValidation [] == Nothing
     && bhValidation [ mkVF "Castle" (-3) 1 ] == Nothing
 
+-- |
+-- = The Prestige Boon
+
+-- | A boon with a detail, as the Prestige boon carries the content
+-- and the type of the reputation.
+mkPrestige :: Int -> String -> VF
+mkPrestige c d = (mkVF "Prestige" c 1) { vfDetail = d }
+
+-- | Minor Prestige gives the covenant a reputation of score 3,
+-- with content and type from the detail [ArM5 DE, Chapter Six].
+prop_prestigeMinor :: Bool
+prop_prestigeMinor = prestigeRep (mkPrestige 1 "warm welcome (Local)")
+    == Reputation "warm welcome" "Local" 0 3 0
+
+-- | Major Prestige gives a reputation of score 9.
+prop_prestigeMajor :: Bool
+prop_prestigeMajor = prestigeRep (mkPrestige 3 "famous (Hermetic)")
+    == Reputation "famous" "Hermetic" 0 9 0
+
+-- | Without a type in parentheses, the detail is the content and
+-- the type is unknown.
+prop_prestigeNoLocale :: Bool
+prop_prestigeNoLocale = prestigeRep (mkPrestige 1 "famous library")
+    == Reputation "famous library" "--" 0 3 0
+
+-- | Prestige taken for a different group gives another reputation;
+-- taken for the same group again, the scores add.
+prop_reputationMerge :: Bool
+prop_reputationMerge = rs' == [ Reputation "famous" "Local" 0 6 0
+                              , Reputation "famous" "Hermetic" 0 3 0 ]
+   where rs' = addReputation (Reputation "famous" "Local" 0 3 0)
+                           [ Reputation "famous" "Local" 0 3 0
+                           , Reputation "famous" "Hermetic" 0 3 0 ]
+
 -- | All properties of this module, as named test cases.
 covenantTests :: [ ( String, Property ) ]
 covenantTests =
@@ -69,4 +104,8 @@ covenantTests =
     , ("boons overspending the hooks is an error", property prop_bhOverspent)
     , ("hooks underspending on boons is an error", property prop_bhUnderspent)
     , ("no boons and hooks to validate", property prop_bhEmpty)
+    , ("minor prestige gives reputation 3", property prop_prestigeMinor)
+    , ("major prestige gives reputation 9", property prop_prestigeMajor)
+    , ("prestige detail without type", property prop_prestigeNoLocale)
+    , ("prestige reputations merge by group", property prop_reputationMerge)
     ]

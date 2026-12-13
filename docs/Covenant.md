@@ -81,5 +81,12 @@ tags:
       the covenant page, and budget-validated against the rules;
       boons are paid for by hooks, and the budget must balance
       exactly.
+    + [x] Prestige infers the reputation of the covenant:  a minor
+      boon a reputation of score 3, a major one of score 9, the
+      content and the type written in the detail of the boon, and
+      each taking for a different group giving its own reputation.
+      The reputations render on the covenant page in the style of
+      the character sheet.
+    + [ ] Reputation growth in play, e.g. one point per noteworthy
+      deed, as characters grow theirs.
     + [ ] Boon effects, e.g. Aura on the labs, Wealth on income.
-    + [ ] Reputation ?
