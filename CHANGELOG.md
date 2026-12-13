@@ -23,6 +23,19 @@ formats and the advancement pipeline are listed below.
   Edifice, Prestige, and Important Building among the boons;
   Castle, Hermetic Politics, Protector, and Monster among the
   hooks.
+* Odyssevs of Tremere joins the saga.  The character of the
+  Novgorod saga is retimed to the demo years, born in 1185 and
+  gauntleted the year before the saga starts, and takes his place
+  at Elk's Run as the third young magus of the saga description,
+  joining in Spring 1220:  he installs his laboratory, whose aura
+  the covenant's Aura boons explain, reads the Mentem summa of
+  the library, attends a tribunal meeting, and grows older with
+  the rest.
+* Eogan mac Eogan is retimed from the winter-first years of his
+  own saga to the same seasons as the others, so that all five
+  characters advance side by side through 1220 and 1221;  his
+  sheets are generated and tracked by the golden tests, as are
+  those of Odyssevs.
 
 ### Narrative and comment
 

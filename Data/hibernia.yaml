@@ -2,6 +2,7 @@ armourFile: Data/armour.yaml
 bookFile: Data/books.yaml
 characterFiles:
 - Data/cieran.yaml
+- Data/odyssevs.yaml
 - Data/eogan.yaml
 - Data/tessa.yaml
 - Data/hieronymus.yaml

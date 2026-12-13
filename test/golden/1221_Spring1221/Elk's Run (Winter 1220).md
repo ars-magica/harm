@@ -24,8 +24,9 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
 ## Updated Winter 1220
 + Characters
     + [](Cieran%20the%20Fletcher%20ex%20Miscellanea%20%28Winter%201220%29)
-    + [](Eogan%20mac%20Eogan%20%28Game%20Start%29)
+    + [](Eogan%20mac%20Eogan%20%28Winter%201220%29)
     + [](Hieronymus%20ex%20Jerbiton%20%28Winter%201220%29)
+    + [](Odyssevs%20ex%20Tremere%20%28Winter%201220%29)
     + [](Tessa%20Tanagh%20%28Winter%201220%29)
 + Other covenfolk
     + Labourer
@@ -56,7 +57,7 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
     + Cattle
         + Income source: 100 mythic pounds per year
     + Savings
-        + 137 mythic pounds
+        + 129 mythic pounds
 + Weapons
     + Longbow
         + Cieran brought this from Wales.

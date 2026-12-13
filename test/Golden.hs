@@ -56,13 +56,19 @@ goldenFiles =
     , "0010_GameStart/index.md"
     , "0010_GameStart/Cieran the Fletcher ex Miscellanea (Game Start).md"
     , "0010_GameStart/Tessa Tanagh (Game Start).md"
+    , "0010_GameStart/Odyssevs ex Tremere (Game Start).md"
+    , "0010_GameStart/Eogan mac Eogan (Game Start).md"
     , "0010_GameStart/Elk's Run (Game Start).md"
     , "0010_GameStart/Library at Elk's Run (Game Start).md"
     , "1221_Spring1221/Cieran the Fletcher ex Miscellanea (Winter 1220).md"
     , "1221_Spring1221/Tessa Tanagh (Winter 1220).md"
+    , "1221_Spring1221/Odyssevs ex Tremere (Winter 1220).md"
+    , "1221_Spring1221/Eogan mac Eogan (Winter 1220).md"
     , "1221_Spring1221/Elk's Run (Winter 1220).md"
     , "1222_Spring1222/Tessa Tanagh (Winter 1221).md"
     , "1222_Spring1222/Hieronymus ex Jerbiton (Winter 1221).md"
+    , "1222_Spring1222/Odyssevs ex Tremere (Winter 1221).md"
+    , "1222_Spring1222/Eogan mac Eogan (Winter 1221).md"
     ]
 
 -- | Regression tests for the markdown output.

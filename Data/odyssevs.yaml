@@ -1,0 +1,578 @@
+charID: Odyssevs
+concept:
+  appearance: |
+     Dark-haired young man of modest build but with a very charming face
+     and bright blue eyes.  He usually dresses poshly, like a diplomat or
+     advisor to the high nobility, including moderately expensive jewelry.
+     He favours dark blue and grey, although not quite as drark as to confuse 
+     them with the official Tremere colours.  He keeps a worn set of clothing
+     for rough fieldwork though.
+  born: 1185
+  charData:
+    Alma Mater: Trablinum of Transilvania
+    Casting Sigil: Rocking as if in rough sea
+    Covenant: Elk's Run
+    Nationality: Ukrainian
+    Saga: Demo Saga
+    Size: 0
+  charGlance: {}
+  charType: Magus
+  concept: Tremere Scout
+  house: Tremere
+  name: Odyssevs
+  player: George
+  quote: "Dear sodales, as you well know ..."
+  quirk: "Tends to be overfriendly with anyone."
+pregameAdvancement:
+- mode: Virtues and Flaws
+  changes:
+  - comment: House Virtue
+    cost: 0
+    detail: Certamen
+    virtue: Minor Magical Focus
+  - cost: -3
+    detail: Build the Hermetic Civilisation
+    flaw: Higher Purpose (major)
+    narrative: |
+      Odyssevs have a vision of a great magical civilisation, founded
+      on the ancient powers of Hermes.  His purpose is to grow the Order
+      to the East, establishing a network of covenants reaching beyond
+      the Ural, with solid communication lines.
+  - cost: -1
+    flaw: Ambitious
+    narrative: |
+      Althought Odyssevs is driven by the greater good of the House and the
+      Order, he is very keen on taking the lead of its creation, and the
+      personal ambition occasionally distracts him from the greater good.
+  - comment: Story flaw
+    virtue: Enemies
+    detail: Faeries of the Sea
+    narrative: 
+    - |
+      On one of the journeys on the Black Sea, Odyssevs and his master
+      came into foul weather.  Trying to make this a learning opportunity,
+      Salinator asked Odyssevs to make a spell to quiet the sea, but he botched,
+      and the result angered the Faerie King of the Sea. 
+    - |
+      As a result, Odyssevs gave up his master's vocation, but he can nevery be 
+      sure that the king does not have agents upriver.
+    cost: -3
+  - cost: 3
+    detail: Satyr Blood
+    virtue: Strong Faerie Blood
+    narrative: |
+      His mother never told Odyssevs about the eerie encounter in the woods
+      on the Midsummer Night when she was betrothed to his father, and as a
+      child, the faeries were nothing but a story to him.  Getting older,
+      he has started to wonder about his appearance with unusually bright eyes
+      and short foot blades, and having encountered faeries elsewhere, he
+      is almost certain of some mystical heritage.
+  - cost: 1
+    detail: Intellego
+    virtue: Affinity with (art)
+  - cost: -1
+    flaw: Hallucinations
+    narrative: |
+      Odyssevs hears voices, in particular a deep and impressive basso voice 
+      which he attributes to Hermes.  He is convinced that it the ancient
+      god directs his endeavour to build an empire in his name.
+  - cost: -1
+    flaw: Uncertain faith
+    narrative: |
+      Odyssevs is raised a Christian, but his reverence to Hermes is greater.
+      Can he serve both gods?
+  - cost: 3
+    virtue: Elemental Magic
+    narrative: |
+      Odyssevs natural aptitude for the elements made him a good apprentice
+      to Salinator, who specialised in Aquam and Auram for the control of the
+      weather at sea.
+  - cost: -1
+    flaw: Sleep disorder
+    narrative: |
+      Odyssevs is easily bored, and when he zones out, he easily falls asleep.
+      When he is busy on a project or distracted by an idea, he can work until 
+      the early hours.
+  - cost: 1
+    virtue: Good teacher
+  - cost: 1
+    virtue: Inventive Genius
+  - cost: 1
+    virtue: Venus' Blessing
+    narrative: |
+      To be fair, Venus has nothing to do with this.
+      It is almost certainly just another aspect of the Satyr blood.
+  - ptrait: Uncertain faith
+    score: 1
+  - ptrait: Orderly
+    score: 1
+  - ptrait: Collaborative
+    score: 1
+  - ptrait: Ambitious
+    score: 3
+  - ptrait: Empire builder
+    score: 6
+- mode: Characteristics
+  changes:
+  - characteristic: Int
+    score: +2
+  - characteristic: Per
+    score: +1
+  - characteristic: Pre
+    score: +1
+  - characteristic: Com
+    score: +3
+  - characteristic: Sta
+    score: +1
+  - characteristic: Str
+    score: -2
+  - characteristic: Dex
+    score: -2
+  - characteristic: Qik
+    score: +1
+- mode: Early Childhood
+  changes:
+  - ability: 'Native Language: East Slavonic'
+    spec: Ukrainian
+    xp: 75
+  - ability: 'Area Lore: Kievan Rus'
+    spec: Don valley
+    xp: 5
+  - ability: Awareness
+    spec: Searching
+    xp: 5
+  - ability: Charm
+    spec: First Impression
+    xp: 15
+  - ability: Folk Ken
+    spec: Trade
+    xp: 15
+  - ability: Stealth
+    spec: Hiding
+    xp: 5
+  - ability: Second Sight
+    spec: Regione
+- mode: Later Life
+  changes:
+  - ability: Intrigue
+    spec: New alliances
+    xp: 15
+  - ability: Concentration
+    spec: Spell Concentration
+    xp: 15
+  - ability: Leadership
+    spec: Groups
+    xp: 15
+  years: 3
+- mode: Apprenticeship
+  changes:
+  - lab: 
+      name: CharGen Lab
+      state:
+        aura: 3
+  - art: Creo
+    xp: 0
+  - art: Intellego
+    xp: 55
+  - art: Muto
+    xp: 0
+  - art: Perdo
+    xp: 0
+  - art: Rego
+    xp: 0
+  - art: Animal
+    xp: 0
+  - art: Aquam
+    xp: 3
+  - art: Auram
+    xp: 45
+  - art: Corpus
+    xp: 0
+  - art: Herbam
+    xp: 0
+  - art: Ignem
+    xp: 3
+  - art: Imaginem
+    xp: 0
+  - art: Mentem
+    xp: 0
+  - art: Terram
+    xp: 19
+  - art: Vim
+    xp: 0
+  - ability: Hermes Lore
+    spec: Hibernia
+    xp: 5
+  - ability: Artes Liberales
+    spec: Ceremonial Casting
+    xp: 5
+  - ability: Latin
+    spec: Hermetic Usage
+    xp: 50
+  - ability: Tremere Lore
+    spec: House priorities
+    xp: 5
+    narrative: |
+      Far from an expert on the organisation, Odyssevs seems to have a particular
+      speciality of discerning what is important to his superiors, and not only
+      his immediate superior.
+  - ability: Hermes Code
+    spec: Certamen 
+    xp: 5
+  - ability: Magic Theory
+    spec: Spells
+    xp: 30
+  - ability: Parma Magica
+    spec: Mentem
+    xp: 5
+  - ability: Finesse
+    spec: Rego
+    xp: 5
+  - ability: Penetration
+    spec: Rego
+    xp: 5
+  - level: 5
+    spell: Prying Eyes
+    tefo: InIm
+  - level: 20
+    spell: The Inexorable Search
+    tefo: InCo
+  - level: 20
+    spell: The Miner's Keen Eye
+    tefo: InTe
+  - level: 20
+    spell: Posing the Silent Question
+    tefo: InMe
+  - level: 30
+    spell: Stone Tell of the Mind That Sits
+    tefo: InTe
+  - level: 25
+    spell: Eyes of the Bat
+    tefo: InAu
+  - possession:
+      weapon:
+      - Dagger
+  - possession:
+      name: Writing Materials
+  - combat:
+      weapon: Dodge
+  - combat:
+      weapon: Fist
+  - combat:
+      weapon: Knife
+  - combat:
+      weapon: Staff
+  - multiplicity: 1
+    possession: Lantern
+- mode: Post Gauntlet
+  years: 9
+  changes:
+  # Abilities
+  - ability: Magic Theory
+    xp: 45
+  - ability: Intrigue
+    xp: 15
+  - ability: Faerie Lore
+    spec: Faeries of the Sea
+    xp: 5
+  - ability: Magic Lore
+    spec: Hedge powers
+    xp: 5
+  - ability: Hermes Lore
+    spec: Novgorod
+    xp: 5
+  - ability: Parma Magica
+    xp: 25
+  - ability: Finesse
+    spec: Rego
+    xp: 10
+  # Elements
+  - art: Aquam
+    xp: 1
+  - art: Auram
+    xp: 3
+  - art: Ignem
+    xp: 5
+  # Techniques
+  - art: Intellego
+    xp: 6
+  - art: Muto
+    xp: 21
+  - art: Perdo
+    xp: 28
+  - art: Creo
+    xp: 15
+  - art: Rego
+    xp: 15
+  # Other Forms
+  - art: Imaginem
+    xp: 36
+  - art: Vim
+    xp: 15
+  - art: Mentem
+    xp: 15
+- mode: Post Gauntlet
+  years: 1
+  sourceQuality: 0
+  changes:
+  - level: 15
+    spell: Whispering Winds
+    tefo: InAu
+  - level: 15
+    spell: Charge of the Angry Winds
+    tefo: CrAu
+  - level: 15
+    spell: "Freezing Voice"
+    tefo: PeIg
+    duration: Mom
+    range: Voice
+    target: Ind
+    design:
+      - Base 5, +2 Voice
+    comment:
+      - Cause +5 damage to the target.  (Base 5, +2 Voice)
+  - spell: "Pit of the Gaping Earth"
+    level: 15
+    tefo: PeTe
+  comment:
+    - Four seasons to invent spells.
+    - "Lab totals: InAu 37, CrAu 31, PeIg 30, PeTe 30"
+- mode: Post Gauntlet
+  years: 1
+  sourceQuality: 0
+  changes:
+  - possession:
+      name: Odyssevs' Staff
+      unique: true
+      enchantment:
+        talisman: 10
+        effects:
+          - name: Invisibility of Wizard and their Talisman
+            level: 18
+            form: Im
+            technique: Re
+            duration: Conc
+            target: Ind
+            range: Per
+            modifiers: Six uses, maintain concentration.
+            trigger: |
+               Draw the symbol of Imaginem in the air, and then tap the toe of
+               the wearer.
+            comment:
+              - Lab total 37 (PeIm 25, Inventive Genius +3, Talisman +5, Im +4)
+            design: |
+              Effect 10 (Base 4, +1 conc, +1 changing image)
+              +5 maintain conc, +4 for twelve uses
+          - name: "Disguise of the Transformed Image"
+            level: 19
+            form: Im
+            technique: Mu
+            duration: Sun
+            target: Ind
+            range: Touch
+            modifiers: Six uses.
+            reference: "See the spell [ArM5:146]"
+            trigger: |
+                Trace the symbol of Imaginem on the target's chest
+                with the talisman.
+            comment:
+              - |
+                Lab total 38 (MuIm 24, Inventive Genius +3, Talisman +5, Muto +5,
+                +1 for shared form with previous effect)
+        attunements: 
+        - "Imaginem +4"
+        - "Muto +5"
+        - "Control things at a distance +4"
+      comment:
+      - "Original capacity: 10p Vim Vis invested
+        The talisman is opened with 10p vis (the brass shoe is $2\\times5$ for small
+        base metal.  The staff is large wood ($4\\times2$), the others pieces
+        are tiny and less than 10."
+      description:
+      - The talisman is a sturdy staff (project bolt or other missile ++)
+        of oak wood (+7 protection from storms) struck by lightning (Auram +2),
+        with a heavy brass (+3 music, +3 Ignem, +4 demons, devils, and angels)
+        shoe at one end and a lighter, more ornament silver cap at the top.
+        (+1 Terram, +2 Intellego, +3 protect spirits,
+        +5 lycanthropes in general, +10 harm lycanthrope),
+        Under the silver cap, there are pieces of 
+        Mercury ( +3 arts and sciences, +3 Aquam, +3 Terram, +5 Muto )
+        and Cinamon (+2 destroying ghosts, +4 Imaginem).
+  comment:
+    - Four seasons to prepare, attune, and enchant talisman.
+- mode: Post Gauntlet
+  years: 1
+  sourceQuality: 0
+  changes:
+  - possession:
+      enchantment:
+        lesseritem:
+          name: Stone-Cutting Knife
+          reference: "[@cov]"
+          description: a bronze chisel
+          level: 15
+          form: Te
+          technique: Re
+  - possession:
+      enchantment:
+        lesseritem:
+          name: Porter's Glove
+          reference: "[@cov]"
+          description: a durable leather glove
+          level: 15
+          form: Te
+          technique: Re
+  - possession:
+      name: Odyssevs' Staff
+      enchantment:
+        talisman: 10
+        effects:
+          - name: "Shriek of the Impending Shafts"
+            level: 16
+            form: He
+            technique: In
+            duration: Conc
+            target: Ind
+            range: Per
+            modifiers: "Item maintains concentration. Two uses."
+            trigger: "Trace the sign of herbam above ground and tap the wearer's forehead."
+            comment: 
+            - |
+              "Lab Total 23 + Inventive Genius 3 + Talisman 5 + Intellego 2 = 33)
+              Duration Conc and item maintains concentration."
+        attunements: 
+        - "Terram +3"
+        - "Intellego» +2"
+  comment:
+    - "One season for the Stone-Cutting Knife [@cov].
+      Lab-Total 24 + Inventive Genius 3 + Bronze 3 = 30"
+    - "One season for the Porter's Glove [@cov].
+      Lab-Total 24 + Inventive Genius 3 + Glove 4 = 31"
+    - "One season to invest another 10p Vim Vis in the Talisman."
+    - One season to enchant talisman with
+      the *Shriek of the Impending Shafts* (InHe15) effect.
+      Lab Total 23 + Inventive Genius 3 + Talisman 5 + Intellego 2 = 33)
+      Duration Conc and item maintains concentration.  Two uses.
+futureAdvancement:
+- season: Spring 1220
+  mode: "Exposure: Work"
+  narrative: Installing himself in the lab.
+  changes:
+  - ability: Magic Theory
+    xp: 2
+  - lab:
+      name: Odyssevs' Lab at Elk's Run
+      narrative: A large room adjacent to his living quarters.
+      state:
+        aura: 5
+        virtues:
+        - name: Dedicated Building
+          bonus:
+          - name: General Quality
+            score: 1
+          - name: Upkeep
+            score: 2
+          - name: Activity
+            score: 1
+            specialisation: Experimentation
+- season: Summer 1220
+  mode: "Exposure: Lab Work"
+  changes:
+    - ability: Parma Magica
+      xp: 2
+    - spell: Proving the Alignment of Herbam 
+      tefo: InVi
+      level: 5
+      comment:
+        - Touch, Momentary, Individual
+        - Tells the caster if the Aura they are in is aligned to the Art of Herbam.
+    - spell: Listening to the Magical Veil
+      tefo: InVi
+      level: 25
+      comment:
+      - Touch, Sun, Hearing
+      - |
+        Allows the caster to hear the boundaries of Magical regiones and 
+        learn their rough shape. The caster cannot lead others through 
+        with this spell unless it becomes Vision target. 
+        Due to Experimentation this spell can detect both Magic and Faerie regiones
+- season: Autumn 1220
+  mode: Reading
+  reads:
+    - book: MentemL16Q13
+  changes:
+    - art: Mentem
+      levelCap: 16
+      xp: 13
+  narrative: Reads the Mentem Summa L16Q13.
+- season: Winter 1220
+  mode: Reading
+  reads:
+    - book: MentemL16Q13
+  changes:
+    - aging:
+        die: 3
+    - art: Mentem
+      levelCap: 16
+      xp: 13
+  narrative: Reads the Mentem Summa L16Q13.
+- season: Spring 1221
+  mode: Reading
+  reads:
+    - book: MentemL16Q13
+  changes:
+    - art: Mentem
+      levelCap: 16
+      xp: 13
+  narrative: Reads the Mentem Summa L16Q13.
+- season: Summer 1221
+  mode: Adventure
+  sourceQuality: 10
+  changes:
+  - ability: Intrigue
+    spec: Hibernia
+    xp: 5
+  - ability: Hermes Lore
+    spec: Hibernia
+    xp: 5
+  narrative: Odyssevs attends the tribunal meeting at Circulus Ruber, trading
+    favors with the covenants of Hibernia in the Tremere fashion.
+- season: Autumn 1221
+  mode: Reading
+  reads:
+    - book: MentemL16Q13
+  changes:
+    - art: Mentem
+      levelCap: 16
+      xp: 13
+  narrative: Reads the Mentem Summa L16Q13.
+- season: Winter 1221
+  mode: Reading
+  reads:
+    - book: MentemL16Q13
+  changes:
+    - aging:
+        die: 6
+    - art: Mentem
+      levelCap: 16
+      xp: 13
+  narrative: Reads the Mentem Summa L16Q13.
+- season: Spring 1222
+  mode: "Taught"
+  narrative: Taught by Dijana
+  changes:
+  - ability: Parma Magica
+    xp: 18
+- season: Summer 1222
+  mode: "Exposure: Lab Work"
+  narrative: Make Lesser Enchanted Devices from lab texts (ReTe)
+  comment: The tribunal also convened this season.
+  changes:
+  - ability: Magic Theory
+    xp: 2
+- season: Spring 1224
+  mode: "Taught"
+  narrative: Taught by Aurorus
+  changes:
+  - ability: Magic Theory
+    xp: 20

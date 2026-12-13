@@ -2,11 +2,11 @@ charID: Eogan mac Eogan
 concept:
   appearance: Slender, charming guy with dark hair. The clothes are clean, but smell
     of dog.
-  born: 1230
+  born: 1196
   charData:
     Background: 
-      "Born after his fathers death in Winter 1230. Astrið read a death
-      prophecy for the newborn Eogan at the fair in 1230.  The covenant has always
+      "Born after his fathers death in Winter 1196. Astrið read a death
+      prophecy for the newborn Eogan at the fair in 1196.  The covenant has always
       treated him well, in honour of his father. However, he cannot free himself
       from his father's fate and has never been able to trust the magi. His mother
       remarried and he has a couple of half-siblings in the village He has always
@@ -14,7 +14,7 @@ concept:
       was not there. Seeing his aptitude with dogs, Una's mundane assistants trained
       him."
     Prophecy: "*He shall live like his father; die like his father.*  (Astri\xF0.\
-      \ spoken at the Autumn fair 1230)"
+      \ spoken at the Autumn fair 1196)"
     Size: 0
   charGlance: {}
   charType: Companion
@@ -46,7 +46,7 @@ futureAdvancement:
     and Sean recover the horn from a mound which also contains an Hermetic sanctum.  Eogan
     stays out of the mound, for fear of the magi's dangers.  The aura there is faerie.
   - 'Eogan brings: horse, spear, bow, four hunting dogs, standard grog pack.'
-  season: Summer 1254
+  season: Summer 1220
   sourceQuality: 10
 - changes:
   - ability: Animal Handling
@@ -58,14 +58,14 @@ futureAdvancement:
   - Each dog has zero confidence and thus an effective might of 1.
   mode: Exposure Taming
   narrative: Train three lymers and two greyhounds to Loyal +1.
-  season: Autumn 1254
+  season: Autumn 1220
   sourceQuality: 2
 - changes:
   - ability: Hunt
     xp: 2
   mode: Exposure Training
   narrative: Train one lymer in hunt +8 xp.
-  season: Winter 1255
+  season: Winter 1220
   sourceQuality: 2
 - changes:
   - ability: Hermes Lore
@@ -79,14 +79,14 @@ futureAdvancement:
   mode: Adventure
   narrative: Eogan discussed horse training and possible trade with the visitors from
     Lambaird.
-  season: Spring 1255
+  season: Spring 1221
   sourceQuality: 8
 - changes:
   - ability: Hunt
     xp: 2
   mode: Exposure Training
   narrative: Train second lymer in hunt +8 xp.
-  season: Summer 1255
+  season: Summer 1221
   sourceQuality: 2
 - changes:
   - ability: Animal Handling
@@ -96,14 +96,14 @@ futureAdvancement:
     5.
   mode: Exposure Taming
   narrative: Train two lymers to Loyal +2, and one mastiff to +1.
-  season: Autumn 1255
+  season: Autumn 1221
   sourceQuality: 2
 - changes:
   - ability: Hunt
     xp: 2
   mode: Exposure Training
   narrative: Train one lymer in hunt +8 xp (+16 total).
-  season: Winter 1256
+  season: Winter 1221
   sourceQuality: 2
 - changes:
   - ability: Hunt
@@ -115,26 +115,26 @@ futureAdvancement:
   - Mastiff 1. Loyal +1.
   mode: Exposure Training
   narrative: Train second lymer in hunt +8 xp (+16 total).
-  season: Spring 1256
+  season: Spring 1222
   sourceQuality: 2
 - changes:
   - ability: Storytelling
     xp: 6
   mode: Practice
-  season: Summer 1256
+  season: Summer 1222
   sourceQuality: 4
 - changes:
   - ability: Survival
     xp: 6
   mode: Practice
-  season: Autumn 1256
+  season: Autumn 1222
   sourceQuality: 4
 - changes:
   - ability: Hunt
     xp: 2
   mode: Exposure Training
   narrative: Train one lymer in hunt +8 xp (+24 total).
-  season: Winter 1257
+  season: Winter 1223
   sourceQuality: 2
 - changes:
   - ability: Hunt
@@ -147,26 +147,26 @@ futureAdvancement:
   - Mastiff 1. Loyal +1.
   mode: Exposure Training
   narrative: Train one lymer in hunt +8 xp (+32 total).
-  season: Spring 1257
+  season: Spring 1223
   sourceQuality: 2
 - changes:
   - ability: Survival
     xp: 6
   mode: Practice
-  season: Summer 1257
+  season: Summer 1223
   sourceQuality: 4
 - changes:
   - ability: Survival
     xp: 6
   mode: Practice
-  season: Autumn 1257
+  season: Autumn 1223
   sourceQuality: 4
 - changes:
   - ability: Hunt
     xp: 2
   mode: Exposure Training
   narrative: Train second lymer in hunt +8 xp (+24 total).
-  season: Winter 1258
+  season: Winter 1224
   sourceQuality: 2
 - changes:
   - ability: Hunt
@@ -178,7 +178,7 @@ futureAdvancement:
   - Mastiff 1. Loyal +1.
   mode: Exposure Training
   narrative: Train second lymer in hunt +8 xp (+32 total).
-  season: Spring 1258
+  season: Spring 1224
   sourceQuality: 2
 pregameAdvancement:
 - changes:
