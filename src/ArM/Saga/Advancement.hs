@@ -143,8 +143,12 @@ advanceTo t hist saga
 addState :: Saga -> SagaHistory -> SagaHistory
 addState s = M.insert (seasonTime s) s
 
--- | Map an advancement step on every covenant.  Covenants with no
--- current advancement are left alone.
+-- | Map an advancement step on every covenant.  Every covenant has
+-- a current advancement in every season:  'initCovAdvancement'
+-- records an empty one when the covenant has nothing planned, so
+-- the step is always applied.  This differs from 'charMap', which
+-- leaves idle characters alone, for they keep the previous
+-- season's advancement as their current one.
 covenMap :: ( AdvContext -> Covenant -> Covenant ) -> AdvContext -> Saga -> Saga
 covenMap f ctx st = st { covenants = M.map g $ covenants st }
      where g c = f ctx c
