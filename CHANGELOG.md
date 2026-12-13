@@ -35,13 +35,15 @@ inferences add messages.
   ages even when the change only records the roll, and the roll
   total is computed from the die and the character's aging bonus.
   Each year past the age limit calls for a roll, and multi-year
-  pre-game advancements take a list of rolls, one per year.  The
-  aging table is applied: apparent age falls behind on low rolls,
-  aging points are placed on the characteristics named by the table
-  or, on results of 10 to 12, chosen by the player, and the matching
-  Decrepitude points are inferred.  A crisis is reported as a
-  warning and spends the Longevity Ritual, which also gives one
-  warping point per year.
+  pre-game advancements take a list of rolls, one per year.  A
+  character under a Longevity Ritual rolls every year no matter
+  his age, with rolls of ten and more counting as nine before the
+  age limit.  The aging table is applied: apparent age falls
+  behind on low rolls, aging points are placed on the
+  characteristics named by the table or, on results of 10 to 12,
+  chosen by the player, and the matching Decrepitude points are
+  inferred.  A crisis is reported as a warning and spends the
+  Longevity Ritual, which also gives one warping point per year.
 
 ### Robustness
 

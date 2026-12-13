@@ -248,6 +248,23 @@ prop_inferAgingRitual =
   where ad = runAging 30 4 $ mkAdv 0
             [ defaultPT { aging = Just defaultAging { agingRollDie = Just 10 } } ]
 
+-- | Under a Longevity Ritual, a roll is due for every year, even
+-- before the age limit.
+prop_inferAgingRitualDue :: Property
+prop_inferAgingRitualDue =
+    validation ad === [ ValidationError
+        "Aging roll required for each year under the Longevity Ritual (1 due, 0 given)." ]
+  where ad = runAging 25 4 $ mkAdv 0 []
+
+-- | A low roll under a Longevity Ritual means no apparent aging,
+-- as on any other year.
+prop_inferAgingRitualApparent :: Property
+prop_inferAgingRitualApparent =
+    agingRollOf ad === Just 0
+    .&&. fmap deltaYounger (aging =<< agingPTOf ad) === Just 1
+  where ad = runAging 25 4 $ mkAdv 0
+            [ defaultPT { aging = Just defaultAging { agingRollDie = Just 1 } } ]
+
 agingTests :: [(String, Property)]
 agingTests =
     [ ("ArM.Trait.Aging: no apparent aging on 2 or less", property prop_agingTable_noApparentAging)
@@ -266,4 +283,6 @@ agingTests =
     , ("aging inference reports missing rolls", property prop_inferAgingMissing)
     , ("aging inference counts the rolls due", property prop_inferAgingDue)
     , ("aging inference caps the roll under a ritual", property prop_inferAgingRitual)
+    , ("aging inference demands rolls under a ritual", property prop_inferAgingRitualDue)
+    , ("aging inference moves apparent age under a ritual", property prop_inferAgingRitualApparent)
     ]

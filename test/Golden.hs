@@ -62,6 +62,7 @@ goldenFiles =
     , "1221_Spring1221/Tessa Tanagh (Winter 1220).md"
     , "1221_Spring1221/Elk's Run (Winter 1220).md"
     , "1222_Spring1222/Tessa Tanagh (Winter 1221).md"
+    , "1222_Spring1222/Hieronymus ex Jerbiton (Winter 1221).md"
     ]
 
 -- | Regression tests for the markdown output.

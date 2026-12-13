@@ -87,8 +87,10 @@ inferProtoTraits cs xs =  g xs ++ f xs  ++ h xs
 -- The aging change is created if need be, and the number of years
 -- covered by the advancement is entered, so that the character
 -- ages even when the change only records the aging roll.  An
--- aging roll is due for every year of age gained past the age
--- limit, 35 by default.  The rolls are given in the aging change,
+-- aging roll is due for every year of age gained:  a character
+-- under a Longevity Ritual rolls every year no matter his age,
+-- while any other character rolls only for the years past the age
+-- limit, 35 by default [ArM].  The rolls are given in the aging change,
 -- either as a list of rolls for multi-year advancements, or as a
 -- single 'die' or 'roll';  the single roll applies to the last
 -- year of the advancement, and the rolls of the list to one year
@@ -115,13 +117,16 @@ agingInference cs ad
     a0 = age cs
     a1 = a0 + yr
     yl = fromMaybe 35 $ fmap ageLimit $ ageObject cs
-    -- one roll is due for every year of age gained past the limit
-    due = length [ () | a <- [a0+1 .. a1], a > yl ]
+    -- one roll is due for every year of age gained, if the
+    -- character is under a Longevity Ritual, and otherwise one
+    -- roll for every year past the age limit [ArM]
+    due = length [ () | a <- [a0+1 .. a1], lr > 0 || a > yl ]
     dueVal | due == 0 || n >= due = []
-           | otherwise = [ ValidationError $
-                  "Aging roll required for each year past the age limit "
-                  ++ show yl ++ " (" ++ show due ++ " due, "
+           | otherwise = [ ValidationError $ "Aging roll required for "
+                  ++ why ++ " (" ++ show due ++ " due, "
                   ++ show n ++ " given)." ]
+      where why | lr > 0 = "each year under the Longevity Ritual"
+                | otherwise = "each year past the age limit " ++ show yl
 
     -- the aging change given in the advancement, if any
     old = [ p | p <- changes (explicitAdv ad), traitKey p == AgeKey ]
@@ -147,7 +152,7 @@ agingInference cs ad
         Nothing -> ( 0, [], False
                   , [ ValidationError $ "Aging roll for age " ++ show a
                       ++ " has neither die nor roll." ], r )
-        Just t -> ( agingApparent oc, cp, agingCrisis oc
+        Just (t, capped) -> ( agingApparent oc, cp, agingCrisis oc
                   , Validated okmsg : vs, r { rollTotal = Just t } )
           where oc = agingTable t
                 (cp, vs)
@@ -157,18 +162,22 @@ agingInference cs ad
                               ++ ": the characteristic for the aging point is not chosen." ] )
                         Just c -> ( [ (c,1) ], [] )
                   | otherwise = ( agingPointList oc, [] )
-                okmsg = "Aging roll " ++ show t ++ " (" ++ showDie (rollDie r)
+                okmsg = "Aging roll " ++ show t
+                      ++ " (" ++ showDie (rollDie r) ++ capmsg
                       ++ ") at age " ++ show a ++ "."
+                capmsg | capped = ", capped"
+                       | otherwise = ""
                 showDie (Just d) = show d
                 showDie Nothing = "no die"
-    -- the total of a roll:  given directly, or inferred from the
+    -- the total of a roll, with a flag telling whether it was
+    -- capped:  the total is given directly, or inferred from the
     -- die and the aging roll bonus of the character at that age
     totalOf r a = case rollTotal r of
-        Just t -> Just t
+        Just t -> Just (t, False)
         Nothing -> fmap (\d -> cap a (d + charAgingBonusAt cs a)) (rollDie r)
     -- a Longevity Ritual caps the roll before the age limit [ArM]
-    cap a t | lr > 0 && a <= yl = min t 9
-            | otherwise = t
+    cap a t | lr > 0 && a <= yl = (min t 9, t > 9)
+            | otherwise = (t, False)
     lr = fromMaybe 0 $ fmap longevityRitual $ ageObject cs
 
     -- a crisis spends the Longevity Ritual [ArM]

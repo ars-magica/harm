@@ -94,6 +94,10 @@ pregameAdvancement:
   years: 5
 - mode: Apprenticeship
   changes:
+  - aging:
+      comment: A longevity ritual, cast by his pater as a parting gift at the
+        end of the apprenticeship.
+      longevity: 4
   - art: Creo
     xp: 0
   - art: Intellego
@@ -209,6 +213,8 @@ futureAdvancement:
 - season: Winter 1220
   sourceQuality: 14
   changes:
+  - aging:
+      die: 1
   - ability: Magic Theory
     levelCap: 4
     spec: Self initiation
@@ -248,6 +254,10 @@ futureAdvancement:
   reads:
     book: MentemQ14Maine
   changes:
+  - aging:
+      comment: Under the ritual, rolls of ten and more count as nine before
+        the age limit.
+      die: 12
   - art: Mentem
     xp: 14
   narrative: Returns to Maine's Mentem tractatus.

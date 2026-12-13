@@ -11,6 +11,7 @@
         + The volume counts as two tractatus, so the second reading is valid.
         + Reads *Hibernian Musings on the Hermetic Arts - Volume 8 Mentem* by Maine Chleitigh ex Bonisagus (No Time)
         + Validated: Correctly spent 14 xp.
+        + Validated: Aging roll 9 (12, capped) at age 27.
     + Cieran the Fletcher ex Miscellanea (Reading)
         + *Returns to Serafinus's Vim tractatus.*
         + This is a test case for rereading a tractatus.  The volume counts as a single tractatus, so the second reading is invalid and must be reported as an error.
@@ -68,6 +69,7 @@
         + Reads *New omnibus after Bonisagus* by Unknown (No Time)
         + Validated: Correctly spent 14 xp.
         + **Error:** Source quality 14 does not match the book quality 12.
+        + Validated: Aging roll -1 (1) at age 26.
     + Cieran the Fletcher ex Miscellanea (Adventure)
         + *Jerome's Tower - covenant service*
         + Validated: Correctly spent 14 xp.
