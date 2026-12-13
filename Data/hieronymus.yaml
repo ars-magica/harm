@@ -183,6 +183,66 @@ pregameAdvancement:
       weapon: Knife
   - multiplicity: 1
     possession: Lantern
+- mode: Post Gauntlet
+  years: 15
+  changes:
+  - aging:
+      comment: The longevity ritual of his pater caps every roll before
+        the age limit, so the fifteen years leave no mark;  the three low
+        rolls let the apparent age fall behind.
+      rolls:
+      - die: 7
+      - die: 5
+      - die: 2
+      - die: 8
+      - die: 4
+      - die: 6
+      - die: 9
+      - die: 3
+      - die: 12
+      - die: 5
+      - die: 8
+      - die: 6
+      - die: 4
+      - die: 7
+      - die: 5
+  - ability: Artes Liberales
+    xp: 25
+  - ability: Bargain
+    xp: 15
+  - ability: Concentration
+    xp: 15
+  - ability: Etiquette
+    xp: 30
+  - ability: Folk Ken
+    xp: 15
+  - ability: Guile
+    xp: 35
+  - ability: Hermes Lore
+    xp: 15
+  - ability: Intrigue
+    xp: 50
+  - ability: Magic Theory
+    xp: 30
+  - ability: Parma Magica
+    xp: 40
+  - ability: Penetration
+    xp: 15
+  - ability: Philosophiae
+    xp: 15
+  - ability: Teaching
+    xp: 45
+  - art: Creo
+    xp: 15
+  - art: Imaginem
+    xp: 45
+  - art: Intellego
+    xp: 15
+  - art: Mentem
+    xp: 30
+  comment:
+  - Fifteen years in Cambridge and at the court of the bishop, teaching,
+    scheming, and cultivating the arts of the mind.
 futureAdvancement:
 - season: Spring 1220
   mode: Reading
@@ -262,8 +322,10 @@ futureAdvancement:
     book: MentemQ14Maine
   changes:
   - aging:
-      comment: Under the ritual, rolls of ten and more count as nine before
-        the age limit.
+      comment: Past the age limit, the ritual no longer caps the roll;
+        the twelve stands as it falls, and its aging point goes where
+        he chooses it.
+      characteristic: Sta
       die: 12
   - art: Mentem
     xp: 14

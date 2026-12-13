@@ -29,7 +29,7 @@ Appearance
 : Small frame, a ltttle stocky but agile.  Half-long, brown, straight hair.
 
 Born
-: 1212
+: 1183
 
 Player
 : George
@@ -62,7 +62,7 @@ Size
     + Craft: Cooking [Camping] 1 (0xp)
     + Folk ken [Judge of character] 1 (4xp)
     + Hunt [Track] 5 (5xp)
-    + Intrigue [  --  ] 1 (0xp)
+    + Intrigue [  --  ] 1 (2xp)
     + Legerdemain [pickpocket] 4 (0xp)
     + Munster Lore [Outback] 1 (0xp)
     + Native Language: Irish [Munster] 5 (0xp)
@@ -161,11 +161,11 @@ Size
         + Ability: Animal Ken 5xp; 
     + Validation
         + Validated: Correctly spent 10 xp.
-+ Spring 1220 (5xp) Taught
++ Spring 1220 (7xp) Taught
     + *Hieronymus teaches Tessa the arts of courtly scheming.*
     + Changing traits
-        + Ability: Intrigue 5xp; 
+        + Ability: Intrigue 7xp; 
     + Validation
-        + Validated: Correctly spent 5 xp.
-        + Validated: Taught by Hieronymus ex Jerbiton (SQ 5).
+        + Validated: Correctly spent 7 xp.
+        + Validated: Taught by Hieronymus ex Jerbiton (SQ 7).
 ## Future Advancement

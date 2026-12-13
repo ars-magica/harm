@@ -29,7 +29,7 @@ Appearance
 : Small frame, a ltttle stocky but agile.  Half-long, brown, straight hair.
 
 Born
-: 1212
+: 1183
 
 Player
 : George

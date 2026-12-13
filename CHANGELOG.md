@@ -34,6 +34,25 @@ formats and the advancement pipeline are listed below.
   characters advance side by side through 1220 and 1221;  his
   sheets are generated and tracked by the golden tests, as are
   those of Odyssevs.
+* The birth years match the ages of the characters.  Every
+  character joins the saga in Spring 1220, and the year of birth
+  added to the age of the game start now gives 1220 for each of
+  them:  Cieran is born in 1195 and Tessa in 1183, and Eogan and
+  Odyssevs were right all along.
+* Hieronymus gains the fifteen post-gauntlet years his age calls
+  for.  Born in 1180, he is forty at the game start, an
+  established magus of Cambridge and the court of the bishop, as
+  his concept and his parting-gift longevity ritual say:  the
+  years bring him 450 xp of study and scheming, and the ritual
+  caps every aging roll before the age limit, leaving no mark
+  but three years of apparent youth and the warping the ritual
+  itself gives, one point a year.  Past the age limit, in 1221,
+  his roll of twelve stands uncapped and takes its aging point
+  where he chooses it, on Stamina, his first point of
+  Decrepitude.  His keener Teaching raises the source quality of
+  the season Tessa spends studying with him, and she now spends
+  what it gives.  His game start and Winter 1220 sheets join the
+  golden set, tracked like those of the other characters.
 
 ### Narrative and comment
 

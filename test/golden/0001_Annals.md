@@ -32,7 +32,7 @@
         + The volume counts as two tractatus, so the second reading is valid.
         + Reads *Hibernian Musings on the Hermetic Arts - Volume 8 Mentem* by Maine Chleitigh ex Bonisagus (No Time)
         + Validated: Correctly spent 14 xp.
-        + Validated: Aging roll 9 (12, capped) at age 27.
+        + Validated: Aging roll 12 (12) at age 42.
     + Eogan mac Eogan (Training (Exposure))
         + *Train one lymer in hunt +8 xp (+16 total).*
         + Validated: Correctly spent 2 xp.
@@ -137,7 +137,7 @@
         + Validated: Correctly spent 14 xp.
         + Validated: Gave Writing Materials to Covenant: Elk's Run.
         + **Error:** Source quality 14 does not match the book quality 12.
-        + Validated: Aging roll -1 (1) at age 26.
+        + Validated: Aging roll 1 (1) at age 41.
     + Eogan mac Eogan (Training (Exposure))
         + *Train one lymer in hunt +8 xp.*
         + Validated: Correctly spent 2 xp.
@@ -202,8 +202,8 @@
             + acquired: *Fundamental Fast Casting* by Chief Librarian at Elk's Run (No Time), Unnamed Item, a dragon hide, Three mysterious black gems
     + Tessa Tanagh (Taught)
         + *Hieronymus teaches Tessa the arts of courtly scheming.*
-        + Validated: Correctly spent 5 xp.
-        + Validated: Taught by Hieronymus ex Jerbiton (SQ 5).
+        + Validated: Correctly spent 7 xp.
+        + Validated: Taught by Hieronymus ex Jerbiton (SQ 7).
     + Odyssevs ex Tremere (Work (Exposure))
         + *Installing himself in the lab.*
         + Validated: Correctly spent 2 xp.

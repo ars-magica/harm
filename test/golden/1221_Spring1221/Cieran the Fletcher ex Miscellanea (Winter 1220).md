@@ -23,7 +23,7 @@ Appearance
 : Cheerful, moving slowly and carefully.  Dresses like a craftsman, with a sturdy leather apron and tool belt.
 
 Born
-: 1192
+: 1195
 
 Player
 : George
