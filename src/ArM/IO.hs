@@ -50,6 +50,7 @@ writeSaga saga = do
       writeSagaStates sagas
       writeSagaAnnals'  sagas
       writeLibraryPages saga
+      writeImages saga
       writeMystProject  sagas
       return () 
   where

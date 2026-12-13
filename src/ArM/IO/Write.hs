@@ -19,6 +19,7 @@ module ArM.IO.Write (
          , writeSagaStates
          , writeSagaAnnals
          , writeLibraryPages
+         , writeImages
        ) where
 
 import System.Directory
@@ -31,6 +32,7 @@ import ArM.Sheet
 import ArM.Types.Harm
 import ArM.Story
 import ArM.Saga
+
 
 -- | Open an output file with LF line endings on every platform.
 -- A text mode handle translates newlines to the platform convention,
@@ -115,5 +117,29 @@ writeLibraryPages saga = do
            if ok
              then BS.readFile fn >>= BS.writeFile (dir </> takeFileName fn)
              else putStrLn ("ERROR [writeLibraryPages] No such file: " ++ fn)
+
+
+-- | Copy the portraits of the characters into the images
+-- subdirectory of the output directory, so that the book project
+-- is self-contained and the images ship with the pages.  The
+-- image directory of the saga file gives the address of the
+-- images on the pages;  the image source names the directory
+-- where the image files are found.  Nothing is copied when the
+-- saga file names no image source.
+writeImages :: Saga -> IO ()
+writeImages saga = maybe (return ()) copy $ imageSource $ sagaFile saga
+  where
+    dir = rootDir saga </> "images"
+    portraits = [ p | c <- characterList saga
+                    , Just p <- [ portrait $ concept c ] ]
+    copy srcdir = do
+        createDirectoryIfMissing True dir
+        mapM_ (cp srcdir) portraits
+    cp srcdir p = do
+        ok <- doesFileExist fn
+        if ok
+          then BS.readFile fn >>= BS.writeFile (dir </> p)
+          else putStrLn ("ERROR [writeImages] No such file: " ++ fn)
+      where fn = srcdir </> p
 
 

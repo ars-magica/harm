@@ -225,6 +225,12 @@ formats and the advancement pipeline are listed below.
   the labs key.  Design records of a real season, such as the
   pre-saga history, show in the annals like in-game records.
 * Output files are written with explicit LF newlines.
+* The character portraits are copied into the book project, so it
+  is self-contained:  the image source of the saga file names the
+  directory holding the image files, the image directory gives
+  their address on the pages, and the portraits used by the
+  characters land under that address in the output.  The golden
+  tests track the copied images.
 * The data model can be written back to YAML through
   `ArM.IO.YAML`, for interactive applications.  The `ToJSON`
   instances are rewritten to mirror the input parsers, writing the

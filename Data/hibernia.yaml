@@ -23,6 +23,7 @@ myst:
   site:
     template: book-theme
 imageDir: /images/
+imageSource: Data/images
 libraryFiles:
 - Data/Library/Folio-1109.md
 description:

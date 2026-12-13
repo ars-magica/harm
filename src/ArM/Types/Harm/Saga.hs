@@ -105,6 +105,7 @@ data SagaFile = SagaFile
          , covenantFiles :: [String]
          , characterFiles :: [String]
          , imageDir :: Maybe String
+         , imageSource :: Maybe String
          , spellFiles :: [ String ]
          , weaponFiles :: [ String ]
          , armourFiles :: [ String ]
@@ -124,6 +125,7 @@ instance ToJSON SagaFile where
         , pairIf (not (null (covenantFiles x))) "covenantFiles" (covenantFiles x)
         , pairIf (not (null (characterFiles x))) "characterFiles" (characterFiles x)
         , Just ("imageDir" .= imageDir x)
+        , Just ("imageSource" .= imageSource x)
         , pairIf (not (null (spellFiles x))) "spellFiles" (spellFiles x)
         , pairIf (not (null (weaponFiles x))) "weaponFiles" (weaponFiles x)
         , pairIf (not (null (armourFiles x))) "armourFiles" (armourFiles x)
@@ -142,6 +144,7 @@ instance FromJSON SagaFile where
        <*> v .:? "covenantFiles" .!= []
        <*> v .:? "characterFiles" .!= []
        <*> v .:? "imageDir"
+       <*> v .:? "imageSource"
        <*> fileLists v "spellFile" "spellFiles" [ "spells.yaml" ]
        <*> fileLists v "weaponFile" "weaponFiles" [ "weapons.yaml" ]
        <*> fileLists v "armourFile" "armourFiles" [ "armour.yaml" ]

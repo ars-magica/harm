@@ -53,6 +53,8 @@ goldenFiles =
     [ "index.md"
     , "0001_Annals.md"
     , "myst.yml"
+    , "images/cieran.jpeg"
+    , "images/eogan.jpeg"
     , "0010_GameStart/index.md"
     , "0010_GameStart/Cieran the Fletcher ex Miscellanea (Game Start).md"
     , "0010_GameStart/Tessa Tanagh (Game Start).md"
