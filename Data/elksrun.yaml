@@ -10,6 +10,8 @@ concept:
   founded: 1170
   name: Elk's Run
   tribunal: Hibernia
+  data:
+    Adventure SQ: 15
 history: []
 design:
   - type: Boons and Hooks

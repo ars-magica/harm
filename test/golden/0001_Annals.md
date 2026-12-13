@@ -1,5 +1,11 @@
 # Annals
 + ## Winter 1221
+    + Tessa Tanagh (Adventure)
+        + *Tessa tracks a beast that plagues the covenant's herds.*
+        + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.
+        + Validated: Correctly spent 15 xp.
+        + Validated: Adventure SQ 15 from Elk's Run.
+        + **Error:** Older than 35. Aging roll required.
     + Hieronymus ex Jerbiton (Reading)
         + *Returns to Maine's Mentem tractatus.*
         + The volume counts as two tractatus, so the second reading is valid.

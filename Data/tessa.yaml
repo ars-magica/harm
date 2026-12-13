@@ -79,6 +79,19 @@ futureAdvancement:
   comment: 'This is a test case for the limits of copying:  the summa is too
     large to copy in a single season, and the attempt must be reported as
     an error.'
+- season: Winter 1221
+  mode: Adventure
+  changes:
+  - ability: Hunt
+    xp: 5
+  - ability: Awareness
+    xp: 5
+  - ability: Survival
+    xp: 5
+  narrative: Tessa tracks a beast that plagues the covenant's herds.
+  comment: 'This is a test case for inferring the adventure SQ from the
+    covenant.  Elk''s Run defines Adventure SQ 15 in its data block, and no
+    source quality is given here.'
 pregameAdvancement:
 - changes:
   - cost: 1

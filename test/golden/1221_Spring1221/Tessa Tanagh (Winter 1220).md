@@ -123,3 +123,10 @@ Size
     + This is a test case for the limits of copying:  the summa is too large to copy in a single season, and the attempt must be reported as an error.
     + 
         + Ability: Folk ken 2xp; 
++ Winter 1221 Adventure
+    + *Tessa tracks a beast that plagues the covenant's herds.*
+    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.
+    + 
+        + Ability: Hunt 5xp; 
+        + Ability: Awareness 5xp; 
+        + Ability: Survival 5xp; 
