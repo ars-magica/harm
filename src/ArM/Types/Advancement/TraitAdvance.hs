@@ -160,6 +160,11 @@ advanceOtherTrait a x = updateOther y x
 advancePossession :: ProtoTrait -> Possession -> ( Possession, [ Validation ] )
 advancePossession p x = f (possession p)
     where f Nothing = ( x, [ ValidationError "Advancing possession with no possession given" ] )
+          -- a negative count takes items away, and the trait is lost
+          -- when the last one goes;  this is used for possessions
+          -- given away to another character or covenant
+          f (Just i) | count i < 0 =
+                 ( x { itemCount = max 0 (itemCount x + count i) }, [] )
           f (Just i)
              | uniqueItem x = ( advanceItem i x, [] )
              | uniqueItem i && count x > 1 =

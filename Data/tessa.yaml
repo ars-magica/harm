@@ -85,6 +85,10 @@ futureAdvancement:
   - aging:
       characteristic: Str
       die: 7
+  - possession:
+      name: Tracks and Trails
+    gives:
+      covenant: Elk's Run
   - ability: Hunt
     xp: 5
   - ability: Awareness
@@ -96,7 +100,8 @@ futureAdvancement:
     covenant.  Elk''s Run defines Adventure SQ 15 in its data block, and no
     source quality is given here.  The aging roll of 7 with bonus 4 gives
     a total of 11 on the aging table, for one aging point in a
-    characteristic chosen by the player.'
+    characteristic chosen by the player.  The give change hands the
+    tractatus written in Summer 1221 over to the covenant library.'
 pregameAdvancement:
 - changes:
   - cost: 1

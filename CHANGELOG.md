@@ -27,6 +27,16 @@ inferences add messages.
   of the original, a written tractatus has quality equal to the
   author's Communication + 6.  Books owned by a character are listed
   on the character sheet.
+* A character can give a possession to another character or to the
+  covenant, with a give change naming the possession and the
+  recipient.  The acquire and lose changes are inferred from it:
+  the giver's advancement receives a change taking the items away,
+  and the recipient acquires them, a covenant outright and a
+  character through an inferred acquisition in their current
+  advancement, a fresh one being recorded for a recipient who has
+  none for the season.  Possessions which are not owned, and
+  recipients which are not found, are reported as validation
+  errors.
 * Fixed a serious pipeline bug: the advancement of an idle character
   was re-applied every season, inflating xp and aging and repeating
   validation messages.

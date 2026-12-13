@@ -63,6 +63,9 @@ data ProtoTrait = ProtoTrait
     , aging :: Maybe Aging        -- ^ Aging object 
     , possession :: Maybe Possession 
                  -- ^ Possesion includes weapon, vis, equipment, etc.
+    , gives :: Maybe HarmKey
+                 -- ^ the recipient of the possession, another character
+                 -- or covenant, to which it is given away
     , lab :: Maybe Lab            
                  -- ^ A Magus' laboratory
     , combat :: Maybe CombatOption 
@@ -99,6 +102,7 @@ defaultPT :: ProtoTrait
 defaultPT = ProtoTrait { protoTrait = NoTrait
                              , aging = Nothing
                              , possession = Nothing
+                             , gives = Nothing
                              , lab = Nothing
                              , combat = Nothing
                              , spec = Nothing
@@ -166,6 +170,7 @@ instance ToJSON ProtoTrait where
     toJSON p = objectOmittingNull . catMaybes $ keyPairs ++
         [ Just ("aging" .= aging p)
         , Just ("possession" .= possession p)
+        , Just ("gives" .= gives p)
         , Just ("lab" .= lab p)
         , Just ("combat" .= combat p)
         , Just ("spec" .= spec p)
@@ -196,6 +201,7 @@ instance FromJSON ProtoTrait where
         <$> parseKey v
         <*> v .:?  "aging"
         <*> v .:?  "possession"
+        <*> v .:?  "gives"
         <*> v .:?  "lab"
         <*> v .:?  "combat"
         <*> v .:?  "spec"
@@ -279,6 +285,9 @@ showPT (ReputationKey cn lc) p = "Reputation: " ++ cn ++
 showPT k@(SpellKey _ _ _) p = "Spell: " ++ show k ++ showXP p
                     ++ showMastery (mastery p) ++ showMult p
                     ++ showFlawless p
+showPT _ p
+       | Just x <- possession p, Just k <- gives p
+         = "Gives " ++ name x ++ " to " ++ show k
 showPT _ p 
        | Just x <- possession p = "Possession: " ++ show x
        | Just x <- lab p = "Lab: " ++ show (name x)

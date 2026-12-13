@@ -73,6 +73,8 @@ Size
 + Warrior (1)
 ### Possessions
 #### Mundane Equipment
++ Weapons
+    + Dagger
 
 #### Magic Gadgets
 
@@ -86,8 +88,11 @@ Size
     + Changing traits
         + Ability: Carouse 4xp; 
         + Aging 1 years; apparent 1 years. Rolled 9 (5) 
+    + Inferred traits
+        + Possession: Dagger
     + Validation
         + Validated: Correctly spent 4 xp.
+        + Validated: Received Dagger from Character: Cieran.
         + Validated: Aging roll 9 (5) at age 38.
 + Autumn 1220 (2xp) Work (Exposure)
     + *Tessa was foraging and hunting to prepare for Winter.*
@@ -126,9 +131,10 @@ Size
         + Ability: Folk ken 2xp; 
 + Winter 1221 Adventure
     + *Tessa tracks a beast that plagues the covenant's herds.*
-    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.
+    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
     + 
         + Aging  Die 7 in Str 
+        + Gives Tracks and Trails to Covenant: Elk's Run
         + Ability: Hunt 5xp; 
         + Ability: Awareness 5xp; 
         + Ability: Survival 5xp; 

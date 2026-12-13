@@ -57,6 +57,7 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
         + This is pretty and expensive, but the combat properties are ordinary.
 + Equipment
     + Three mysterious black gems
+    + Writing Materials
     + a chest of ancient gold coins
     + a dragon hide
 

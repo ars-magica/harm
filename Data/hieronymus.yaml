@@ -215,10 +215,17 @@ futureAdvancement:
   changes:
   - aging:
       die: 1
+  - possession:
+      name: Writing Materials
+    gives:
+      covenant: Elk's Run
   - ability: Magic Theory
     levelCap: 4
     spec: Self initiation
     xp: 14
+  comment: 'The aging roll under the longevity ritual is a test case.
+    So is the give change:  the writing materials are handed over to
+    the covenant and appear among its acquisitions.'
   mode: Reading
   reads:
     book: MagicTheoryL5Q12

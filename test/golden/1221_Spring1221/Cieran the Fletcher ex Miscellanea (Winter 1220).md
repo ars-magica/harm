@@ -103,7 +103,6 @@ Size
 ### Possessions
 #### Mundane Equipment
 + Weapons
-    + Dagger
     + Longbow
     + Quarterstaff
 + Equipment
@@ -293,6 +292,7 @@ Total: 150 levels of spells.
 ## Past Advancement
 + Winter 1220 (14xp) (1 years) Adventure
     + *Jerome's Tower - covenant service*
+    + This is a test case for giving a possession to another character.  The dagger is removed from Cieran and appears on Tessa's sheet as an inferred acquisition.
     + Changing traits
         + Ability: Infernal Lore [Undead] 5xp; 
         + Ability: Parma Magica 5xp; 
@@ -300,8 +300,11 @@ Total: 150 levels of spells.
         + Possession: Perdo Vis from Jerome's body
         + Possession: Rego Vis from Jerome's body (3)
         + Aging 1 years; apparent 1 years. No roll. 
+    + Inferred traits
+        + Possession: Dagger (-1)
     + Validation
         + Validated: Correctly spent 14 xp.
+        + Validated: Gave Dagger to Character: Tessa.
 + Autumn 1220 (2xp) Work (Exposure)
     + *Cieran completes the lab setup.  One season suffices because he could move into an existing, abandoned lab.*
     + Changing traits

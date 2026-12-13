@@ -1,10 +1,15 @@
 # Annals
 + ## Winter 1221
+    + Elk's Run
+        + 
+            + Changes
+                + acquired: *Tracks and Trails* by Tessa Tanagh (Summer 1221)
     + Tessa Tanagh (Adventure)
         + *Tessa tracks a beast that plagues the covenant's herds.*
-        + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.
+        + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
         + Validated: Correctly spent 15 xp.
         + Validated: Adventure SQ 15 from Elk's Run.
+        + Validated: Gave *Tracks and Trails* by Tessa Tanagh (Summer 1221) to Covenant: Elk's Run.
         + Validated: Aging roll 11 (7) at age 39.
     + Hieronymus ex Jerbiton (Reading)
         + *Returns to Maine's Mentem tractatus.*
@@ -59,20 +64,28 @@
         + *Warning:* No book for reading season
         + **Error:** Book not found
 + ## Winter 1220
+    + Elk's Run
+        + 
+            + Changes
+                + acquired: Writing Materials
     + Tessa Tanagh (Practice)
         + *The long Winter nights were spent in the alehouse.*
         + Validated: Correctly spent 4 xp.
+        + Validated: Received Dagger from Character: Cieran.
         + Validated: Aging roll 9 (5) at age 38.
     + Hieronymus ex Jerbiton (Reading)
         + *Studies book found in Jerome's Tower*
         + This is a test case for the source quality check.  The book is quality 12, so the source quality 14 does not match and must be reported as an error.
         + Reads *New omnibus after Bonisagus* by Unknown (No Time)
         + Validated: Correctly spent 14 xp.
+        + Validated: Gave Writing Materials to Covenant: Elk's Run.
         + **Error:** Source quality 14 does not match the book quality 12.
         + Validated: Aging roll -1 (1) at age 26.
     + Cieran the Fletcher ex Miscellanea (Adventure)
         + *Jerome's Tower - covenant service*
+        + This is a test case for giving a possession to another character.  The dagger is removed from Cieran and appears on Tessa's sheet as an inferred acquisition.
         + Validated: Correctly spent 14 xp.
+        + Validated: Gave Dagger to Character: Tessa.
 + ## Autumn 1220
     + Tessa Tanagh (Work (Exposure))
         + *Tessa was foraging and hunting to prepare for Winter.*

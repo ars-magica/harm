@@ -92,7 +92,6 @@ Size
     + AC to Te (3)
         + salary for the Jerome's Tower job
     + Lantern
-    + Writing Materials
 
 #### Magic Gadgets
 
@@ -241,8 +240,11 @@ Total: 120 levels of spells.
         + Ability: Magic Theory [Self initiation] 14xp; 
         + Warping 1 (from Longevity Ritual)
         + Aging 1 years; apparent 0 years. Rolled -1 (1) 
+    + Inferred traits
+        + Possession: Writing Materials (-1)
     + Validation
         + Validated: Correctly spent 14 xp.
+        + Validated: Gave Writing Materials to Covenant: Elk's Run.
         + **Error:** Source quality 14 does not match the book quality 12.
         + Validated: Aging roll -1 (1) at age 26.
 + Autumn 1220 (15xp) Nothing

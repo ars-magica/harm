@@ -20,6 +20,7 @@
 -----------------------------------------------------------------------------
 module ArM.Processing (
           addCovenantValidation
+         , updateCovenantAdv
          , updateCharacterAdv
          , addCharacterValidation
          , setAdvancement

@@ -394,8 +394,15 @@ futureAdvancement:
       art: Pe
       count: 1
       name: Perdo Vis from Jerome's body
+  - possession:
+      name: Dagger
+    gives:
+      character: Tessa
   mode: Adventure
   narrative: Jerome's Tower - covenant service
+  comment: 'This is a test case for giving a possession to another
+    character.  The dagger is removed from Cieran and appears on
+    Tessa''s sheet as an inferred acquisition.'
   season: Winter 1220
   sourceQuality: 14
 - changes:

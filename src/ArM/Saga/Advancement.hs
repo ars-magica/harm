@@ -36,6 +36,7 @@ module ArM.Saga.Advancement ( advanceSaga
                         ) where
 
 import Data.List
+import Data.Maybe ( isJust, isNothing )
 import qualified Data.Map as M
 
 import ArM.Character
@@ -181,6 +182,7 @@ stepSaga hist saga0 = foldl step (bumpSagaSeason saga0) steps
                   , charMap chgSQ               -- infer SQ on individual characters
                   , charMap chgRepeat           -- check for repeated reading of tractatus
                   , charMap chgWrite            -- create new books on copying and authoring
+                  , stepTransfer                -- give possessions to other characters or covenants
                   , covenMap cvgStep            -- advance individual covenants
                   , charMap chgStep              -- advance individual characters
                   , charMap chgValidate          -- validate characters individually
@@ -321,3 +323,133 @@ bkCollisions bcs bks = f bcs $ sort bks
                           | otherwise = val c b:f cs bs
           val c b | count b < snd c = ValidationError $ name b ++ " is oversubscribed"
                   | otherwise = Validated $ name b ++ " is available."
+
+-- |
+-- * Possession Transfers
+
+-- | Infer acquire and lose changes from the give changes of the
+-- current character advancements.
+--
+-- A give change is a change naming a possession of the character
+-- and a recipient, another character or a covenant, to which it is
+-- given.  The possession is looked up among the possessions of
+-- the giver, and the count of the change is the number of items
+-- given away, one by default.  The change is replaced by inferred
+-- changes:  the giver's advancement receives a change taking the
+-- items away, and the recipient acquires them, a covenant outright
+-- and a character through the current advancement, a fresh one
+-- being recorded if the recipient has none for the season.
+-- Possessions which are not owned and recipients which are not
+-- found are reported as validation errors.  The give change is
+-- consumed by the transfer and not applied as the possession
+-- change it would otherwise seem to be.
+stepTransfer :: AdvContext -> Saga -> Saga
+stepTransfer ctx saga = foldl give saga gifts
+  where t = acSeason ctx
+        -- the give changes of the season, with the key of the giver
+        gifts = [ (k, p) | (k, c) <- M.toList $ characters saga
+                , season (chgCurrentAdv c) == t
+                , p <- changes $ explicitAdv $ chgCurrentAdv c
+                , isJust $ gives p ]
+
+        -- give the possession of one change, from the character to
+        -- the recipient named in the change
+        give :: Saga -> ( String, ProtoTrait ) -> Saga
+        give st (k, p) = case (possession p, gives p) of
+            (Just i, Just r) | Just nm <- itemName i -> resolve st k nm (count i) r
+            _ -> modChar k (updateCharacterAdv
+                        ( addValidation [err] . dropGiveChanges )) st
+              where err = ValidationError
+                        "Give change without a named possession or a recipient."
+
+        -- look up the possession and the recipient, check that the
+        -- gift is possible, and hand it over
+        resolve st k nm n r
+          | Nothing <- item = giverErr $ "Gives away " ++ nm
+                                 ++ " which is not owned."
+          | Just _ <- item, n < 1 = giverErr
+                        "Give change gives away nothing."
+          | Just it <- item, count it < n = giverErr $ "Gives away more copies of "
+                        ++ nm ++ " than owned."
+          | CharacterKey rk <- r, rk == k = giverErr
+                        "A character cannot give a possession to himself."
+          | not (isRecipient r st) = giverErr $ "Give change recipient not found: "
+                        ++ show r ++ "."
+          | Just it <- item = handOver st k it n r
+          where item = findPossession k nm st
+                giverErr msg = modChar k (updateCharacterAdv
+                          ( addValidation [ ValidationError msg ]
+                          . dropGiveChanges )) st
+
+        -- the actual transfer:  the giver loses the items and the
+        -- recipient acquires them
+        handOver st k it n r = modRecipient
+                             $ modChar k (updateCharacterAdv
+                                 ( addValidation [ Validated $ "Gave " ++ name it
+                                       ++ " to " ++ show r ++ "." ]
+                                 . addInferredChange
+                                     ( defaultPT { possession =
+                                           Just it { itemCount = - n } } )
+                                 . dropGiveChanges )) st
+          where modRecipient = case r of
+                  CovenantKey ck -> modCov ck (updateCovenantAdv
+                        ( addAcquiredChange it { itemCount = n } ))
+                  CharacterKey ck -> modChar ck (giveToCharacter k it { itemCount = n })
+                  _ -> id
+
+        -- the recipient character acquires the items through their
+        -- current advancement, or through a fresh one recorded for
+        -- the season if they have none
+        giveToCharacter :: String -> Possession -> Character -> Character
+        giveToCharacter gk item c
+          | season (chgCurrentAdv c) == t
+              = updateCharacterAdv ( addValidation vals
+                                   . addInferredChange pt ) c
+          | otherwise = c { pastAdvancement = a:pastAdvancement c }
+          where pt = defaultPT { possession = Just item }
+                vals = [ Validated $ "Received " ++ name item
+                         ++ " from " ++ show (CharacterKey gk) ++ "." ]
+                a = Adv (defaultAdvancement { advSeason = t })
+                        (defaultAdvancement { changes = [pt] })
+                        vals
+
+        -- find a possession by name among the traits of a
+        -- character;  books are found by their ID or title, and
+        -- other items by name
+        findPossession :: String -> String -> Saga -> Maybe Possession
+        findPossession k nm st = do
+            c <- M.lookup k $ characters st
+            mhead [ x | PossessionTrait x <- traits c, matchItem nm x ]
+        matchItem nm x = name x == nm
+                      || any (bookMatch nm) (bookTexts x)
+        bookMatch nm b = bookID b == nm || bookTitle b == nm
+
+        -- is the recipient a character or covenant of the saga?
+        isRecipient (CharacterKey k) st = M.member k $ characters st
+        isRecipient (CovenantKey k) st = M.member k $ covenants st
+        isRecipient _ _ = False
+
+        -- apply a function to one character of the saga
+        modChar k f st = st { characters = M.adjust f k $ characters st }
+        -- apply a function to one covenant of the saga
+        modCov k f st = st { covenants = M.adjust f k $ covenants st }
+
+-- | Remove the give changes from an advancement;  they are
+-- replaced by the inferred lose change and must not be applied
+-- again as the possession changes they seem to be.
+dropGiveChanges :: Augmented Advancement -> Augmented Advancement
+dropGiveChanges a = a { explicitAdv = (explicitAdv a)
+                        { changes = filter (isNothing . gives)
+                                        (changes $ explicitAdv a) } }
+
+-- | Add an inferred change to an advancement.
+addInferredChange :: ProtoTrait
+                  -> Augmented Advancement -> Augmented Advancement
+addInferredChange pt a = a { inferredAdv = (inferredAdv a)
+                            { changes = pt:changes (inferredAdv a) } }
+
+-- | Add an acquired possession to the current covenant advancement.
+addAcquiredChange :: Possession
+                  -> Augmented CovAdvancement -> Augmented CovAdvancement
+addAcquiredChange item a = a { inferredAdv = (inferredAdv a)
+                              { acquired = item:acquired (inferredAdv a) } }

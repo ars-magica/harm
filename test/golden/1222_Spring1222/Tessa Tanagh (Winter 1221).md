@@ -73,6 +73,8 @@ Size
 + Warrior (1)
 ### Possessions
 #### Mundane Equipment
++ Weapons
+    + Dagger
 
 #### Magic Gadgets
 ### Books
@@ -80,9 +82,6 @@ Size
 Finesse Q11
 **Key** KalliasQ11Finesse
 Published only in 1209, one of the earliest works of the young Kallias, the noted Spell Master author of House Tremere. This copy is badly damaged, a gift Lucas brought with him from Lambaird.
-*Tracks and Trails* by Tessa Tanagh (Summer 1221)
-Hunt Q4
-**Key** Tracks and Trails
 
 ## Combat
 | Weapon | Init | Atk | Def | Dam | Range | Load | Comment |
@@ -91,7 +90,7 @@ Hunt Q4
 ## Past Advancement
 + Winter 1221 (15xp) (1 years) Adventure
     + *Tessa tracks a beast that plagues the covenant's herds.*
-    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.
+    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
     + Changing traits
         + Ability: Awareness 5xp; 
         + Ability: Hunt 5xp; 
@@ -99,9 +98,12 @@ Hunt Q4
         + Characteristic: Str 0 (1 aging points)
         + Decrepitude 1
         + Aging 1 years; apparent 1 years. Rolled 11 (7) in Str 
+    + Inferred traits
+        + Possession: *Tracks and Trails* by Tessa Tanagh (Summer 1221) (-1)
     + Validation
         + Validated: Correctly spent 15 xp.
         + Validated: Adventure SQ 15 from Elk's Run.
+        + Validated: Gave *Tracks and Trails* by Tessa Tanagh (Summer 1221) to Covenant: Elk's Run.
         + Validated: Aging roll 11 (7) at age 39.
 + Autumn 1221 (2xp) Copying (Exposure)
     + *Tessa offers to copy a summa for the library.*
@@ -136,8 +138,11 @@ Hunt Q4
     + Changing traits
         + Ability: Carouse 4xp; 
         + Aging 1 years; apparent 1 years. Rolled 9 (5) 
+    + Inferred traits
+        + Possession: Dagger
     + Validation
         + Validated: Correctly spent 4 xp.
+        + Validated: Received Dagger from Character: Cieran.
         + Validated: Aging roll 9 (5) at age 38.
 + Autumn 1220 (2xp) Work (Exposure)
     + *Tessa was foraging and hunting to prepare for Winter.*
