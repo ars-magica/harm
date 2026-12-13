@@ -63,8 +63,8 @@ instance HOutput Saga where
 sagaStateH :: Saga -> HList
 sagaStateH saga = HList ( "# " ++ name saga ++ " - " ++ show (gameSeason saga) )
         [ hlist ""
-        , characterIndexH $ characterList saga
-        , covenantIndexH $ covenantList saga
+        , indexH "Characters" $ characterList saga
+        , indexH "Covenants" $ covenantList saga
         , HList "" [ hlist "## Advancement Errors" ]
         , errorsH saga
         , HList "" [ hlist  "## Advancement Warnings"  ]

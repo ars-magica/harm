@@ -18,13 +18,11 @@ module ArM.Markdown.HList (
          , commentH
          , paragraphsH
          , dlMaybeH
-         , characterIndexH
-         , covenantIndexH
+         , indexH
          , hheader
        ) where
 
 import Data.HList
-import ArM.Types.Harm
 import ArM.Story
 import ArM.Helper
 import Data.Maybe
@@ -53,12 +51,10 @@ paragraphsH = HList "" . map (\x -> HList "" [ hlist x ] )
 dlMaybeH :: String -> Maybe String -> HList
 dlMaybeH x y = HList x [ hlist (':':' ':fromMaybe "---" y), hlist "" ]
 
--- | Write a bullet list of links for a list of characters
-characterIndexH :: [Character] -> HList
-characterIndexH = indentList . HList "Characters" . map (hlist . pagesLink . stateName)
--- | Write a bullet list of links for a list of characters
-covenantIndexH :: [Covenant] -> HList
-covenantIndexH = indentList . HList "Covenants" . map (hlist . pagesLink . stateName)
+-- | Write a bullet list of links to the pages of a list of saga
+-- objects, under the given header.
+indexH :: HarmObject h => String -> [ h ] -> HList
+indexH h = indentList . HList h . map ( hlist . pagesLink . stateName )
 
 -- | Render a header as a Hlist
 hheader :: String -> Maybe HList

@@ -129,15 +129,11 @@ addBook' _ _ aa _ _ _ = addValidation val aa
 -- | Find a book in the saga or the character itself.
 findBook :: AdvContext -> Character -> HarmKey -> Maybe Possession
 findBook ctx c k = ( lookupBook k $ characterPossessions c )
-               <|> ( ffmap (lookupBook k) $ memberOfCovenant ctx c )
-
--- | Apply the function and join, to get rid of nested monads.
-ffmap :: Monad m => ( a -> m b ) -> m a -> m b
-ffmap f = join . fmap f
+               <|> ( lookupBook k =<< memberOfCovenant ctx c )
 
 -- | Get a character's covenant by looking up the key in the saga.
 memberOfCovenant :: AdvContext -> Character -> Maybe Covenant
-memberOfCovenant ctx = ffmap g . fmap CovenantKey . memberOf
+memberOfCovenant ctx = ( g =<< ) . fmap CovenantKey . memberOf
            where g x = harmLookup x (acSaga ctx)
 
 addBook2 :: Augmented Advancement -> [ HarmKey ] -> Maybe Possession

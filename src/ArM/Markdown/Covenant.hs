@@ -32,7 +32,7 @@ import Control.Monad.State.Lazy
 instance HOutput Covenant where
     printH cov = printCovenant cov Nothing
     printS cov = get >>= f cov >>= return . printCovenant cov
-        where f x saga = return $ Just $ characterIndexH $ covenFolk saga x
+        where f x saga = return $ Just $ indexH "Characters" $ covenFolk saga x
 
 -- | Render the covenant.
 --
