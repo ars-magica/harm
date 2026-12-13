@@ -12,6 +12,12 @@ exports:
 # Tessa Tanagh
 
 
+
+
+*Tessa grew up in the village below the covenant, hunting rabbits in the woods with her father's bow.  She joined the covenant as a hunter and tracker when she came of age, and now she ranges the high pastures.*
+
+
+The description and comment of the concept render on the character sheet, in the same style as the free text of the covenant concept.
 Grog
 : Rogue
 

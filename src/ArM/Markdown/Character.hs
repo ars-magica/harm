@@ -126,19 +126,23 @@ instance HOutput CharacterConcept where
 
 conceptPrintH :: String -> CharacterConcept -> Maybe HList
 conceptPrintH dir c = Just $ HList ("# " ++ nm )
-               [ img
-               , hlist ""
-               , dlMaybeH (show (charType c)) ( briefConcept c )
-               , dlMaybeH "Quirk" (  quirk c )
-               , dlMaybeH "Appearance" (  appearance c )
-               , dlMaybeH "Born" ( fmap show $ born c )
-               , dlMaybeH "Player" ( player c )
-               , fromMaybe (hlist "") ( printH $ charGlance c )
-               , fromMaybe (hlist "") ( printH $ charData c )
-               ]
+               $ [ img, hlist "" ]
+              ++ filterNothing [ pp italic (narrative c), pp id (comment c) ]
+              ++ [ dlMaybeH (show (charType c)) ( briefConcept c )
+                 , dlMaybeH "Quirk" (  quirk c )
+                 , dlMaybeH "Appearance" (  appearance c )
+                 , dlMaybeH "Born" ( fmap show $ born c )
+                 , dlMaybeH "Player" ( player c )
+                 , fromMaybe (hlist "") ( printH $ charGlance c )
+                 , fromMaybe (hlist "") ( printH $ charData c )
+                 ]
           where img = maybe (hlist "") (hlist . f) (portrait c)
                 f pt = "![" ++ nm ++ "](" ++ dir ++ pt ++ ")"
                 nm = fullConceptName c
+                -- free-text paragraphs, italic for the narrative,
+                -- omitted entirely when empty
+                pp m xs | null xs = Nothing
+                        | otherwise = Just $ paragraphsH (map m xs)
 
 -- ** Combat
 

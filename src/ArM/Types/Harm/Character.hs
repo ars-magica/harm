@@ -23,6 +23,7 @@ module ArM.Types.Harm.Character (
 
 import GHC.Generics
 import Data.Aeson
+import Data.Aeson.Extra ( parseCollapsedList )
 
 import Data.KeyPair
 
@@ -54,6 +55,15 @@ data Character = Character
 instance HarmObject Character 
 instance StoryObject Character where
     name = fullConceptName . concept
+    narrative = narrative . concept
+    comment = comment . concept
+
+-- | The concept is considered immutable and thus the setters do
+-- nothing;  the covenant concept is handled the same way.
+instance StoryObject CharacterConcept where
+    name = fullConceptName
+    narrative = charNarrative
+    comment = charComment
 
 instance Show Character where
    show = show . concept 
@@ -120,6 +130,8 @@ data CharacterConcept = CharacterConcept
          { charName :: String
          , charType :: CharacterType     -- ^ Magus, Companion or Grog. 
          , briefConcept :: Maybe String
+         , charNarrative :: [ String ]
+         , charComment :: [ String ]
          , quirk :: Maybe String
          , appearance :: Maybe String
          , born :: Maybe Int             -- ^ Year of Birth
@@ -135,6 +147,8 @@ instance ToJSON CharacterConcept where
         [ Just ("name" .= charName x)
         , Just ("charType" .= charType x)
         , Just ("concept" .= briefConcept x)
+        , pairIf (not (null (charNarrative x))) "description" (charNarrative x)
+        , pairIf (not (null (charComment x))) "comment" (charComment x)
         , Just ("quirk" .= quirk x)
         , Just ("appearance" .= appearance x)
         , Just ("born" .= born x)
@@ -150,6 +164,8 @@ instance FromJSON CharacterConcept where
         <$> v .: "name"
         <*> v .: "charType"
         <*> v .:? "concept"
+        <*> v `parseCollapsedList` "description"
+        <*> v `parseCollapsedList` "comment"
         <*> v .:? "quirk"
         <*> v .:? "appearance"
         <*> v .:? "born"

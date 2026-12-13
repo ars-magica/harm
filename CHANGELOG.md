@@ -17,6 +17,11 @@ inferences add messages.
 * The narrative and comment of the saga file and of the covenant
   concept accept a single string as well as a list, like every
   other free-text field.
+* The character concept carries its own narrative and comment, read
+  and written under the same keys as the covenant concept, and the
+  sheet shows them as italic and plain paragraphs under the title,
+  like the covenant page; the fields are omitted entirely when
+  empty, so sheets of characters without free text are unchanged.
 * Explicit changes written by the player come first, and inferred
   changes are appended after them, for characters and covenants
   alike; for optional fields, the value given by the player takes

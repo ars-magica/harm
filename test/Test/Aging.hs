@@ -183,8 +183,9 @@ mkChar a lr (ds, de) = Character
     decr = OtherTrait "Decrepitude" ds de
 
 mkConcept :: CharacterConcept
-mkConcept = CharacterConcept "Test" Grog Nothing Nothing Nothing
+mkConcept = CharacterConcept "Test" Grog Nothing [] []
                          Nothing Nothing Nothing Nothing
+                         Nothing Nothing
                          (KeyPairList []) (KeyPairList [])
 
 -- | An advancement of the given number of years with the given
