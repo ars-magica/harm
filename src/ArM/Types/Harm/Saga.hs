@@ -111,6 +111,7 @@ data SagaFile = SagaFile
          , armourFiles :: [ String ]
          , bookFiles :: [ String ]
          , libraryFiles :: [ String ]
+         , bibliographyFiles :: [ String ]
          , mystConfig :: Maybe MystConfig
        }  deriving (Eq,Generic,Show)
 
@@ -131,6 +132,8 @@ instance ToJSON SagaFile where
         , pairIf (not (null (armourFiles x))) "armourFiles" (armourFiles x)
         , pairIf (not (null (bookFiles x))) "bookFiles" (bookFiles x)
         , pairIf (not (null (libraryFiles x))) "libraryFiles" (libraryFiles x)
+        , pairIf (not (null (bibliographyFiles x))) "bibliographyFiles"
+                (bibliographyFiles x)
         , Just ("myst" .= mystConfig x)
         ]
 instance FromJSON SagaFile where
@@ -150,6 +153,7 @@ instance FromJSON SagaFile where
        <*> fileLists v "armourFile" "armourFiles" [ "armour.yaml" ]
        <*> fileLists v "bookFile" "bookFiles" []
        <*> v .:? "libraryFiles" .!= []
+       <*> v .:? "bibliographyFiles" .!= []
        <*> v .:? "myst"
 
 -- | Read a list of file names from the given singular and plural

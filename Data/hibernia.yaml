@@ -1,5 +1,7 @@
 armourFile: Data/armour.yaml
 bookFile: Data/books.yaml
+bibliographyFiles:
+- Data/references.bib
 characterFiles:
 - Data/cieran.yaml
 - Data/odyssevs.yaml

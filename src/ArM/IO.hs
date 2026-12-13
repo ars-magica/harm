@@ -51,6 +51,7 @@ writeSaga saga = do
       writeSagaAnnals'  sagas
       writeLibraryPages saga
       writeImages saga
+      writeBibliography saga
       writeMystProject  sagas
       return () 
   where

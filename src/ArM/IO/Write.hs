@@ -20,6 +20,7 @@ module ArM.IO.Write (
          , writeSagaAnnals
          , writeLibraryPages
          , writeImages
+         , writeBibliography
        ) where
 
 import System.Directory
@@ -117,6 +118,22 @@ writeLibraryPages saga = do
            if ok
              then BS.readFile fn >>= BS.writeFile (dir </> takeFileName fn)
              else putStrLn ("ERROR [writeLibraryPages] No such file: " ++ fn)
+
+
+-- | Copy the bibliography files listed in the saga file to the
+-- root of the book project, where MyST finds them.  The pages cite
+-- the entries with the usual citation syntax, and the generated
+-- myst.yml registers the files with the book.
+writeBibliography :: Saga -> IO ()
+writeBibliography saga = mapM_ cp files
+  where
+    files = bibliographyFiles $ sagaFile saga
+    dir = rootDir saga
+    cp fn = do
+        ok <- doesFileExist fn
+        if ok
+          then BS.readFile fn >>= BS.writeFile (dir </> takeFileName fn)
+          else putStrLn ("ERROR [writeBibliography] No such file: " ++ fn)
 
 
 -- | Copy the portraits of the characters into the images

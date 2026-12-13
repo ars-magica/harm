@@ -231,6 +231,11 @@ formats and the advancement pipeline are listed below.
   their address on the pages, and the portraits used by the
   characters land under that address in the output.  The golden
   tests track the copied images.
+* The bibliography files listed in the saga file are copied into
+  the book and registered with MyST, so the citations of the pages,
+  such as the rules books cited in the demo, resolve.  The
+  bibliography key of the myst section overrides the generated
+  entry, like the id, the title, and the toc.
 * The data model can be written back to YAML through
   `ArM.IO.YAML`, for interactive applications.  The `ToJSON`
   instances are rewritten to mirror the input parsers, writing the

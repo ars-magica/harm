@@ -53,6 +53,7 @@ goldenFiles =
     [ "index.md"
     , "0001_Annals.md"
     , "myst.yml"
+    , "references.bib"
     , "images/cieran.jpeg"
     , "images/eogan.jpeg"
     , "0010_GameStart/index.md"

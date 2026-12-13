@@ -5,6 +5,8 @@ version: 1
 project:
   id: "8759726d-5273-45a1-9016-85e3fbe41e32"
   title: "Demo Saga"
+  bibliography:
+  - "references.bib"
   github: "https://github.com/ars-magica/harm"
   keywords:
   - "testing"

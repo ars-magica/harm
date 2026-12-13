@@ -69,20 +69,29 @@ mystPairs base sts =
     , ("site", sitePairs base)
     ] ++ otherPairs base
 
--- | The @project@ section: the generated id, title, and toc, plus
--- any other entries given in the saga file.  Generated keys are
--- replaced by entries from the saga file, if given.
+-- | The @project@ section: the generated id, title, bibliography,
+-- and toc, plus any other entries given in the saga file.
+-- Generated keys are replaced by entries from the saga file, if
+-- given.
 projectPairs :: Saga -> [ Saga ] -> YValue
 projectPairs base sts = YMap $
-    [ ("id", uid), ("title", ttl) ] ++ extras ++ [ ("toc", toc) ]
+    [ ("id", uid), ("title", ttl) ] ++ bib ++ extras ++ [ ("toc", toc) ]
   where
     user = fromMaybe mempty (mystConfig (sagaFile base) >>= mystProject)
     uid  = maybe (YString (uuidFromName (name base)))
                  fromValue (KM.lookup "id" user)
     ttl  = maybe (YString (name base))
                  fromValue (KM.lookup "title" user)
+    -- the bibliography files of the saga file, copied to the book
+    -- root by `ArM.IO.Write.writeBibliography`
+    bib = case KM.lookup "bibliography" user of
+            Just v  -> [ ("bibliography", fromValue v) ]
+            Nothing -> bibDefault
+    bibDefault | null bibs = []
+               | otherwise = [ ("bibliography", YSeq (map (YString . takeFileName) bibs)) ]
+    bibs = bibliographyFiles (sagaFile base)
     extras = [ (K.toString k, fromValue v)
-             | (k, v) <- sortOn fst (KM.toList (dropKeys ["id", "title", "toc"] user)) ]
+             | (k, v) <- sortOn fst (KM.toList (dropKeys ["id", "title", "toc", "bibliography"] user)) ]
     toc = maybe (tocPairs base sts) fromValue (KM.lookup "toc" user)
 
 -- | The @site@ section: the book-theme template plus any other
