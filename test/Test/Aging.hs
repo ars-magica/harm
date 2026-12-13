@@ -265,6 +265,27 @@ prop_inferAgingRitualApparent =
   where ad = runAging 25 4 $ mkAdv 0
             [ defaultPT { aging = Just defaultAging { agingRollDie = Just 1 } } ]
 
+-- | The total of the aging roll is optional:  a roll given
+-- directly, with no die, is used as it is.
+prop_inferAgingGivenTotal :: Property
+prop_inferAgingGivenTotal =
+    agingRollOf ad === Just 9
+    .&&. validation ad
+        === [ Validated "Aging roll 9 (no die) at age 38." ]
+  where ad = runAging 37 0 $ mkAdv 0
+            [ defaultPT { aging = Just defaultAging { agingRoll = Just 9 } } ]
+
+-- | The total of the aging roll is optional in the other direction
+-- too:  when both the die and the total are given, the total is
+-- kept and the total inferred from the die is discarded.
+prop_inferAgingTotalOverride :: Property
+prop_inferAgingTotalOverride =
+    agingRollOf ad === Just 20
+  where ad = runAging 37 0 $ mkAdv 0
+            [ defaultPT { aging = Just defaultAging
+                            { agingRollDie = Just 5
+                            , agingRoll = Just 20 } } ]
+
 agingTests :: [(String, Property)]
 agingTests =
     [ ("ArM.Trait.Aging: no apparent aging on 2 or less", property prop_agingTable_noApparentAging)
@@ -285,4 +306,6 @@ agingTests =
     , ("aging inference caps the roll under a ritual", property prop_inferAgingRitual)
     , ("aging inference demands rolls under a ritual", property prop_inferAgingRitualDue)
     , ("aging inference moves apparent age under a ritual", property prop_inferAgingRitualApparent)
+    , ("aging inference keeps a total given without a die", property prop_inferAgingGivenTotal)
+    , ("aging inference keeps a total given with the die", property prop_inferAgingTotalOverride)
     ]
