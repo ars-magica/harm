@@ -420,3 +420,22 @@ futureAdvancement:
       count: 3
   narrative: Enchant Bookstand of Hespera
   sourceQuality: 2
+- season: Autumn 1221
+  mode: Reading
+  reads:
+    book: VimQ9Serafinus
+  changes:
+  - art: Vim
+    xp: 12
+  narrative: Studies Serafinus's Vim tractatus.
+- season: Winter 1221
+  mode: Reading
+  reads:
+    book: VimQ9Serafinus
+  changes:
+  - art: Vim
+    xp: 12
+  narrative: Returns to Serafinus's Vim tractatus.
+  comment: 'This is a test case for rereading a tractatus.  The volume counts
+    as a single tractatus, so the second reading is invalid and must be
+    reported as an error.'

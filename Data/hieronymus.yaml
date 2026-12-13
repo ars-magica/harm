@@ -232,3 +232,20 @@ futureAdvancement:
       count: 3
   narrative: Enchant Bookstand of Hespera
   sourceQuality: 2
+- season: Autumn 1221
+  mode: Reading
+  reads:
+    book: MentemQ14Maine
+  changes:
+  - art: Mentem
+    xp: 14
+  narrative: Studies Maine's Mentem tractatus.
+- season: Winter 1221
+  mode: Reading
+  reads:
+    book: MentemQ14Maine
+  changes:
+  - art: Mentem
+    xp: 14
+  narrative: Returns to Maine's Mentem tractatus.
+  comment: 'The volume counts as two tractatus, so the second reading is valid.'

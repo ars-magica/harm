@@ -1,16 +1,31 @@
 # Annals
 + ## Winter 1221
+    + Hieronymus ex Jerbiton (Reading)
+        + *Returns to Maine's Mentem tractatus.*
+        + The volume counts as two tractatus, so the second reading is valid.
+        + Reads *Hibernian Musings on the Hermetic Arts - Volume 8 Mentem* by Maine Chleitigh ex Bonisagus (No Time)
+        + Validated: Correctly spent 14 xp.
+    + Cieran the Fletcher ex Miscellanea (Reading)
+        + *Returns to Serafinus's Vim tractatus.*
+        + This is a test case for rereading a tractatus.  The volume counts as a single tractatus, so the second reading is invalid and must be reported as an error.
+        + Reads *Musings from the Edge of Twilight* by Serafinus of Criamon (No Time)
+        + Validated: Correctly spent 12 xp.
+        + **Error:** Rereading tractatus: *Musings from the Edge of Twilight* by Serafinus of Criamon (No Time)
 + ## Autumn 1221
+    + Hieronymus ex Jerbiton (Reading)
+        + *Studies Maine's Mentem tractatus.*
+        + Reads *Hibernian Musings on the Hermetic Arts - Volume 8 Mentem* by Maine Chleitigh ex Bonisagus (No Time)
+        + Validated: Correctly spent 14 xp.
+    + Cieran the Fletcher ex Miscellanea (Reading)
+        + *Studies Serafinus's Vim tractatus.*
+        + Reads *Musings from the Edge of Twilight* by Serafinus of Criamon (No Time)
+        + Validated: Correctly spent 12 xp.
 + ## Summer 1221
     + Hieronymus ex Jerbiton (LabWork (Exposure))
         + *Enchant Bookstand of Hespera*
         + Validated: Correctly spent 2 xp.
-        + Validated: Correctly spent 2 xp.
-        + Validated: Correctly spent 2 xp.
     + Cieran the Fletcher ex Miscellanea (LabWork (Exposure))
         + *Enchant Bookstand of Hespera*
-        + Validated: Correctly spent 2 xp.
-        + Validated: Correctly spent 2 xp.
         + Validated: Correctly spent 2 xp.
 + ## Spring 1221
     + Hieronymus ex Jerbiton (Nothing)

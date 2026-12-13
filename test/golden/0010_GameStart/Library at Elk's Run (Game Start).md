@@ -85,6 +85,7 @@ exports:
 + *Hibernian Musings on the Hermetic Arts - Volume 8 Mentem* by Maine Chleitigh ex Bonisagus (No Time)
     + Mentem Q14
     + **Key** MentemQ14Maine
+    + A hefty volume that counts as two tractatus on Mentem.
 + *Artful Support to Mining* by Concetta ex Verditius (No Time)
     + Terram L11Q10
     + **Key** TerramL11Q10

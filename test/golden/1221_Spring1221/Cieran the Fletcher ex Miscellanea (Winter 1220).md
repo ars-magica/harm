@@ -338,3 +338,14 @@ Total: 150 levels of spells.
     + 
         + Ability: Parma Magica 2xp; 
         + Possession: AC to Te (3)
++ Autumn 1221 Reading
+    + *Studies Serafinus's Vim tractatus.*
+    + Uses: Book: VimQ9Serafinus
+    + 
+        + Art: Vi 12xp; 
++ Winter 1221 Reading
+    + *Returns to Serafinus's Vim tractatus.*
+    + This is a test case for rereading a tractatus.  The volume counts as a single tractatus, so the second reading is invalid and must be reported as an error.
+    + Uses: Book: VimQ9Serafinus
+    + 
+        + Art: Vi 12xp; 

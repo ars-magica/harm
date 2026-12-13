@@ -253,9 +253,11 @@ updateCharMembership _ ch = addCharacterValidation val ch
 --    A ValidationError is created if the book is not found.
 -- 2. `bookCollision` checks for conflicting use requests
 -- 3. **TODO** `bookSQ` checks the source quality, if the book is read
--- 4. **TODO** `bookRepeat` checks for repeat reading of tractatus
+-- 4. Repeat reading of tractatus is checked by the character step
+--    `chgRepeat`; the `reread` count of the book stats gives the
+--    number of times the text can be read.
 -- 5. **TODO** create new books on copying
--- 5. **TODO** create new books on authoring
+-- 6. **TODO** create new books on authoring
 
 -- | Validation and inference concerning books.
 stepBook :: AdvContext -> Saga -> Saga

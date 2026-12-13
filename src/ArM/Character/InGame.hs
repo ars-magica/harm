@@ -274,17 +274,26 @@ readingSQaddPT bk aa = aa { inferredAdv = ia { changes = pt:changes ia } }
     where pt = defaultPT { protoTrait = topic bk }
           ia = inferredAdv aa
           
--- | Check if converge to are reread
+-- | Check whether the character rereads a tractatus.
+--
+-- A tractatus can be read only a limited number of times.  The
+-- 'reread' count of the book stats is the number of tractatus the
+-- text counts as [ArM], so the text can be read that many times.
+-- Reading it more often is reported as a validation error.  Summae
+-- can be reread freely and are not checked.
 chgRepeat :: AdvContext -> Character -> Character
 chgRepeat _ ch = f bk ch
      where f Nothing = id
-           f (Just b) | isTractatus b = g $ find ( (==(harmKey b)) . harmKey ) bs
+           f (Just b) | isTractatus b && readings b >= allowance b
+                         = addCharacterValidation (val b)
                       | otherwise = id
-           g Nothing = id
-           g (Just b) = addCharacterValidation (val b)
+           -- number of times the character has read the text before
+           readings b = length $ filter (== harmKey b) $ map harmKey bs
+           -- number of readings the text allows
+           allowance b = maybe 1 reread $ mhead $ bookStats b
            val b = [ ValidationError $ "Rereading tractatus: " ++ name b ]
            bk = bookRead $ contractAdvancement $ chgCurrentAdv ch
-           bs = filter isTractatus $ chgBooksRead ch
+           bs = chgBooksRead ch
 
 
 -- | List of books that the character has read, with possible repetitions.
