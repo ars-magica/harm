@@ -51,10 +51,13 @@ noAdv :: Augmented CovAdvancement
 noAdv = noAdvT NoTime
 
 -- | Take the head off the future advancement if the time is right.
+-- An entry for a later season is kept, like 'iaHead' does for
+-- characters;  the covenant merely has nothing planned for the
+-- current season.
 icaHead :: SeasonTime -> [CovAdvancement] -> (Augmented CovAdvancement,[CovAdvancement])
 icaHead t [] = (noAdvT t,[])
 icaHead t (x:xs) | season x == t = (icaPrepare x,xs)
-                | otherwise = (noAdvT t,xs)
+                | otherwise = (noAdvT t,x:xs)
 
 -- | Get the current contracted advancement being processed.
 cvgCurrentAdv :: Covenant -> CovAdvancement

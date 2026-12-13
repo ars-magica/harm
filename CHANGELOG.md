@@ -45,10 +45,17 @@ inferences add messages.
   character database is dissolved into plain queries on the saga.
 * Source quality is inferred where the rules give it: reading from
   the book, taught seasons from the teacher (Communication + Teaching
-  adjusted for teacher virtues), and adventures from the covenant,
-  which can define a default in the data block of its concept.  A
+  adjusted for teacher virtues), and adventures from the stories the
+  covenant plans for the same season, the story with the highest
+  source quality being chosen and named in the validation.  A
   manually entered source quality is always kept, and it is checked
-  against the book for reading seasons.
+  against the book for reading seasons.  The adventure source
+  quality is no longer read from the data block of the covenant
+  concept; this is a breaking change for covenants defining
+  Adventure SQ there.
+* A covenant plan entry for a later season is kept when an unplanned
+  season passes, instead of being silently discarded, matching how
+  character advancements are held until their season comes.
 * Repeat reading of tractatus is reported; the `reread` count of the
   book stats gives the number of tractatus a text counts as, and the
   text can be read that many times.

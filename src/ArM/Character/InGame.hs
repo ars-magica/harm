@@ -39,7 +39,6 @@ import ArM.Trait
 import ArM.Processing
 import ArM.GameRules
 import ArM.Helper
-import Data.KeyPair
 
 import Data.Maybe
 import Data.List
@@ -493,9 +492,10 @@ inferSQ ctx cs ad = ad' { inferredAdv = aa { sourceQuality = sq `mplus` sourceQu
               (sq,_) = getSQ ad
 
 -- | Infer the source quality of an Adventure advancement from the
--- covenant of the character.  The covenant can define a default
--- adventure SQ in the data block of its concept; see
--- 'covAdventureSQ'.
+-- stories planned by the covenant of the character for the same
+-- season.  A character takes part in one story;  if the covenant
+-- plans several for the season, the story with the highest source
+-- quality is chosen.
 --
 -- A source quality entered manually, or already inferred by an
 -- earlier step, is kept, and no inference is made.
@@ -507,26 +507,19 @@ adventureSQ ctx ch ad
     | otherwise = f (memberOfCovenant ctx ch)
     where f Nothing = addValidation
               [ ValidationWarning "No covenant to infer adventure SQ from." ] ad
-          f (Just cov) = case covAdventureSQ cov of
-              Nothing -> addValidation
-                  [ ValidationWarning $ "No default adventure SQ for "
-                    ++ name cov ++ "." ] ad
-              Just q -> addValidation
+          f (Just cov)
+            | null sqs = addValidation
+                  [ ValidationWarning $ "No story with source quality at "
+                    ++ name cov ++ " for " ++ show (acSeason ctx) ++ "." ] ad
+            | otherwise = addValidation
                   [ Validated $ "Adventure SQ " ++ show q
-                    ++ " from " ++ name cov ++ "." ]
+                    ++ " from " ++ t ++ "." ]
                   $ ad { inferredAdv = (inferredAdv ad) { sourceQuality = Just q } }
-
--- | The default source quality for adventures defined by the
--- covenant, if any.  The covenant defines it in the data block of
--- its concept:
---
--- > concept:
--- >   data:
--- >     Adventure SQ: 15
-covAdventureSQ :: Covenant -> Maybe XPType
-covAdventureSQ = f . covData . covenantConcept
-    where f (KeyPairList xs) = mhead [ v | KeyPair k (IntValue v) <- xs
-                                    , k == "Adventure SQ" ]
+            where sqs = [ (sq, storyTitle s) | a <- maybeToList (mhead (pastCovAdvancement cov))
+                       , caSeason (contractAdvancement a) == acSeason ctx
+                       , s <- caStory (contractAdvancement a)
+                       , Just sq <- [storySQ s] ]
+                  (q,t) = maximum sqs
 
 -- | Get source quality.  Auxiliary for `inferSQ`.
 getSQ :: Augmented Advancement -> (Maybe XPType,Maybe Int)

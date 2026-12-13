@@ -2,6 +2,8 @@
 + ## Winter 1221
     + Elk's Run
         + 
+            + The Beast of the Winter Pastures (SQ 15)
+                + *A beast plagued the herds of the covenant through the winter, and Tessa tracked it through the snow.*
             + Changes
                 + acquired: *Tracks and Trails* by Tessa Tanagh (Summer 1221)
         + Validation
@@ -12,9 +14,9 @@
             + Validated: Finances: savings of 138 pounds change by 74 to 212 pounds.
     + Tessa Tanagh (Adventure)
         + *Tessa tracks a beast that plagues the covenant's herds.*
-        + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
+        + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run plans the story of the beast for Winter 1221, with SQ 15, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
         + Validated: Correctly spent 15 xp.
-        + Validated: Adventure SQ 15 from Elk's Run.
+        + Validated: Adventure SQ 15 from The Beast of the Winter Pastures.
         + Validated: Gave *Tracks and Trails* by Tessa Tanagh (Summer 1221) to Covenant: Elk's Run.
         + Validated: Aging roll 11 (7) at age 39.
     + Hieronymus ex Jerbiton (Reading)

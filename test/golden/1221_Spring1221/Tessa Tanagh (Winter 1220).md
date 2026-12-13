@@ -132,7 +132,7 @@ Size
         + Ability: Folk ken 2xp; 
 + Winter 1221 Adventure
     + *Tessa tracks a beast that plagues the covenant's herds.*
-    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run defines Adventure SQ 15 in its data block, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
+    + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run plans the story of the beast for Winter 1221, with SQ 15, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
     + 
         + Aging  Die 7 in Str 
         + Gives Tracks and Trails to Covenant: Elk's Run

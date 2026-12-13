@@ -10,8 +10,6 @@ concept:
   founded: 1170
   name: Elk's Run
   tribunal: Hibernia
-  data:
-    Adventure SQ: 15
 history: []
 design:
   - type: Boons and Hooks
@@ -179,3 +177,9 @@ plan:
   joining:
   - Tessa
   - Eogan mac Eogan
+- season: Winter 1221
+  story:
+    title: The Beast of the Winter Pastures
+    narrative: A beast plagued the herds of the covenant through the
+      winter, and Tessa tracked it through the snow.
+    SQ: 15
