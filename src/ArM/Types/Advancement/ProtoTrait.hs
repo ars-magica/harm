@@ -277,8 +277,8 @@ instance TraitClass ProtoTrait where
        | otherwise  = error ("No Trait for this ProtoTrait (traitKey): "
                               ++ show p)
 
-   toTrait p = fromJust $ foldr mplus err [ f p | f <- computeList ]
-            where err = error "No Trait for this ProtoTrait (toTrait)" 
+   toTrait p = fromMaybe (error "No Trait for this ProtoTrait (toTrait)")
+              $ computeTraitAll p
    getTrait _ = Nothing
 
 -- | List of tentative functions converting ProtoTrait to Trait.
@@ -290,9 +290,18 @@ computeList = [ computeTrait
               , fmap (AgeTrait . toAge . ttrace ) . aging
               ]
 
--- | Compute Trait from ProtoTrait if possible.
+-- | Compute the `Trait` defined by a ProtoTrait, if any.  The result
+-- is Nothing if the ProtoTrait has neither a key nor one of the
+-- trait objects; the function is total.
+computeTraitAll :: ProtoTrait -> Maybe Trait
+computeTraitAll p = foldr mplus Nothing [ f p | f <- computeList ]
+
+-- | Compute Trait from ProtoTrait if possible, based on the key.
+-- Fallback keys derived from the trait objects the ProtoTrait
+-- carries need not be considered here, as the corresponding
+-- `computeList` entries handle those ProtoTraits.
 computeTrait :: ProtoTrait   -> Maybe Trait  
-computeTrait p = computeTrait' (traitKey p) p
+computeTrait p = computeTrait' (protoTrait p) p
 
 -- | Compute Trait from ProtoTrait if possible.
 computeTrait' :: TraitKey     -- ^ The trait's key
