@@ -161,6 +161,7 @@ futureAdvancement:
   - name: Three mysterious black gems
   joining:
   - Cieran
+  - Eogan mac Eogan
   - Hieronymus
   - Odyssevs
 - season: Summer 1220
@@ -216,8 +217,6 @@ futureAdvancement:
           the contents, and the temperature can easily be adjusted by concentrating.
           Side effect: the cauldron gives off a smell of saffron, with intensity
           increasing with the heat.'
-  joining:
-  - Eogan mac Eogan
 - season: Winter 1221
   story:
     title: The Beast of the Winter Pastures

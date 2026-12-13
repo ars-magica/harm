@@ -12,7 +12,8 @@ formats and the advancement pipeline are listed below.
   covenant and the custom data block.  The covenant gains a record
   of its pre-saga history, whose story shows in the annals, a
   guest laboratory that counts in the yearly expenditure, and
-  Tessa as a member from the start;  Eogan mac Eogan leaves in
+  Tessa as a member from the start;  Eogan mac Eogan joins at the
+  game start, together with the three magi, and leaves in
   Winter 1221, taking the Jewelled Longsword with him.
 * The boons and hooks of the covenant follow the rules:  hooks
   taken for their stories, a balanced budget of boons paid for by

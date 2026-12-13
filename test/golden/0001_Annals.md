@@ -173,7 +173,6 @@
             + *A pedlar turned up at the covenant with a folio of loose quires, claiming it was salvaged from a burned covenant in Wales. The magi let him keep his tongue about where it truly came from.*
             + The folio is a Magic Theory summa of quality 13, bought for 40 build points.
         + Changes
-            + joining: Character: Eogan mac Eogan
             + acquired: The Folio of 1109
         + Validation
             + Validated: Harvested 3 pawns of Herbam vis from The flowers of vis.
@@ -198,7 +197,7 @@
 + ## Spring 1220
     + Elk's Run
         + Changes
-            + joining: Character: Cieran, Character: Hieronymus, Character: Odyssevs
+            + joining: Character: Cieran, Character: Eogan mac Eogan, Character: Hieronymus, Character: Odyssevs
             + acquired: *Fundamental Fast Casting* by Chief Librarian at Elk's Run (No Time), Unnamed Item, a dragon hide, Three mysterious black gems
     + Tessa Tanagh (Taught)
         + *Hieronymus teaches Tessa the arts of courtly scheming.*
