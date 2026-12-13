@@ -1,7 +1,8 @@
 ---
 title: Cieran the Fletcher ex Miscellanea (Winter 1220)
 authors:
-- name: hArM
+- name:
+    literal: hArM
 exports:
 - format: pdf
   template: plain_latex

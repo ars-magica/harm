@@ -21,7 +21,8 @@ frontmatter :: HarmObject h => h -> [ String ]
 frontmatter x = [ "---"
                 , "title: " ++ stateName x
                 , "authors:"
-                , "- name: hArM"
+                , "- name:"
+                , "    literal: hArM"
                 , "exports:"
                 , "- format: pdf"
                 , "  template: plain_latex"

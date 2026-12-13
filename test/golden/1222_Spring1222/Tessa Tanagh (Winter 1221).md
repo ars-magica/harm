@@ -1,7 +1,8 @@
 ---
 title: Tessa Tanagh (Winter 1221)
 authors:
-- name: hArM
+- name:
+    literal: hArM
 exports:
 - format: pdf
   template: plain_latex

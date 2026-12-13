@@ -236,6 +236,10 @@ formats and the advancement pipeline are listed below.
   such as the rules books cited in the demo, resolve.  The
   bibliography key of the myst section overrides the generated
   entry, like the id, the title, and the toc.
+* The author of the generated sheets is declared as a literal
+  name, the object form of the author name of MyST, for hArM is a
+  program and not a person:  the build no longer warns that the
+  name has no given name to parse.
 * The data model can be written back to YAML through
   `ArM.IO.YAML`, for interactive applications.  The `ToJSON`
   instances are rewritten to mirror the input parsers, writing the

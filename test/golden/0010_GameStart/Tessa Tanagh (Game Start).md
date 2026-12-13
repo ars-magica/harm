@@ -1,7 +1,8 @@
 ---
 title: Tessa Tanagh (Game Start)
 authors:
-- name: hArM
+- name:
+    literal: hArM
 exports:
 - format: pdf
   template: plain_latex

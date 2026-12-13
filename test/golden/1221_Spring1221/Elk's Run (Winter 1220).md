@@ -1,7 +1,8 @@
 ---
 title: Elk's Run (Winter 1220)
 authors:
-- name: hArM
+- name:
+    literal: hArM
 exports:
 - format: pdf
   template: plain_latex

@@ -1,7 +1,8 @@
 ---
 title: Cieran the Fletcher ex Miscellanea (Game Start)
 authors:
-- name: hArM
+- name:
+    literal: hArM
 exports:
 - format: pdf
   template: plain_latex
