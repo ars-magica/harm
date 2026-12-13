@@ -23,6 +23,7 @@ Elk's Run is a canon covenant [CI], although it was demoted to Summer in 1220 fo
 
 ## Updated Game Start
 + Characters
+    + [](Tessa%20Tanagh%20%28Game%20Start%29)
 + Other covenfolk
     + Labourer
         + 3 pieces

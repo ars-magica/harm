@@ -5,13 +5,15 @@
             + The Beast of the Winter Pastures (SQ 15)
                 + *A beast plagued the herds of the covenant through the winter, and Tessa tracked it through the snow.*
             + Changes
+                + leaving: Character: Eogan mac Eogan
                 + acquired: *Tracks and Trails* by Tessa Tanagh (Summer 1221)
+                + lost: Jewelled Longsword
         + Validation
             + Validated: Harvested 2 pawns of Aquam vis from The seasonal spring.
             + Validated: Income: 100 pounds per year from Cattle.
-            + Validated: Inhabitants: 25 points of covenfolk, including 4 servants and 2 teamsters needed to run the covenant.
-            + Validated: Expenditure: 26 pounds; 25 for inhabitants, 2 for writing materials (Cieran the Fletcher ex Miscellanea, Hieronymus ex Jerbiton), 1 for weapons and armour, and 1 for laboratories, less 3 saved by labourers.
-            + Validated: Finances: savings of 138 pounds change by 74 to 212 pounds.
+            + Validated: Inhabitants: 20 points of covenfolk, including 3 servants and 1 teamsters needed to run the covenant.
+            + Validated: Expenditure: 22 pounds; 20 for inhabitants, 2 for writing materials (Cieran the Fletcher ex Miscellanea, Hieronymus ex Jerbiton), 1 for weapons and armour, and 2 for laboratories, less 3 saved by labourers.
+            + Validated: Finances: savings of 137 pounds change by 78 to 215 pounds.
     + Tessa Tanagh (Adventure)
         + *Tessa tracks a beast that plagues the covenant's herds.*
         + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run plans the story of the beast for Winter 1221, with SQ 15, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
@@ -88,8 +90,8 @@
             + Validated: Harvested 2 pawns of Aquam vis from The seasonal spring.
             + Validated: Income: 100 pounds per year from Cattle.
             + Validated: Inhabitants: 25 points of covenfolk, including 4 servants and 2 teamsters needed to run the covenant.
-            + Validated: Expenditure: 26 pounds; 25 for inhabitants, 2 for writing materials (Cieran the Fletcher ex Miscellanea, Hieronymus ex Jerbiton), 1 for weapons and armour, and 1 for laboratories, less 3 saved by labourers.
-            + Validated: Finances: savings of 64 pounds change by 74 to 138 pounds.
+            + Validated: Expenditure: 27 pounds; 25 for inhabitants, 2 for writing materials (Cieran the Fletcher ex Miscellanea, Hieronymus ex Jerbiton), 1 for weapons and armour, and 2 for laboratories, less 3 saved by labourers.
+            + Validated: Finances: savings of 64 pounds change by 73 to 137 pounds.
     + Tessa Tanagh (Practice)
         + *The long Winter nights were spent in the alehouse.*
         + Validated: Correctly spent 4 xp.
@@ -126,7 +128,7 @@
                 + *A pedlar turned up at the covenant with a folio of loose quires, claiming it was salvaged from a burned covenant in Wales. The magi let him keep his tongue about where it truly came from.*
                 + The folio is a Magic Theory summa of quality 13, bought for 40 build points.
             + Changes
-                + joining: Character: Tessa, Character: Eogan mac Eogan
+                + joining: Character: Eogan mac Eogan
                 + acquired: The Folio of 1109
         + Validation
             + Validated: Harvested 3 pawns of Herbam vis from The flowers of vis.
@@ -160,3 +162,8 @@
         + This should be a straight-forward reading season with everything specified.
         + Reads *Roots First* by Horatio of Bonisagus (No Time)
         + Validated: Correctly spent 24 xp.
++ ## Winter 1219
+    + Elk's Run
+        + 
+            + The Winter of the Deep Snow (no source quality)
+                + *The founders' annals record the deep snow of the winter of 1219, when the valley was cut off from the world for three months and the council was held by letter.*

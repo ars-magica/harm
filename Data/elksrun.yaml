@@ -1,6 +1,8 @@
 concept:
   appearance: Situated in a warm valley in Munster
   concept: Player Covenant
+  data:
+    customkey: dummy value
   description:
   - Elk's Run was founded by English magi following the invation of Ireland
     around 1170. They settled in a superaturally warm valley with a great aura.
@@ -10,15 +12,47 @@ concept:
   founded: 1170
   name: Elk's Run
   tribunal: Hibernia
-history: []
+season: Game Start
+covenfolk:
+- Tessa
+traits:
+- trait: Reputation of the Covenant
+  otherScore: 2
+  otherExcess: 0
+boonhook:
+- name: Castle
+  cost: -3
+possessions:
+- a chest of ancient gold coins
+labs:
+- name: The Guest Lab
+  narrative: A small spare laboratory kept for visiting magi, and for
+    covenfolk with a gift for magic.
+history:
+- explicitAdv:
+    season: Winter 1219
+    story:
+      title: The Winter of the Deep Snow
+      narrative: The founders' annals record the deep snow of the winter
+        of 1219, when the valley was cut off from the world for three
+        months and the council was held by letter.
+  inferredAdv: {}
+  validation: []
+pregame:
+- explicitAdv:
+    type: Foundation
+    story:
+      title: The Founding of Elk's Run
+      narrative: English magi crossed the sea and settled the warm valley
+        above the river Elk, raising first the tower and then the covenant.
+  inferredAdv: {}
+  validation: []
 design:
   - type: Boons and Hooks
     boonhook:
       - name: Aura
         cost: 1
         count: 2
-      - name: Castle
-        cost: -3
   - type: Build Points
     bookFile: Data/books.yaml
     acquired:
@@ -49,7 +83,6 @@ design:
       narrative: A spring above the covenant never freezes.  On the eve of each
          new year, two drops of water from its basin hold one pawn of Aquam
          vis each, and the vis dissipates with the morning.
-    - a chest of ancient gold coins
     - art: Creo
       count: 5
       pawns: 1
@@ -91,6 +124,14 @@ design:
               form: Aquam
 plan:
 - season: Spring 1220
+  changes:
+  - trait: Inhabitants
+    otherScore: 0
+    otherExcess: 3
+  traits:
+  - trait: Reputation of the Covenant
+    otherScore: 1
+    otherExcess: 0
   acquired:
   - books:
       - bookID: KalliasQ12Finesse
@@ -175,7 +216,6 @@ plan:
           Side effect: the cauldron gives off a smell of saffron, with intensity 
           increasing with the heat.'
   joining:
-  - Tessa
   - Eogan mac Eogan
 - season: Winter 1221
   story:
@@ -183,3 +223,9 @@ plan:
     narrative: A beast plagued the herds of the covenant through the
       winter, and Tessa tracked it through the snow.
     SQ: 15
+  leaving:
+  - Eogan mac Eogan
+  lost:
+  - name: Jewelled Longsword
+    weapon: Longsword
+    comment: This is pretty and expensive, but the combat properties are ordinary.

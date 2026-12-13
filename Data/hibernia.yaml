@@ -1,4 +1,5 @@
 armourFile: Data/armour.yaml
+bookFile: Data/books.yaml
 characterFiles:
 - Data/cieran.yaml
 - Data/eogan.yaml
@@ -6,6 +7,7 @@ characterFiles:
 - Data/hieronymus.yaml
 covenantFiles:
 - Data/elksrun.yaml
+currentSeason: Spring 1222
 comment:
 - This is a sample saga set up with the harm character generator.
   The saga may have several covenants and characters.
@@ -19,6 +21,7 @@ myst:
     github: https://github.com/ars-magica/harm
   site:
     template: book-theme
+imageDir: /images/
 libraryFiles:
 - Data/Library/Folio-1109.md
 description:

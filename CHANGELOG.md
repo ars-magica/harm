@@ -3,9 +3,19 @@
 ## 0.2.0.0 -- YYYY-mm-dd
 
 Tentative summary of the unreleased work.  Notable changes to input
-formats and the advancement pipeline are listed below; the output of
-the demo saga is byte-identical except where new validations and new
-inferences add messages.
+formats and the advancement pipeline are listed below.
+
+### Demo saga
+
+* The saga file and the covenant file of the demo showcase every
+  field the parsers accept, including the state fields of the
+  covenant and the custom data block.  The covenant gains a record
+  of its pre-saga history, whose story shows in the annals, a
+  guest laboratory that counts in the yearly expenditure, and
+  Tessa as a member from the start;  Eogan mac Eogan leaves in
+  Winter 1221, taking the Jewelled Longsword with him, and the
+  gold chest and the Castle hook are given as covenant state
+  rather than design.
 
 ### Narrative and comment
 
