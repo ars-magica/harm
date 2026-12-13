@@ -49,10 +49,13 @@ futureAdvancement:
   changes:
   - ability: Awareness
     xp: 2
-  narrative: Tessa carefully copies the damaged book on fast casting.
+  narrative: Tessa carefully copies the damaged book on fast casting for the
+    covenant library.
   sourceQuality: 2
-  comment: 'This is a test case for copying a book.  The copy should appear on
-    the sheet with the same quality (11) as the damaged original.'
+  comment: 'This is a test case for copying a book.  The copy keeps the quality
+    (11) of the damaged original, and is delivered to the covenant library
+    by default:  it appears among the acquisitions of Elk''s Run and not
+    on Tessa''s sheet.'
 - season: Summer 1221
   mode: 'Exposure: Writing'
   writes:
@@ -65,8 +68,11 @@ futureAdvancement:
     xp: 2
   narrative: Tessa writes down her knowledge of the hunt.
   sourceQuality: 2
+  keep: true
   comment: 'This is a test case for authoring a book.  The tractatus quality is
-    computed from her Communication (-2) plus 6, that is 4.'
+    computed from her Communication (-2) plus 6, that is 4.  The keep
+    option leaves the book with Tessa instead of the covenant library;
+    she gives it to Elk''s Run in Winter 1221.'
 - season: Autumn 1221
   mode: 'Exposure: Copying'
   copies:

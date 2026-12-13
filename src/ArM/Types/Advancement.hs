@@ -205,6 +205,9 @@ data Advancement = Advancement
      , teacherSQ :: Maybe XPType  -- ^ The SQ generated as teacher
      , copies :: Maybe HarmKey    -- ^ the book copied, if any
      , writes :: Maybe Book       -- ^ the book written, if any
+     , keep :: Maybe Bool         -- ^ keep a book created by copying or
+                                  -- writing with the author, instead of
+                                  -- delivering it to the covenant library
      }
    deriving (Eq,Generic,Show)
 
@@ -229,6 +232,7 @@ defaultAdvancement = Advancement
      , teacherSQ = Nothing
      , copies = Nothing
      , writes = Nothing
+     , keep = Nothing
      }
 
 
@@ -251,6 +255,7 @@ instance ToJSON Advancement where
         , Just ("teacherSQ" .= teacherSQ a)
         , Just ("copies" .= copies a)
         , Just ("writes" .= writes a)
+        , Just ("keep" .= keep a)
         ]
 
 instance FromJSON Advancement where
@@ -272,6 +277,7 @@ instance FromJSON Advancement where
         <*> v .:? "teacherSQ"
         <*> v .:? "copies"
         <*> v .:? "writes"
+        <*> v .:? "keep"
 
 instance Timed Advancement where
      season  = advSeason
@@ -327,6 +333,7 @@ instance ContractAdvancement Advancement where
           , teacherSQ = ( fmlx teacherSQ ) ad
           , copies = ( fmlx copies ) ad
           , writes = ( fmlx writes ) ad
+          , keep = ( fmlx keep ) ad
           }
 
 -- |

@@ -349,14 +349,19 @@ stepTransfer ctx saga = foldl give saga gifts
         -- the give changes of the season, with the key of the giver
         gifts = [ (k, p) | (k, c) <- M.toList $ characters saga
                 , season (chgCurrentAdv c) == t
-                , p <- changes $ explicitAdv $ chgCurrentAdv c
+                , p <- advChanges c
                 , isJust $ gives p ]
+        -- the changes of the current advancement, explicit and
+        -- inferred;  books created and delivered to the covenant
+        -- library give themselves away through inferred changes
+        advChanges c = changes (explicitAdv ca) ++ changes (inferredAdv ca)
+            where ca = chgCurrentAdv c
 
         -- give the possession of one change, from the character to
         -- the recipient named in the change
         give :: Saga -> ( String, ProtoTrait ) -> Saga
         give st (k, p) = case (possession p, gives p) of
-            (Just i, Just r) | Just nm <- itemName i -> resolve st k nm (count i) r
+            (Just i, Just r) -> resolve st k (name i) (count i) r
             _ -> modChar k (updateCharacterAdv
                         ( addValidation [err] . dropGiveChanges )) st
               where err = ValidationError
@@ -419,7 +424,10 @@ stepTransfer ctx saga = foldl give saga gifts
         findPossession :: String -> String -> Saga -> Maybe Possession
         findPossession k nm st = do
             c <- M.lookup k $ characters st
-            mhead [ x | PossessionTrait x <- traits c, matchItem nm x ]
+            mhead $ filter (matchItem nm)
+                 $ [ x | PossessionTrait x <- traits c ]
+                ++ [ i | p <- advChanges c, Just i <- [possession p]
+                       , isNothing $ gives p ]
         matchItem nm x = name x == nm
                       || any (bookMatch nm) (bookTexts x)
         bookMatch nm b = bookID b == nm || bookTitle b == nm
@@ -438,9 +446,10 @@ stepTransfer ctx saga = foldl give saga gifts
 -- replaced by the inferred lose change and must not be applied
 -- again as the possession changes they seem to be.
 dropGiveChanges :: Augmented Advancement -> Augmented Advancement
-dropGiveChanges a = a { explicitAdv = (explicitAdv a)
-                        { changes = filter (isNothing . gives)
-                                        (changes $ explicitAdv a) } }
+dropGiveChanges a = a { explicitAdv = dropPT $ explicitAdv a
+                       , inferredAdv = dropPT $ inferredAdv a }
+    where dropPT ad = ad { changes = filter (isNothing . gives)
+                                  (changes ad) }
 
 -- | Add an inferred change to an advancement.
 addInferredChange :: ProtoTrait

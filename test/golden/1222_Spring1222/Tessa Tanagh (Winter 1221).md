@@ -77,11 +77,6 @@ Size
     + Dagger
 
 #### Magic Gadgets
-### Books
-*Fundamental Fast Casting* by Tessa Tanagh (Spring 1221)
-Finesse Q11
-**Key** KalliasQ11Finesse
-Published only in 1209, one of the earliest works of the young Kallias, the noted Spell Master author of House Tremere. This copy is badly damaged, a gift Lucas brought with him from Lambaird.
 
 ## Combat
 | Weapon | Init | Atk | Def | Dam | Range | Load | Comment |
@@ -115,7 +110,7 @@ Published only in 1209, one of the earliest works of the young Kallias, the note
         + **Error:** Copying *The Mind's Eye* by Sophia of Jerbiton (No Time) takes more than one season.
 + Summer 1221 (2xp) Authoring (Exposure)
     + *Tessa writes down her knowledge of the hunt.*
-    + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.
+    + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.  The keep option leaves the book with Tessa instead of the covenant library; she gives it to Elk's Run in Winter 1221.
     + Changing traits
         + Ability: Folk ken 2xp; 
     + Inferred traits
@@ -124,14 +119,16 @@ Published only in 1209, one of the earliest works of the young Kallias, the note
         + Validated: Correctly spent 2 xp.
         + Validated: Wrote *Tracks and Trails* by Tessa Tanagh (Summer 1221) (SQ 4).
 + Spring 1221 (2xp) Copying (Exposure)
-    + *Tessa carefully copies the damaged book on fast casting.*
-    + This is a test case for copying a book.  The copy should appear on the sheet with the same quality (11) as the damaged original.
+    + *Tessa carefully copies the damaged book on fast casting for the covenant library.*
+    + This is a test case for copying a book.  The copy keeps the quality (11) of the damaged original, and is delivered to the covenant library by default:  it appears among the acquisitions of Elk's Run and not on Tessa's sheet.
     + Changing traits
         + Ability: Awareness 2xp; 
     + Inferred traits
+        + Possession: *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221) (-1)
         + Possession: *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221)
     + Validation
         + Validated: Correctly spent 2 xp.
+        + Validated: Gave *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221) to Covenant: Elk's Run.
         + Validated: Copied *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221)
 + Winter 1220 (4xp) (1 years) Practice
     + *The long Winter nights were spent in the alehouse.*

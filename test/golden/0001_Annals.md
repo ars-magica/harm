@@ -40,7 +40,7 @@
 + ## Summer 1221
     + Tessa Tanagh (Authoring (Exposure))
         + *Tessa writes down her knowledge of the hunt.*
-        + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.
+        + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.  The keep option leaves the book with Tessa instead of the covenant library; she gives it to Elk's Run in Winter 1221.
         + Validated: Correctly spent 2 xp.
         + Validated: Wrote *Tracks and Trails* by Tessa Tanagh (Summer 1221) (SQ 4).
     + Hieronymus ex Jerbiton (LabWork (Exposure))
@@ -50,10 +50,15 @@
         + *Enchant Bookstand of Hespera*
         + Validated: Correctly spent 2 xp.
 + ## Spring 1221
+    + Elk's Run
+        + 
+            + Changes
+                + acquired: *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221)
     + Tessa Tanagh (Copying (Exposure))
-        + *Tessa carefully copies the damaged book on fast casting.*
-        + This is a test case for copying a book.  The copy should appear on the sheet with the same quality (11) as the damaged original.
+        + *Tessa carefully copies the damaged book on fast casting for the covenant library.*
+        + This is a test case for copying a book.  The copy keeps the quality (11) of the damaged original, and is delivered to the covenant library by default:  it appears among the acquisitions of Elk's Run and not on Tessa's sheet.
         + Validated: Correctly spent 2 xp.
+        + Validated: Gave *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221) to Covenant: Elk's Run.
         + Validated: Copied *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221)
     + Hieronymus ex Jerbiton (Nothing)
         + **Error:** Underspent 0xp of 14.

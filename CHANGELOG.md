@@ -37,6 +37,12 @@ inferences add messages.
   none for the season.  Possessions which are not owned, and
   recipients which are not found, are reported as validation
   errors.
+* A book created by copying or writing goes to the library of the
+  author's covenant by default; the acquisition is inferred from
+  the delivery, and the book appears among the covenant's
+  possessions and not on the author's sheet.  The `keep` option on
+  the advancement leaves the book with the author instead, and an
+  author without a covenant keeps it with a warning.
 * Fixed a serious pipeline bug: the advancement of an idle character
   was re-applied every season, inflating xp and aging and repeating
   validation messages.

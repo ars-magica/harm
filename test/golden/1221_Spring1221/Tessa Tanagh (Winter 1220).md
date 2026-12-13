@@ -115,13 +115,13 @@ Size
         + Validated: Taught by Hieronymus ex Jerbiton (SQ 5).
 ## Future Advancement
 + Spring 1221 (2xp) Copying (Exposure)
-    + *Tessa carefully copies the damaged book on fast casting.*
-    + This is a test case for copying a book.  The copy should appear on the sheet with the same quality (11) as the damaged original.
+    + *Tessa carefully copies the damaged book on fast casting for the covenant library.*
+    + This is a test case for copying a book.  The copy keeps the quality (11) of the damaged original, and is delivered to the covenant library by default:  it appears among the acquisitions of Elk's Run and not on Tessa's sheet.
     + 
         + Ability: Awareness 2xp; 
 + Summer 1221 (2xp) Authoring (Exposure)
     + *Tessa writes down her knowledge of the hunt.*
-    + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.
+    + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.  The keep option leaves the book with Tessa instead of the covenant library; she gives it to Elk's Run in Winter 1221.
     + 
         + Ability: Folk ken 2xp; 
 + Autumn 1221 (2xp) Copying (Exposure)

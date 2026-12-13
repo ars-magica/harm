@@ -385,7 +385,7 @@ copyBook ctx ch k aa = maybe notfound found (findBook ctx ch k)
                           ++ " takes more than one season." ] aa
           mkCopy b = b { bookAuthor = name ch, bookDate = season aa }
           ok b = addValidation [ Validated $ "Copied " ++ name b ]
-               $ addBookPT b aa
+               $ deliverBook ch (keepsBook aa) b aa
 
 -- | Can the book be copied in a single season by the character?
 -- Copying a tractatus carefully takes one season [ArM].  Copying a
@@ -431,16 +431,43 @@ writeBook ch b aa
               _ -> True
           badTopics = [ topic s | s <- st, not (okTopic s) ]
           ok x = addValidation
-              [ Validated $ "Wrote " ++ name x ++ msg ] $ addBookPT x aa
+              [ Validated $ "Wrote " ++ name x ++ msg ]
+              $ deliverBook ch (keepsBook aa) x aa
           msg | any (isNothing . quality) st = " (SQ " ++ show q ++ ")."
               | otherwise = "."
 
 -- | Add the book as an inferred possession change, so that it is
 -- applied with the other trait changes of the season.
 addBookPT :: Book -> Augmented Advancement -> Augmented Advancement
-addBookPT b aa = aa { inferredAdv = ia { changes = pt:changes ia } }
-    where pt = defaultPT { possession = Just $ wrapBook b }
-          ia = inferredAdv aa
+addBookPT b = addInferredPT $ defaultPT { possession = Just $ wrapBook b }
+
+-- | Add an inferred trait change to the advancement.
+addInferredPT :: ProtoTrait -> Augmented Advancement -> Augmented Advancement
+addInferredPT pt aa = aa { inferredAdv = ia { changes = pt:changes ia } }
+    where ia = inferredAdv aa
+
+-- | Does the author keep a book created in this advancement?  This is
+-- the `keep` option on the advancement;  books created by copying or
+-- writing go to the covenant library by default.
+keepsBook :: Augmented Advancement -> Bool
+keepsBook = (== Just True) . keep . contractAdvancement
+
+-- | Deliver a book created by the character.  By default it goes to
+-- the library of the character's covenant:  the character acquires it
+-- and gives it away in one, so that the transfer step hands it over
+-- to the covenant.  The `keep` option on the advancement keeps the
+-- book with the author instead, and an author without a covenant
+-- keeps it with a warning.
+deliverBook :: Character -> Bool -> Book
+            -> Augmented Advancement -> Augmented Advancement
+deliverBook _ True b aa = addBookPT b aa
+deliverBook ch False b aa = case CovenantKey <$> memberOf ch of
+    Just ck -> addInferredPT (givePT ck) $ addBookPT b aa
+    Nothing -> addValidation
+        [ ValidationWarning $ "No covenant to receive " ++ name b
+          ++ "; kept with the author." ] $ addBookPT b aa
+    where givePT ck = defaultPT { possession = Just $ wrapBook b
+                                , gives = Just ck }
 
 
 -- | Infer source quality.
