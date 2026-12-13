@@ -17,6 +17,7 @@ module ArM.Trait.Lab (
          , LabState(..)
          , LabVirtue(..)
          , LabBonus(..)
+         , defaultLabState
          , totalBonus
          , safety
          , gq

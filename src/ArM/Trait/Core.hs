@@ -191,6 +191,16 @@ instance StoryObject VF where
    comment = vfComment
    addComment s x = x { vfComment = s:comment x }
 
+-- | The free text of a spell is the character's own;  the spell
+-- record from the central database, by contrast, is never merged.
+instance StoryObject Spell where
+   name = spellName
+   setName n x = x { spellName = n }
+   narrative = spellNarrative
+   addNarrative s x = x { spellNarrative = s:narrative x }
+   comment = spellTComment
+   addComment s x = x { spellTComment = s:comment x }
+
 
 -- | The Confidence trait covers True Faith as well as Confidence,
 -- and potentially other traits where points are accumulated without

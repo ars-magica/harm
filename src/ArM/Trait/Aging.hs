@@ -270,8 +270,8 @@ advanceAge ag x = trace "[advanceAge]"
                 $ updateLR (longevity ag ) 
                 $ updateABonus ( agingBonus ag )
                 $ updateAge ( addYears ag )
-                $ x { apparentYounger = apparentYounger x + del
-                    , ageComment = agingComment ag ++ ageComment x }
+                $ addComments (comment ag)
+                  $ x { apparentYounger = apparentYounger x + del }
           where updateLR Nothing y = y
                 updateLR (Just lr) y = y { longevityRitual = lr }
                 updateABonus Nothing y = y
@@ -292,3 +292,10 @@ toAge ag = Age { ageYears = addYears ag
 instance StoryObject Age where
     name _ = "Age"
     comment = ageComment
+    addComment s x = x { ageComment = s:comment x }
+
+-- | The aging change carries a comment in the standard way, which
+-- 'advanceAge' adds to the 'Age' trait it advances.
+instance StoryObject Aging where
+    name _ = "Aging"
+    comment = agingComment

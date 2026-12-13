@@ -44,6 +44,15 @@ inferences add messages.
 * Advancing a lab adds the description and comment of the change to
   the free text the lab already has, as possessions are advanced;
   the name and the state of the new lab still replace the old.
+* The merge of the free text on advancement is defined in one
+  place.  The addNarrative and addComment methods of the
+  StoryObject class gained list-level counterparts, and the
+  advancement rules use them throughout.  Possessions, spells,
+  labs, and the age append the text of the change before the old
+  text;  abilities and virtues keep the text they were created
+  with, for a change applies to the trait of the character being
+  advanced only;  and the spell record from the central database
+  is replaced wholesale, never merged.
 
 ### Advancement pipeline
 

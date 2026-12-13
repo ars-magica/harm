@@ -138,6 +138,7 @@ module ArM.Trait (
          , LabState(..)
          , LabVirtue(..)
          , LabBonus(..)
+         , defaultLabState
          , gq
          , getLabArt
          , health

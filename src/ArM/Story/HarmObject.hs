@@ -147,5 +147,15 @@ class StoryObject ob where
    addComment :: String -> ob -> ob
    addComment _ = id
 
+   -- | Add a list of narratives to the given object.  The new texts
+   -- come first, in order, before any narrative the object already
+   -- has;  this is the merge order used when a trait is advanced.
+   addNarratives :: [ String ] -> ob -> ob
+   addNarratives = flip ( foldr addNarrative )
+   -- | Add a list of comments to the given object, like
+   -- 'addNarratives'.
+   addComments :: [ String ] -> ob -> ob
+   addComments = flip ( foldr addComment )
+
 
 

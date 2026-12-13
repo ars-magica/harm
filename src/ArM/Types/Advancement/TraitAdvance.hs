@@ -42,6 +42,12 @@ import ArM.Debug.Trace
 -- This is the generic entry point, dispatching to the advancement
 -- rule for the kind of trait wrapped in the `Trait` type.  A rule
 -- that cannot be applied returns a validation message instead.
+--
+-- Traits are held individually by each character, so a change
+-- applies to the trait of the character being advanced only, never
+-- to the same-named trait of another character.  The free text of
+-- the change follows the merge policy of the 'StoryObject' class
+-- where the trait carries its own;  see 'addNarratives'.
 advanceTrait :: ProtoTrait -> Trait -> ( Trait, [ Validation ] )
 advanceTrait a (PossessionTrait x) = ( PossessionTrait x', vs )
    where (x', vs) = advancePossession a x
@@ -109,8 +115,14 @@ newCharScore  :: Maybe Int -> Characteristic -> Characteristic
 newCharScore  Nothing x = x
 newCharScore  (Just s) x = x { charScore = s }
 
+-- | Advance a virtue or flaw.  The free text of the change is
+-- ignored:  abilities and virtues are generic kinds of traits,
+-- held individually by each character, and the text given when the
+-- trait was created stays as it is.
 advanceVF :: ProtoTrait -> VF -> VF
 advanceVF a x = x { vfMultiplicity = vfMultiplicity x + (fromMaybe 1 $ multiplicity a) }
+-- | Advance an ability.  The free text of the change is ignored,
+-- like for virtues and flaws;  see 'advanceVF'.
 advanceAbility :: ProtoTrait -> Ability -> Ability
 advanceAbility a x = 
       updateBonus (bonusScore a) $ um (multiplyXP a) $
@@ -145,8 +157,7 @@ advanceSpell a x = updateSpellXP y           -- add XP and update score
         -- goes to the character's own text on the spell trait
         f Nothing xx = xx
         f (Just r) xx = xx { spellTRecord = Just r }
-        addText xx = xx { spellNarrative = ptNarrative a ++ spellNarrative xx
-                        , spellTComment = ptComment a ++ spellTComment xx }
+        addText = addNarratives (narrative a) . addComments (comment a)
 advanceReputation :: ProtoTrait -> Reputation -> Reputation
 advanceReputation a x = updateRepXP y x
   where y = (repExcessXP x) + (fromMaybe 0 $ xp a)
@@ -176,8 +187,13 @@ advancePossession p x = f (possession p)
              | uniqueItem i && count x > 1 =
                  ( x, [ ValidationError "Cannot make a non-unique item unique" ] )
              | otherwise = ( addCount x ( count i ), [] )
+-- | Advance a possession.  The description and comment of the new
+-- item are added before the text the old item has, through the
+-- standard 'addNarratives' and 'addComments' of the 'StoryObject'
+-- class;  every other field replaces the old or accumulates as
+-- noted in the record update.
 advanceItem :: Possession -> Possession -> Possession
-advanceItem new old = old
+advanceItem new old = addNarratives (narrative new) $ addComments (comment new) $ old
      { bookTexts = bookTexts new ++ bookTexts old
      , qualityBonus = qualityBonus new
      , labTexts = labTexts new ++ labTexts old
@@ -186,8 +202,6 @@ advanceItem new old = old
      , armourStats = armourStats new ++ armourStats old
      , armour = armour new ++ armour old
      , enchantment = advanceEnchantment (enchantment new) (enchantment old)
-     , itemDescription = itemDescription new ++ itemDescription old
-     , itemComment = itemComment new ++ itemComment old
      , itemArt = itemArt new
      , pawns = pawns old + pawns new
      , visTime = visTime new
@@ -205,8 +219,7 @@ advanceItem new old = old
 -- the lab already has, as 'advanceItem' does for possessions.
 advanceLab :: ProtoTrait -> Lab -> Lab
 advanceLab p x = maybe x f (lab p)
-   where f l = l { labDescription = labDescription l ++ labDescription x
-                 , labComment = labComment l ++ labComment x }
+   where f l = addNarratives (narrative l) $ addComments (comment l) x
 
 advanceCombatOption :: ProtoTrait -> CombatOption -> (CombatOption, [ Validation ])
 advanceCombatOption p x = maybe ( x, [ ValidationError "Advancing combat option with no option given" ] )
