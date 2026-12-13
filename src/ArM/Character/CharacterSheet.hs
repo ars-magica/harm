@@ -266,9 +266,12 @@ addVis (x:[]) = [x]
 addVis (x:y:xs) | fst x == fst y = addVis $ (fst x, snd x+snd y):xs
                 | otherwise = x:(addVis $ y:xs)
 
-sheetVis :: Character -> [(TraitKey,Int)]
-sheetVis = sortOn fst . map f . addVis . sort . map xVis . visList
-    where f (x,y) = (ArtKey $ take 2 x,y) 
+-- | The character's vis stock aggregated by art.  Each entry has the
+-- art key for merging with the art scores and the art code for
+-- display.
+sheetVis :: Character -> [(TraitKey,String,Int)]
+sheetVis = sortOn (\ (k,_,_) -> k ) . map f . addVis . sort . map xVis . visList
+    where f (x,y) = ( ArtKey $ take 2 x, take 2 x, y ) 
 
 -- | 
 -- = Derived stats 

@@ -23,7 +23,6 @@ import ArM.GameRules
 
 import Data.HList
 
-import ArM.Debug.Trace
 
 -- | Print a table of casting totals for every TeFo combination.
 printCastingTotals :: Character -> [String]
@@ -72,21 +71,19 @@ artVisBody cs = map artVisLine $ mergeArt as bs
          bs = sheetVis cs
          tupleArt a = (traitKey a,artName a, artScore a,artExcessXP a)
 
--- | Merge lists of art traits and vis possessions.
+-- | Merge lists of art traits and vis possessions.  Both lists
+-- carry the name to show for the art, so no name has to be recovered
+-- from the key.
 -- This is rather crude to say the least.
-mergeArt :: [(TraitKey,String,Int,XPType)] -> [(TraitKey,Int)] 
+mergeArt :: [(TraitKey,String,Int,XPType)] -> [(TraitKey,String,Int)] 
          -> [(TraitKey,String,Int,XPType,Int)]
 mergeArt [] [] = []
-mergeArt [] ((y1,y2):ys) = (y1,f y1,0,0,y2):mergeArt [] ys
-     where f (ArtKey xn) = xn
-           f _ = trace "ERROR: Not an art in mergeArt." ""
+mergeArt [] ((y1,y2,y3):ys) = (y1,y2,0,0,y3):mergeArt [] ys
 mergeArt ((x1,x2,x3,x4):xs) []  = (x1,x2,x3,x4,0):mergeArt xs [] 
-mergeArt ((x1,x2,x3,x4):xs) ((y1,y2):ys) 
-     | x1 == y1 = (x1,x2,x3,x4,y2):mergeArt xs ys
-     | x1 < y1 = (x1,x2,x3,x4,0):mergeArt xs ((y1,y2):ys) 
-     | otherwise = (y1,f y1,0,0,y2):mergeArt ((x1,x2,x3,x4):xs) ys
-     where f (ArtKey xn) = xn
-           f _ = trace "ERROR: Not an art in mergeArt." ""
+mergeArt ((x1,x2,x3,x4):xs) ((y1,y2,y3):ys) 
+     | x1 == y1 = (x1,x2,x3,x4,y3):mergeArt xs ys
+     | x1 < y1 = (x1,x2,x3,x4,0):mergeArt xs ((y1,y2,y3):ys) 
+     | otherwise = (y1,y2,0,0,y3):mergeArt ((x1,x2,x3,x4):xs) ys
 
 
 -- | Auxiliary for 'artVisMD'', rendering a single line in the table
