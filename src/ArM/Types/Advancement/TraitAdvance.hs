@@ -55,9 +55,12 @@ advanceTrait a (PTraitTrait x) = ( toTrait $ advancePTrait a x, [] )
 advanceTrait a (OtherTraitTrait x) = ( toTrait $ advanceOtherTrait a x, [] )
 advanceTrait a (ConfidenceTrait x) = ( toTrait $ advanceConfidence a x, [] )
 advanceTrait a (EstateTrait x) = ( toTrait $ advanceLab a x, [] )
-advanceTrait a (CombatOptionTrait x) = ( toTrait $ advanceCombatOption a x, [] )
-advanceTrait a (AgeTrait x) = ( AgeTrait $ advanceAge (ttrace ag) x, [] )
-     where ag = fromJust $ aging a
+advanceTrait a (CombatOptionTrait x) = ( CombatOptionTrait x', vs )
+   where (x', vs) = advanceCombatOption a x
+advanceTrait a (AgeTrait x)
+   | Just ag <- aging a = ( AgeTrait $ advanceAge (ttrace ag) x, [] )
+   | otherwise = ( AgeTrait x
+                 , [ ValidationError "Advancing age with no aging object given" ] )
 
 -- | Apply a list of ProtoTrait advancements to a list of Traits.
 --
@@ -188,8 +191,9 @@ advanceItem new old = old
 advanceLab :: ProtoTrait -> Lab -> Lab
 advanceLab p x = fromMaybe x $ lab p
 
-advanceCombatOption :: ProtoTrait -> CombatOption -> CombatOption
-advanceCombatOption p _ = fromJust $ combat p
+advanceCombatOption :: ProtoTrait -> CombatOption -> (CombatOption, [ Validation ])
+advanceCombatOption p x = maybe ( x, [ ValidationError "Advancing combat option with no option given" ] )
+                               ( \ c -> (c, []) ) (combat p)
 
 -- |
 -- = Auxiliary update functions
