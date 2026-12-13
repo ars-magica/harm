@@ -23,6 +23,7 @@ module ArM.Trait.SpellRecord (
    -- SpellRecord(..), MagicEffect(..), defaultSpellRecord, isRitual, rdt
 
 import GHC.Generics
+import ArM.Helper
 import ArM.Story
 import Data.List
 import Data.Maybe
@@ -70,7 +71,23 @@ defaultSpellRecord = SpellRecord
     } 
 
 
-instance ToJSON SpellRecord
+instance ToJSON SpellRecord where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("spell" .= spellRecordName x)
+        , Just ("level" .= lvl x)
+        , Just ("technique" .= technique x)
+        , pairIf (not (null (techniqueReq x))) "techniqueReq" (techniqueReq x)
+        , Just ("form" .= form x)
+        , pairIf (not (null (formReq x))) "formReq" (formReq x)
+        , pairIf (spellRange x /= "") "range" (spellRange x)
+        , pairIf (spellDuration x /= "") "duration" (spellDuration x)
+        , pairIf (spellTarget x /= "") "target" (spellTarget x)
+        , pairIf (not (null (specialSpell x))) "specialSpell" (specialSpell x)
+        , pairIf (not (null (spellDescription x))) "description" (spellDescription x)
+        , pairIf (design x /= "") "design" (design x)
+        , pairIf (not (null (spellComment x))) "comment" (spellComment x)
+        , pairIf (cite x /= "") "cite" (cite x)
+        ]
 instance FromJSON SpellRecord where
     parseJSON = withObject "SpellRecord" $ \v -> SpellRecord
         <$> v .: "spell"
@@ -118,7 +135,26 @@ data MagicEffect = MagicEffect
            deriving (Show, Eq, Ord, Generic)
 
 
-instance ToJSON MagicEffect
+instance ToJSON MagicEffect where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("name" .= effectName x)
+        , Just ("level" .= effectLevel x)
+        , Just ("technique" .= effectTechnique x)
+        -- the key misspells the field name, matching the parser
+        , pairIf (not (null (effectTechniqueReq x))) "techiqueReq" (effectTechniqueReq x)
+        , Just ("form" .= effectForm x)
+        , pairIf (not (null (effectFormReq x))) "formReq" (effectFormReq x)
+        , pairIf (effectRange x /= "") "range" (effectRange x)
+        , pairIf (effectDuration x /= "") "duration" (effectDuration x)
+        , pairIf (effectTarget x /= "") "target" (effectTarget x)
+        , pairIf (not (null (effectModifiers x))) "modifiers" (effectModifiers x)
+        , pairIf (effectTrigger x /= "") "trigger" (effectTrigger x)
+        , pairIf (effectDesign x /= "") "design" (effectDesign x)
+        , pairIf (not (null (effectDescription x))) "description" (effectDescription x)
+        , pairIf (not (null (effectComment x))) "comment" (effectComment x)
+        , pairIf (effectReference x /= "") "reference" (effectReference x)
+        , pairIf (effectDate x /= NoTime) "season" (effectDate x)
+        ]
 instance FromJSON MagicEffect where
     parseJSON = withObject "MagicEffect" $ \v -> MagicEffect
         <$> v .: "name" 

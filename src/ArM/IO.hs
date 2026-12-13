@@ -12,11 +12,12 @@
 -- The submodules ArM.IO.* provide technical documentation for the
 -- constituent functions.  
 --
-module ArM.IO (readSaga,writeSaga) where
+module ArM.IO (readSaga,writeSaga,yamlString,writeYamlFile) where
 
 import ArM.IO.Read
 import ArM.IO.Write
 import ArM.IO.Myst
+import ArM.IO.YAML
 
 import System.Directory
 import System.FilePath

@@ -58,7 +58,22 @@ data Covenant = Covenant
 instance Timed Covenant where
     season = covTime
 
-instance ToJSON Covenant 
+instance ToJSON Covenant where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("concept" .= covenantConcept x)
+        , pairIf (covTime x /= GameStart) "season" (covTime x)
+        -- covenfolk keys are read from a plain list of strings
+        , pairIf (not (null (covenFolkID x)))
+                "covenfolk" [ s | CharacterKey s <- covenFolkID x ]
+        , pairIf (not (null (caTraits x))) "traits" (caTraits x)
+        , pairIf (not (null (boonhook x))) "boonhook" (boonhook x)
+        , pairIf (not (null (possessions x))) "possessions" (possessions x)
+        , pairIf (not (null (labs x))) "labs" (labs x)
+        , pairIf (not (null (pastCovAdvancement x))) "history" (pastCovAdvancement x)
+        , pairIf (not (null (futureCovAdvancement x))) "plan" (futureCovAdvancement x)
+        , pairIf (not (null (covenantDesign x))) "design" (covenantDesign x)
+        , pairIf (not (null (covenantPregame x))) "pregame" (covenantPregame x)
+        ]
 instance FromJSON Covenant where
     parseJSON = withObject "Covenant" $ \v -> Covenant
         <$> v .: "concept"
@@ -108,7 +123,16 @@ data CovenantConcept = CovenantConcept
        }  deriving (Eq,Generic)
 
 instance ToJSON CovenantConcept where
-    toEncoding = genericToEncoding defaultOptions
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("name" .= covName x)
+        , Just ("concept" .= covConcept x)
+        , pairIf (not (null (covNarrative x))) "description" (covNarrative x)
+        , pairIf (not (null (covComment x))) "comment" (covComment x)
+        , Just ("founded" .= covFounded x)
+        , Just ("appearance" .= covAppearance x)
+        , Just ("tribunal" .= covTribunal x)
+        , pairIf (covData x /= KeyPairList []) "data" (covData x)
+        ]
 
 instance FromJSON CovenantConcept where
     parseJSON = withObject "CovenantConcept" $ \v -> CovenantConcept

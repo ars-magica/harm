@@ -79,7 +79,8 @@ import ArM.Story
 import ArM.Trait
 import ArM.GameRules
 
-import Data.Char 
+import Data.Char
+import Data.Maybe ( catMaybes )
 import Data.Aeson 
 import Data.Aeson.Extra
 import GHC.Generics
@@ -123,7 +124,12 @@ instance Show AdvancementType where
 
 
 instance ToJSON AdvancementType where
-   toJSON = toJSON . show
+   -- exposures are written with the exposure prefix, so that they
+   -- parse back as exposures and not as their near homonym, e.g.
+   -- Training is an exposure while Trained is a mode of study
+   toJSON (Exposure (OtherExposure x)) = toJSON ("Exposure: " ++ x)
+   toJSON (Exposure x) = toJSON ("Exposure: " ++ show x)
+   toJSON x = toJSON (show x)
 instance FromJSON AdvancementType where
     parseJSON (String t) = pure $ parseAT (unpack (fromStrict t))
     parseJSON _ = mzero
@@ -227,7 +233,25 @@ defaultAdvancement = Advancement
 
 
 instance ToJSON Advancement where
-    toEncoding = genericToEncoding defaultOptions
+    toJSON a = objectOmittingNull . catMaybes $
+        [ pairIf (mode a /= CharGen "Nothing") "mode" (mode a)
+        , pairIf (advSeason a /= NoTime) "season" (advSeason a)
+        , pairIf (years a /= 0) "years" (years a)
+        , pairIf (not (null (advNarrative a))) "narrative" (advNarrative a)
+        , pairIf (not (null (advComment a))) "comment" (advComment a)
+        , pairIf (not (null (requires a))) "requires" (requires a)
+        , pairIf (not (null (readsBook a))) "reads" (readsBook a)
+        , Just ("book" .= bookRead a)
+        , Just ("sourceQuality" .= sourceQuality a)
+        , Just ("sourceCap" .= sourceCap a)
+        , pairIf (not (null (bonusSQ a))) "bonusQuality" (bonusSQ a)
+        , pairIf (not (null (changes a))) "changes" (changes a)
+        , Just ("spellLevels" .= spellLevels a)
+        , Just ("teacher" .= teacher a)
+        , Just ("teacherSQ" .= teacherSQ a)
+        , Just ("copies" .= copies a)
+        , Just ("writes" .= writes a)
+        ]
 
 instance FromJSON Advancement where
     parseJSON = withObject "Advancement" $ \v -> Advancement

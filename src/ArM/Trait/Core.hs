@@ -46,6 +46,7 @@ import Data.Aeson
 import Data.Aeson.Extra
 
 import GHC.Generics
+import Data.Maybe ( catMaybes )
 
 -- * The Trait Types
 
@@ -157,7 +158,16 @@ data VF = VF { vfname :: String    -- ^ name of the virtue/flaw
               , vfNarrative :: [ String ]       -- ^ freeform story narration
               }
             deriving (Ord, Eq, Generic)
-instance ToJSON VF
+instance ToJSON VF where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("name" .= vfname x)
+        , pairIf (vfDetail x /= "") "detail" (vfDetail x)
+        , pairIf (vfcost x /= 0) "cost" (vfcost x)
+        , Just ("appliesTo" .= vfAppliesTo x)
+        , pairIf (vfMultiplicity x /= 1) "count" (vfMultiplicity x)
+        , pairIf (not (null (vfComment x))) "comment" (vfComment x)
+        , pairIf (not (null (vfNarrative x))) "narrative" (vfNarrative x)
+        ]
 instance FromJSON VF where
     parseJSON = withObject "VF" $ \v -> VF
         <$> v .: "name"
@@ -266,7 +276,13 @@ instance Show CombatOption where
             sh | Just v <- combatShield co = "/" ++ v
                | otherwise = ""
 
-instance ToJSON CombatOption
+instance ToJSON CombatOption where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ pairIf (combatName x /= "") "name" (combatName x)
+        , Just ("weapon" .= combatWeapon x)
+        , Just ("shield" .= combatShield x)
+        , Just ("ability" .= combatAbility x)
+        ]
 instance FromJSON CombatOption where
     parseJSON = fmap f . parseJSON'
       where f p | combatName p == "" = p { combatName = combatWeapon p }
@@ -285,7 +301,18 @@ instance FromJSON PTrait
 instance FromJSON Reputation
 instance FromJSON Confidence
 instance FromJSON OtherTrait
-instance ToJSON Ability
+instance ToJSON Ability where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("ability" .= abilityName x)
+        , Just ("speciality" .= speciality x)
+        , pairIf (abilityXP x /= 0) "totalxp" (abilityXP x)
+        , pairIf (abilityScore x /= 0) "score" (abilityScore x)
+        , pairIf (abilityBonus x /= 0) "bonus" (abilityBonus x)
+        , pairIf (abilityMultiplier x /= 1) "multiplier" (abilityMultiplier x)
+        , pairIf (abilityExcessXP x /= 0) "xp" (abilityExcessXP x)
+        , pairIf (not (null (abilityNarrative x))) "narrative" (abilityNarrative x)
+        , pairIf (not (null (abilityComment x))) "comment" (abilityComment x)
+        ]
 instance ToJSON Characteristic
 instance ToJSON Art
 instance ToJSON Spell

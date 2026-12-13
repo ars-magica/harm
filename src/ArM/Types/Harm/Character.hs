@@ -30,6 +30,7 @@ import ArM.Types.Advancement
 import ArM.Trait
 import ArM.Story
 import ArM.Helper
+import Data.Maybe ( catMaybes )
 
 
 -- |
@@ -59,8 +60,18 @@ instance Show Character where
    show = show . concept 
 
 instance ToJSON Character where
-    -- For efficiency - Not required
-    toEncoding = genericToEncoding defaultOptions
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("charID" .= charID x)
+        , Just ("concept" .= concept x)
+        , pairIf (charTime x /= NoTime) "season" (charTime x)
+        , Just ("memberOf" .= memberOf x)
+        , pairIf (not (null (traits x))) "traits" (traits x)
+        , pairIf (entryTime x /= NoTime) "entryTime" (entryTime x)
+        , pairIf (not (null (pregameDesign x))) "pregameDesign" (pregameDesign x)
+        , pairIf (not (null (pregameAdvancement x))) "pregameAdvancement" (pregameAdvancement x)
+        , pairIf (not (null (pastAdvancement x))) "pastAdvancement" (pastAdvancement x)
+        , pairIf (not (null (futureAdvancement x))) "futureAdvancement" (futureAdvancement x)
+        ]
 
 instance FromJSON Character where
     parseJSON = withObject "Character" $ \v -> Character
@@ -121,8 +132,19 @@ data CharacterConcept = CharacterConcept
        }  deriving (Eq,Generic)
 
 instance ToJSON CharacterConcept where
-    -- For efficiency - Not required
-    toEncoding = genericToEncoding defaultOptions
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("name" .= charName x)
+        , Just ("charType" .= charType x)
+        , Just ("concept" .= briefConcept x)
+        , Just ("quirk" .= quirk x)
+        , Just ("appearance" .= appearance x)
+        , Just ("born" .= born x)
+        , Just ("player" .= player x)
+        , Just ("house" .= house x)
+        , Just ("portrait" .= portrait x)
+        , pairIf (charGlance x /= KeyPairList []) "charGlance" (charGlance x)
+        , pairIf (charData x /= KeyPairList []) "charData" (charData x)
+        ]
 
 instance FromJSON CharacterConcept where
     parseJSON = withObject "CharacterConcept" $ \v -> CharacterConcept

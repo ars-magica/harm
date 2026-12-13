@@ -18,6 +18,7 @@
 --  * "Test.HList"       -- hierarchical text output
 --  * "Test.Data"        -- the data support modules
 --  * "Test.DB"          -- the database loader and book references
+--  * "Test.RoundTrip"   -- YAML serialisation of the data model
 --  * "Golden"           -- golden file tests for the full pipeline
 --
 -- The suite is run with @cabal test@.
@@ -34,6 +35,7 @@ import Test.Data ( dataTests )
 import Test.DB ( dbTests, dbPropertyTests )
 import Test.GameRules ( gameRulesTests )
 import Test.HList ( hlistTests )
+import Test.RoundTrip ( roundTripTests )
 
 runTest :: (String, Property) -> IO Bool
 runTest (name, p) = do
@@ -56,8 +58,9 @@ main = do
         (concat [ gameRulesTests, calendarTests, hlistTests
                 , dataTests, dbPropertyTests ])
     dbs <- mapM runIOTest dbTests
+    rts <- mapM runIOTest roundTripTests
     goks <- mapM runIOTest goldenTests
-    let allOks = oks ++ dbs ++ goks
+    let allOks = oks ++ dbs ++ rts ++ goks
     if and allOks
         then putStrLn ("All " ++ show (length allOks) ++ " tests passed.") >> exitSuccess
         else putStrLn (show (length (filter not allOks)) ++ " tests FAILED.") >> exitFailure

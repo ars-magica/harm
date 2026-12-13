@@ -102,8 +102,26 @@ data Trait = AbilityTrait Ability
 instance Ord Trait where
      compare x y = compare (traitKey x) (traitKey y)
 
+instance ToJSON Trait where
+    -- the ability is the object itself; the other traits are named
+    -- by their key, exactly as the parser reads them
+    toJSON (AbilityTrait x) = toJSON x
+    toJSON (CharacteristicTrait x) = object [ "characteristic" .= x ]
+    toJSON (ArtTrait x) = object [ "art" .= x ]
+    toJSON (SpellTrait x) = object [ "spell" .= x ]
+    toJSON (PTraitTrait x) = object [ "personality" .= x ]
+    toJSON (ReputationTrait x) = object [ "reputation" .= x ]
+    toJSON (VFTrait x) = object [ "virtue" .= x ]
+    toJSON (ConfidenceTrait x) = object [ "confidence" .= x ]
+    toJSON (OtherTraitTrait x) = object [ "othertrait" .= x ]
+    toJSON (PossessionTrait x) = object [ "possession" .= x ]
+    toJSON (EstateTrait x) = object [ "estate" .= x ]
+    toJSON (CombatOptionTrait x) = object [ "combat" .= x ]
+    toJSON (AgeTrait x) = object [ "age" .= x ]
+
 instance FromJSON Trait where
     parseJSON (Object v) = AbilityTrait <$> parseJSON (Object v)
+                         <|> CharacteristicTrait <$> v .: "characteristic"
                          <|> ArtTrait <$> v .: "art"
                          <|> SpellTrait <$> v .: "spell"
                          <|> PTraitTrait <$> v .: "personality"
@@ -117,8 +135,6 @@ instance FromJSON Trait where
                          <|> CombatOptionTrait <$> v .: "combat"
                          <|> AgeTrait <$> v .: "age"
     parseJSON _ = mzero
-
-instance ToJSON Trait
 
 -- | Is the trait included with a zero count?
 isNone :: Trait -> Bool
@@ -354,7 +370,17 @@ data Enchantment = LesserItem MagicEffect
                  | MundaneItem
     deriving ( Ord, Eq, Generic )
 
-instance ToJSON Enchantment
+instance ToJSON Enchantment where
+    toJSON (LesserItem e) = object [ "lesseritem" .= e ]
+    toJSON (GreaterDevice c es) = object [ "viscapacity" .= c
+                                         , "effects" .= es ]
+    toJSON (Talisman c es as) = object [ "talisman" .= c
+                                       , "effects" .= es
+                                       , "attunements" .= as ]
+    toJSON (ChargedItem c e) = object [ "charged" .= c, "effect" .= e ]
+    -- MundaneItem has no representation on file; the possession
+    -- encoder omits the enchantment key for mundane items.
+    toJSON MundaneItem = Null
 
 enchantmentName :: Enchantment -> String
 enchantmentName (LesserItem e) = effectName e
@@ -423,7 +449,32 @@ instance Countable Possession where
    count ob = itemCount ob
    addCount ob n  = ob { itemCount = itemCount ob + n }
 
-instance ToJSON Possession
+instance ToJSON Possession where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("name" .= itemName x)
+        , pairIf (not (null (bookTexts x))) "books" (bookTexts x)
+        , pairIf (qualityBonus x /= 0) "bonus" (qualityBonus x)
+        , pairIf (not (null (labTexts x))) "labtexts" (labTexts x)
+        , pairIf (not (null (weaponStats x))) "weaponStats" (weaponStats x)
+        , pairIf (not (null (weapon x))) "weapon" (weapon x)
+        , pairIf (not (null (armourStats x))) "armourStats" (armourStats x)
+        , pairIf (not (null (armour x))) "armour" (armour x)
+        , pairIf (enchantment x /= MundaneItem) "enchantment" (enchantment x)
+        , pairIf (not (null (itemDescription x))) "description" (itemDescription x)
+        , pairIf (not (null (itemComment x))) "comment" (itemComment x)
+        , Just ("art" .= itemArt x)
+        , pairIf (pawns x /= 0) "pawns" (pawns x)
+        , Just ("harvest" .= visTime x)
+        , pairIf (visYield x /= 0) "yield" (visYield x)
+        , Just ("acTo" .= acTo x)
+        , pairIf (silver x /= 0) "silver" (silver x)
+        , pairIf (silverYield x /= 0) "income" (silverYield x)
+        , pairIf (itemCount x /= 1) "count" (itemCount x)
+        , Just ("staff" .= staff x)
+        , pairIf (itemDate x /= NoTime) "date" (itemDate x)
+        , pairIf (uniqueItem x) "unique" (uniqueItem x)
+        , Just ("book" .= bookRef x)
+        ]
 
 instance FromJSON Possession where
     parseJSON (String t) = pure $ setName (unpack (fromStrict t)) defaultPossession
@@ -461,7 +512,12 @@ data Staff = Specialist [ Trait ]
            | CovenGrog [ Trait ]
    deriving (Show, Generic, Eq, Ord)
 
-instance ToJSON Staff
+instance ToJSON Staff where
+    toJSON (Specialist ts) = object [ "specialist" .= ts ]
+    toJSON (CovenGrog ts) = object [ "grog" .= ts ]
+    toJSON Servant = toJSON ("servant" :: String)
+    toJSON Teamster = toJSON ("teamster" :: String)
+    toJSON Labourer = toJSON ("labourer" :: String)
 instance FromJSON Staff where
     parseJSON (String v) = specialist $ unpack $ fromStrict v
         where specialist "servant" = pure Servant
@@ -480,7 +536,9 @@ instance Show Possession where
 
 data LabText = Device MagicEffect | SpellText SpellRecord
     deriving ( Ord, Eq, Generic )
-instance ToJSON LabText
+instance ToJSON LabText where
+    toJSON (Device e) = object [ "device" .= e ]
+    toJSON (SpellText s) = object [ "spell" .= s ]
 instance FromJSON LabText where
     parseJSON (Object v) = (Device <$> v .: "device")
                          <|> (SpellText <$> v .: "spell")

@@ -22,12 +22,14 @@ module ArM.Types.Advancement.CovAdvancement (
          , noCovAdvancement
        ) where
 
+import ArM.Helper
 import ArM.Story
 import ArM.Trait
 
 import Data.Aeson
 import Data.Aeson.Extra
 import GHC.Generics
+import Data.Maybe ( catMaybes )
 
 -- | Advancement (changes) to a covenant.
 data CovAdvancement = CovAdvancement 
@@ -50,7 +52,23 @@ data CovAdvancement = CovAdvancement
 noCovAdvancement :: CovAdvancement
 noCovAdvancement = CovAdvancement NoTime [] [] [] [] [] [] Nothing [] [] "No Advancement"
 
-instance ToJSON CovAdvancement
+instance ToJSON CovAdvancement where
+    toJSON a = objectOmittingNull . catMaybes $
+        [ pairIf (caSeason a /= NoTime) "season" (caSeason a)
+        , pairIf (not (null (caStory a))) "story" (caStory a)
+        , pairIf (not (null (caChanges a))) "changes" (caChanges a)
+        , pairIf (not (null (newTraits a))) "traits" (newTraits a)
+        , pairIf (not (null (bhChanges a))) "boonhook" (bhChanges a)
+        , pairIf (not (null (joining a))) "joining" (keys joining a)
+        , pairIf (not (null (leaving a))) "leaving" (keys leaving a)
+        , Just ("bookFile" .= bookFile a)
+        , pairIf (not (null (acquired a))) "acquired" (acquired a)
+        , pairIf (not (null (lost a))) "lost" (lost a)
+        , pairIf (caType a /= "In Game") "type" (caType a)
+        ]
+      -- joining and leaving hold character keys, which are read
+      -- from a plain list of strings
+      where keys f x = [ s | CharacterKey s <- f x ]
 instance FromJSON CovAdvancement where
     parseJSON = withObject "CovAdvancement" $ \v -> CovAdvancement
         <$> fmap parseSeasonTime ( v .:? "season" )

@@ -29,12 +29,19 @@ module ArM.Helper (
          , mtail
          , mhead
          , italic
+         , objectOmittingNull
+         , pairIf
        ) where
 
+import Data.Aeson ( ToJSON(..), Value(Null, Object), (.=) )
+import Data.Aeson.Key ( fromString )
+import Data.Aeson.Types ( Pair )
+import Data.Aeson.KeyMap ( filter, fromList )
 import Data.Maybe (fromMaybe)
 import Data.List ( intercalate, sort )
 import qualified Network.URI.Encode as URI
 import Data.Char
+import Prelude hiding ( filter )
 
 -- |
 -- Trim away whitespace from the head and tail of the string.
@@ -73,6 +80,21 @@ maybeList = fromMaybe []
 passMaybe :: (Monad m) => (a -> m b) -> Maybe a -> m (Maybe b)
 passMaybe _ Nothing = return Nothing
 passMaybe g (Just x) = fmap Just $ g x
+
+-- | Build a JSON object from key-value pairs, omitting the fields
+-- whose value is null.  Optional fields with no value are thus left
+-- out of the output, matching parsers which read them with '.:?';
+-- this keeps the written YAML free of null noise.
+objectOmittingNull :: [ Pair ] -> Value
+objectOmittingNull = Object . filter ( /= Null ) . fromList
+
+-- | A key-value pair which is included only when the condition
+-- holds.  This is used with 'objectOmittingNull' to leave fields
+-- with default values out of the written JSON, so that the output
+-- shows only what differs from the default.
+pairIf :: ToJSON a => Bool -> String -> a -> Maybe Pair
+pairIf b k v | b = Just (fromString k .= v)
+             | otherwise = Nothing
 
 -- | Show a Maybe value, with an empty string for Nothing
 maybeShow :: Show a => Maybe a -> String

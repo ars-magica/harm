@@ -21,6 +21,7 @@ module ArM.Types.Harm.Saga ( Saga(..)
                     ) where
 
 
+import ArM.Helper
 import Data.Maybe 
 import Data.List 
 import Data.Aeson
@@ -111,7 +112,24 @@ data SagaFile = SagaFile
          , mystConfig :: Maybe MystConfig
        }  deriving (Eq,Generic,Show)
 
-instance ToJSON SagaFile 
+instance ToJSON SagaFile where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("title" .= title x)
+        , Just ("seasons" .= seasons x)
+        , pairIf (currentSeason x /= NoTime) "currentSeason" (currentSeason x)
+        , Just ("rootDirectory" .= rootDirectory x)
+        , pairIf (not (null (sagaComment x))) "description" (sagaComment x)
+        , pairIf (not (null (sagaNarrative x))) "narrative" (sagaNarrative x)
+        , pairIf (not (null (covenantFiles x))) "covenantFiles" (covenantFiles x)
+        , pairIf (not (null (characterFiles x))) "characterFiles" (characterFiles x)
+        , Just ("imageDir" .= imageDir x)
+        , pairIf (not (null (spellFiles x))) "spellFiles" (spellFiles x)
+        , pairIf (not (null (weaponFiles x))) "weaponFiles" (weaponFiles x)
+        , pairIf (not (null (armourFiles x))) "armourFiles" (armourFiles x)
+        , pairIf (not (null (bookFiles x))) "bookFiles" (bookFiles x)
+        , pairIf (not (null (libraryFiles x))) "libraryFiles" (libraryFiles x)
+        , Just ("myst" .= mystConfig x)
+        ]
 instance FromJSON SagaFile where
     parseJSON = withObject "SagaFile" $ \v -> SagaFile
        <$> v .: "title"

@@ -52,7 +52,13 @@ data Lab = Lab
 instance Ord Lab where
     compare = compareKey
 
-instance ToJSON Lab
+instance ToJSON Lab where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("name" .= labName x)
+        , pairIf (not (null (labDescription x))) "narrative" (labDescription x)
+        , pairIf (not (null (labComment x))) "comment" (labComment x)
+        , pairIf (labState x /= defaultLabState) "state" (labState x)
+        ]
 instance FromJSON Lab where
     parseJSON = withObject "Lab" $ \v -> Lab
         <$> v .: "name"
@@ -95,7 +101,14 @@ defaultLabState = LabState
          , labSize = 0
        }  
 
-instance ToJSON LabState
+instance ToJSON LabState where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ pairIf (labTime x /= GameStart) "season" (labTime x)
+        , pairIf (not (null (labVirtues x))) "virtues" (labVirtues x)
+        , pairIf (labRefinement x /= 0) "refinement" (labRefinement x)
+        , pairIf (labAura x /= 0) "aura" (labAura x)
+        , pairIf (labSize x /= 0) "size" (labSize x)
+        ]
 instance FromJSON LabState where
     parseJSON = withObject "LabState" $ \v -> LabState
         <$> v .:? "season" .!= GameStart
@@ -121,7 +134,16 @@ instance StoryObject LabVirtue where
     addNarrative s x = x { labVirtueDescription = s:narrative x }
     addComment s x = x { labVirtueComment = s:comment x }
 
-instance ToJSON LabVirtue
+instance ToJSON LabVirtue where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("name" .= labVirtueName x)
+        , pairIf (labVirtueDetail x /= "") "detail" (labVirtueDetail x)
+        , pairIf (not (null (labVirtueDescription x))) "narrative" (labVirtueDescription x)
+        , pairIf (not (null (labVirtueBonus x))) "bonus" (labVirtueBonus x)
+        , pairIf (labVirtueCost x /= 0) "cost" (labVirtueCost x)
+        , pairIf (labVirtueMechanics x /= "") "mechanics" (labVirtueMechanics x)
+        , pairIf (not (null (labVirtueComment x))) "comment" (labVirtueComment x)
+        ]
 instance FromJSON LabVirtue where
     parseJSON = withObject "LabVirtue" $ \v -> LabVirtue
         <$> v .: "name" 
@@ -131,7 +153,12 @@ instance FromJSON LabVirtue where
         <*> v .:? "cost" .!= 0
         <*> v .:? "mechanics" .!= ""
         <*> v `parseCollapsedList` "comment" 
-instance ToJSON LabBonus
+instance ToJSON LabBonus where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ Just ("name" .= labTrait x)
+        , pairIf (labSpecialisation x /= "") "specialisation" (labSpecialisation x)
+        , pairIf (labScore x /= 0) "score" (labScore x)
+        ]
 instance FromJSON LabBonus where
     parseJSON = withObject "LabBonus" $ \v -> LabBonus
         <$> v .: "name" 

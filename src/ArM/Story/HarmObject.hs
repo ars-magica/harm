@@ -62,7 +62,15 @@ parseHarmKey v = foldr mplus (pure NoObject)
           [ (parseBookKey v), (parseItemKey v)
           , (parseCharacterKey v), (parseCovenantKey v) , (parseLabKey v) ]
 
-instance ToJSON HarmKey
+instance ToJSON HarmKey where
+    toJSON (BookKey x) = object [ "book" .= x ]
+    toJSON (ItemKey x) = object [ "possession" .= x ]
+    toJSON (CharacterKey x) = object [ "character" .= x ]
+    toJSON (CovenantKey x) = object [ "covenant" .= x ]
+    toJSON (LabKey x) = object [ "lab" .= x ]
+    -- NoObject has no representation on file; an empty object
+    -- parses back as NoObject.
+    toJSON NoObject = object [ ]
 instance FromJSON HarmKey where
     parseJSON = withObject "HarmKey" parseHarmKey 
 

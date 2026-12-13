@@ -44,6 +44,7 @@ import GHC.Generics
 import Data.Aeson
 import Data.Aeson.Types
 import Data.Aeson.Extra
+import qualified Data.Aeson.KeyMap as KM
 import Data.Maybe 
 import Control.Monad
 
@@ -161,7 +162,35 @@ parseKey v = foldr mplus (pure NoTrait)
           , (parsePTraitKey v), (parseCharKey v), (parseConfidenceKey v) 
           , (parseReputationKey v), (parseSpellKey v), (parseOtherTraitKey v) ]
 
-instance ToJSON ProtoTrait 
+instance ToJSON ProtoTrait where
+    toJSON p = objectOmittingNull . catMaybes $ keyPairs ++
+        [ Just ("aging" .= aging p)
+        , Just ("possession" .= possession p)
+        , Just ("lab" .= lab p)
+        , Just ("combat" .= combat p)
+        , Just ("spec" .= spec p)
+        , Just ("levelCap" .= levelCap p)
+        , Just ("spellRecord" .= spellRecord p)
+        , Just ("mastery" .= mastery p)
+        , Just ("flawless" .= flawless p)
+        , Just ("score" .= score p)
+        , Just ("bonusScore" .= bonusScore p)
+        , Just ("multiplyXP" .= multiplyXP p)
+        , Just ("cost" .= cost p)
+        , Just ("points" .= points p)
+        , Just ("xp" .= xp p)
+        , Just ("bonusXP" .= bonusXP p)
+        , Just ("agingPts" .= agingPts p)
+        , pairIf (not (null (charBonuses p))) "charBonus" (charBonuses p)
+        , Just ("multiplicity" .= multiplicity p)
+        , pairIf (not (null (ptComment p))) "comment" (ptComment p)
+        , pairIf (not (null (ptNarrative p))) "narrative" (ptNarrative p)
+        ]
+      where -- the trait key is written inline in the same object,
+            -- as in the input files, e.g. @art: Creo, xp: 24@
+            keyPairs = case toJSON (protoTrait p) of
+                Object o -> map Just (KM.toList o)
+                _ -> []
 instance FromJSON ProtoTrait where
     parseJSON = withObject "ProtoTrait" $ \v -> ProtoTrait
         <$> parseKey v

@@ -210,6 +210,7 @@ common harm-deps
                        , ArM.IO.Read
                        , ArM.IO.Write
                        , ArM.IO.Myst
+                       , ArM.IO.YAML
                        , ArM.Types.Myst
                        , ArM.Helper
                        , Data.Aeson.Generic
@@ -239,6 +240,7 @@ test-suite harm-test
                      , Test.HList
                      , Test.Data
                      , Test.DB
+                     , Test.RoundTrip
   build-tool-depends: harm:harm
   build-depends:       QuickCheck >= 2.14
                       , vector >= 0.13

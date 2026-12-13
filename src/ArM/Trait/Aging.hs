@@ -28,6 +28,7 @@ module ArM.Trait.Aging ( Age(..)
                        ) where
 
 import Data.List ( intercalate )
+import ArM.Helper
 import ArM.Debug.Trace
 
 import GHC.Generics
@@ -44,7 +45,15 @@ data Age = Age
     , agingRollBonus :: Int       -- ^ Bonus to aging rolls (excluding LR)
     , ageComment :: [ String ]    -- ^ freeform comment
     } deriving (Show,Ord,Eq,Generic)
-instance ToJSON Age
+instance ToJSON Age where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ pairIf (ageYears x /= 0) "age" (ageYears x)
+        , pairIf (apparentYounger x /= 0) "apparentYounger" (apparentYounger x)
+        , pairIf (ageLimit x /= 35) "ageLimit" (ageLimit x)
+        , pairIf (longevityRitual x /= 0) "longevity" (longevityRitual x)
+        , pairIf (agingRollBonus x /= 0) "agingRollBonus" (agingRollBonus x)
+        , pairIf (not (null (ageComment x))) "comment" (ageComment x)
+        ]
 instance FromJSON Age where
     parseJSON = withObject "Age" $ \v -> Age
         <$> v .:? "age" .!= 0
@@ -78,7 +87,17 @@ data Aging = Aging
     , agingBonus     :: Maybe Int    -- ^ Bonus to aging rolls (excluding LR)
     , agingComment   :: [ String ]   -- ^ freeform comment
     } deriving (Ord,Eq,Generic)
-instance ToJSON Aging
+instance ToJSON Aging where
+    toJSON x = objectOmittingNull . catMaybes $
+        [ pairIf (addYears x /= 0) "years" (addYears x)
+        , pairIf (deltaYounger x /= 0) "apparentYounger" (deltaYounger x)
+        , Just ("die" .= agingRollDie x)
+        , Just ("roll" .= agingRoll x)
+        , Just ("longevity" .= longevity x)
+        , Just ("ageLimit" .= agingLimit x)
+        , Just ("agingRollBonus" .= agingBonus x)
+        , pairIf (not (null (agingComment x))) "comment" (agingComment x)
+        ]
 instance FromJSON Aging where
     parseJSON = withObject "Aging" $ \v -> Aging
         <$> v .:? "years"  .!= 0

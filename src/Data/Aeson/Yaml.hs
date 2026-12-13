@@ -22,6 +22,7 @@
 module Data.Aeson.Yaml ( YValue(..)
                        , fromValue
                        , emitYaml
+                       , emitYamlValue
                        ) where
 
 import Data.Char ( intToDigit, isAlpha, isDigit, ord, toLower )
@@ -59,6 +60,14 @@ fromValue (A.Object o) =
 -- The argument gives the top-level keys and values in order.
 emitYaml :: [ (String, YValue) ] -> String
 emitYaml = unlines . emitMap 0
+
+-- | Render any YAML value as a document.  This is the general
+-- counterpart of 'emitYaml', covering documents whose top level is
+-- not a mapping, e.g. a sequence.
+emitYamlValue :: YValue -> String
+emitYamlValue (YMap xs) = emitYaml xs
+emitYamlValue (YSeq xs) = unlines $ emitSeq 0 xs
+emitYamlValue v = emitScalar v ++ "\n"
 
 -- | Render a mapping at the given indentation level.
 emitMap :: Int -> [ (String, YValue) ] -> [ String ]

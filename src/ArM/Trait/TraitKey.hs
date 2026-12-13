@@ -32,6 +32,7 @@ module ArM.Trait.TraitKey (
       , spellKeyName
       ) where
 
+import ArM.Helper
 import Data.Maybe
 import Data.List
 import Data.Aeson
@@ -166,7 +167,38 @@ charIdx "Dex" = 7
 charIdx "Qik" = 8
 charIdx _ = 9
 
-instance ToJSON TraitKey
+-- | The keys are written in the same form as the `ProtoTrait`
+-- parser reads them, see "ArM.Types.Advancement.ProtoTrait";
+-- `PossessionKey`, `EstateKey`, and `CombatKey` have no file
+-- representation of their own and are only named after their
+-- trait objects.
+instance ToJSON TraitKey where
+    toJSON (AbilityKey x) = object [ "ability" .= x ]
+    toJSON (CharacteristicKey x) = object [ "characteristic" .= x ]
+    toJSON (ArtKey x) = object [ "art" .= x ]
+    toJSON (SpellKey x y z) = objectOmittingNull . catMaybes $
+        [ Just ("spell" .= z)
+        , pairIf (y /= 0) "level" y
+        -- the key holds the form/technique string reversed
+        , pairIf (fote x /= "TeFo") "tefo" (fote x)
+        ]
+    toJSON (PTraitKey x) = object [ "ptrait" .= x ]
+    toJSON (ReputationKey x y) = objectOmittingNull . catMaybes $
+        [ Just ("reputation" .= x)
+        , pairIf (y /= "--") "locale" y
+        ]
+    toJSON (VFKey x y) = objectOmittingNull . catMaybes $
+        [ Just ("virtue" .= x)
+        , pairIf (y /= "") "detail" y
+        ]
+    toJSON (ConfidenceKey x) = object [ "confidence" .= x ]
+    toJSON (OtherTraitKey x) = object [ "other" .= x ]
+    toJSON (PossessionKey x) = object [ "possession" .= x ]
+    toJSON (EstateKey x) = object [ "lab" .= x ]
+    toJSON (CombatKey x) = object [ "combat" .= x ]
+    -- AgeKey and NoTrait have no representation on file; an empty
+    -- object parses back as NoTrait.
+    toJSON _ = object [ ]
 instance FromJSON TraitKey where
     parseJSON = fmap convertProtoKey . parseJSON
 

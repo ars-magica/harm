@@ -52,7 +52,13 @@ instance Ord BookStats where
    compare a b | bookLevel a /= bookLevel b = compare (bookLevel b) (bookLevel a)
    compare a b | quality a /= quality b = compare (quality b) (quality a)
    compare a b | otherwise = compare (reread b) (reread a)
-instance ToJSON BookStats
+instance ToJSON BookStats where
+    toJSON b = objectOmittingNull . catMaybes $
+        [ pairIf (topic b /= NoTrait) "topic" (topic b)
+        , Just ("level" .= bookLevel b)
+        , Just ("quality" .= quality b)
+        , pairIf (reread b /= 1) "reread" (reread b)
+        ]
 instance FromJSON BookStats where
     parseJSON = withObject "BookStats" $ \v -> BookStats
         <$> v .:? "topic" .!= NoTrait
@@ -108,7 +114,21 @@ instance StoryObject Book where
            dat = " (" ++ show (bookDate book) ++ ")"
     narrative = bookNarrative
     comment = bookAnnotation
-instance ToJSON Book
+instance ToJSON Book where
+    toJSON b = objectOmittingNull . catMaybes $
+        -- empty keys and titles are written out:  they differ from
+        -- the defaults used when the field is absent
+        [ pairIf (bookID b /= "No ID") "bookID" (bookID b)
+        , pairIf (bookTitle b /= "No title") "title" (bookTitle b)
+        , pairIf (not (null (bookStats b))) "stats" (bookStats b)
+        , pairIf (bookAuthor b /= "N/A") "creator" (bookAuthor b)
+        , pairIf (bookDate b /= NoTime) "date" (bookDate b)
+        , Just ("location" .= bookLocation b)
+        , pairIf (not (null (bookNarrative b))) "narrative" (bookNarrative b)
+        , pairIf (not (null (bookAnnotation b))) "comment" (bookAnnotation b)
+        , Just ("language" .= bookLanguage b)
+        , pairIf (bookCount b /= 1) "count" (bookCount b)
+        ]
 instance FromJSON Book where
     parseJSON = withObject "Book" $ \v -> Book
         <$> v .:? "bookID" .!= "No ID"
