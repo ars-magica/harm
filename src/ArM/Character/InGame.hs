@@ -24,6 +24,7 @@ module ArM.Character.InGame (
          , addBook
          , chgSQ
          , chgRepeat
+         , chgWrite
        ) where
 
 import ArM.Types.Harm
@@ -313,6 +314,132 @@ chgRepeat _ ch = f bk ch
 chgBooksRead :: Character -> [ Book ]
 chgBooksRead = filterNothing . map ( bookRead . contractAdvancement ) 
              . mtail . pastAdvancement
+
+
+-- | Create new books when the character copies or writes one [ArM].
+--
+-- Copying a tractatus carefully, and writing a tractatus, takes one
+-- season.  The advancement names the text copied with 'copies' and
+-- the text written with 'writes'.  The new book becomes a possession
+-- of the character, ready to be read or given to the covenant.
+--
+-- A careful copy has the same stats as the original, including the
+-- source quality, and the copyist is recorded as the creator of the
+-- copy.  A written tractatus has quality equal to the author's
+-- Communication + 6, unless a quality is entered manually.
+--
+-- Books that take more than one season to produce are rejected:
+-- a summa cannot be written in one season, and a summa can be
+-- copied in one season only if the 6 + Profession: Scribe points of
+-- a season's careful work cover its level.  The author of a
+-- tractatus needs a score of at least 2 in an Ability or 5 in an
+-- Art [ArM].
+chgWrite :: AdvContext -> Character -> Character
+chgWrite ctx ch = updateCharacterAdv (createBook ctx ch) ch
+
+-- | Auxiliar for 'chgWrite', dispatching on the book activity of
+-- the advancement.
+createBook :: AdvContext -> Character
+           -> Augmented Advancement -> Augmented Advancement
+createBook ctx ch aa = f (mode ad) (copies ad) (writes ad)
+    where ad = contractAdvancement aa
+          f _ (Just _) (Just _) = addValidation
+              [ ValidationError "Cannot copy and write a book in the same season." ] aa
+          f m (Just k) Nothing | isCopying m = copyBook ctx ch k aa
+                              | otherwise = addValidation
+                  [ ValidationError "Book copied in a season that is not spent copying." ] aa
+          f m Nothing (Just b) | isAuthoring m = writeBook ch b aa
+                              | otherwise = addValidation
+                  [ ValidationError "Book written in a season that is not spent authoring." ] aa
+          f m Nothing Nothing | isCopying m = addValidation
+                  [ ValidationError "Copying season with no book to copy." ] aa
+                             | isAuthoring m = addValidation
+                  [ ValidationError "Authoring season with no book written." ] aa
+                             | otherwise = aa
+
+-- | Is the season spent copying a book?
+isCopying :: AdvancementType -> Bool
+isCopying (Exposure Copying) = True
+isCopying _ = False
+
+-- | Is the season spent authoring a book?
+isAuthoring :: AdvancementType -> Bool
+isAuthoring (Exposure Authoring) = True
+isAuthoring _ = False
+
+-- | Create a copy of the book given by the key, if it is accessible
+-- to the character; see 'chgWrite'.
+copyBook :: AdvContext -> Character -> HarmKey
+         -> Augmented Advancement -> Augmented Advancement
+copyBook ctx ch k aa = maybe notfound found (findBook ctx ch k)
+    where notfound = addValidation
+              [ ValidationError $ "Book to copy not found: " ++ show k ] aa
+          found p = maybe notbook isbook
+                     $ mhead $ filter ((==k) . harmKey) $ bookTexts p
+          notbook = addValidation
+              [ ValidationError $ "Item to copy is not a book: " ++ show k ] aa
+          isbook b | copyable ch b = ok $ mkCopy b
+                   | otherwise = addValidation
+                        [ ValidationError $ "Copying " ++ name b
+                          ++ " takes more than one season." ] aa
+          mkCopy b = b { bookAuthor = name ch, bookDate = season aa }
+          ok b = addValidation [ Validated $ "Copied " ++ name b ]
+               $ addBookPT b aa
+
+-- | Can the book be copied in a single season by the character?
+-- Copying a tractatus carefully takes one season [ArM].  Copying a
+-- summa carefully accumulates 6 + Profession: Scribe points per
+-- season against the level of an Art summa, or five times the level
+-- of an Ability summa.
+copyable :: Character -> Book -> Bool
+copyable ch b = maybe True f (mhead $ bookStats b)
+    where f st = case (bookLevel st, topic st) of
+              (Nothing, _) -> True
+              (Just l, ArtKey _) -> l <= cap
+              (Just l, _) -> 5*l <= cap
+          cap = 6 + fst (sheetAbilityScore ch (AbilityKey "Profession: Scribe"))
+
+-- | Create the book the character writes; see 'chgWrite'.
+writeBook :: Character -> Book
+          -> Augmented Advancement -> Augmented Advancement
+writeBook ch b aa
+    | null st = addValidation
+        [ ValidationError "Book written has no stats." ] aa
+    | any (isJust . bookLevel) st = addValidation
+        [ ValidationError "Writing a summa takes more than one season." ] aa
+    | not (null badTopics) = addValidation
+        [ ValidationError $ "Insufficient skill to write a tractatus on "
+          ++ intercalate ", " (map show badTopics) ++ "." ] aa
+    | otherwise = ok b'
+    where st = bookStats b
+          -- the book, completed by the pipeline
+          b' = (b { bookID = newID, bookAuthor = name ch
+                  , bookDate = season aa })
+               { bookStats = map fillQ st }
+          newID | null wid || wid == "No ID" = bookKeySource b
+                | otherwise = wid
+          wid = bookID b
+          -- quality of a tractatus: the author's Communication + 6
+          q = sheetCharacteristicScore ch (CharacteristicKey "Com") + 6
+          fillQ s | isJust (quality s) = s
+                  | otherwise = s { quality = Just q }
+          -- the author needs score 2+ in an Ability or 5+ in an Art
+          okTopic s = case topic s of
+              AbilityKey _ -> fst (sheetAbilityScore ch (topic s)) >= 2
+              ArtKey _ -> sheetArtScore ch (topic s) >= 5
+              _ -> True
+          badTopics = [ topic s | s <- st, not (okTopic s) ]
+          ok x = addValidation
+              [ Validated $ "Wrote " ++ name x ++ msg ] $ addBookPT x aa
+          msg | any (isNothing . quality) st = " (SQ " ++ show q ++ ")."
+              | otherwise = "."
+
+-- | Add the book as an inferred possession change, so that it is
+-- applied with the other trait changes of the season.
+addBookPT :: Book -> Augmented Advancement -> Augmented Advancement
+addBookPT b aa = aa { inferredAdv = ia { changes = pt:changes ia } }
+    where pt = defaultPT { possession = Just $ wrapBook b }
+          ia = inferredAdv aa
 
 
 -- | Infer source quality.

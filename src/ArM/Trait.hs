@@ -105,6 +105,7 @@ module ArM.Trait (
          , isBook
          , isLabText
          , LabText(..)
+         , wrapBook
          , wrapBooks
          , textLevel
          , readBookFile

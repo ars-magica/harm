@@ -45,7 +45,8 @@ traitH :: (Show t, StoryObject t) => t -> HList
 traitH ob = HList (show ob) hs
    where hs = filterNothing [ narrativeH ob , commentH ob ]
 
--- | Make a list of possessions excluding books and labtexts in Markdown.
+-- | Make a list of possessions in Markdown.  Books owned by the
+-- character are listed; the covenant library has its own page.
 listPossessionsH :: [ Possession ] -> HList
 listPossessionsH ps = HList "### Possessions"
       [ HList "#### Mundane Equipment"

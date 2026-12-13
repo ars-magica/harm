@@ -42,6 +42,43 @@ futureAdvancement:
   - aging:
       die: 5
   narrative: The long Winter nights were spent in the alehouse.
+- season: Spring 1221
+  mode: 'Exposure: Copying'
+  copies:
+    book: KalliasQ11Finesse
+  changes:
+  - ability: Awareness
+    xp: 2
+  narrative: Tessa carefully copies the damaged book on fast casting.
+  sourceQuality: 2
+  comment: 'This is a test case for copying a book.  The copy should appear on
+    the sheet with the same quality (11) as the damaged original.'
+- season: Summer 1221
+  mode: 'Exposure: Writing'
+  writes:
+    title: Tracks and Trails
+    stats:
+    - topic:
+        ability: Hunt
+  changes:
+  - ability: Folk ken
+    xp: 2
+  narrative: Tessa writes down her knowledge of the hunt.
+  sourceQuality: 2
+  comment: 'This is a test case for authoring a book.  The tractatus quality is
+    computed from her Communication (-2) plus 6, that is 4.'
+- season: Autumn 1221
+  mode: 'Exposure: Copying'
+  copies:
+    book: MentemL16Q13
+  changes:
+  - ability: Folk ken
+    xp: 2
+  narrative: Tessa offers to copy a summa for the library.
+  sourceQuality: 2
+  comment: 'This is a test case for the limits of copying:  the summa is too
+    large to copy in a single season, and the attempt must be reported as
+    an error.'
 pregameAdvancement:
 - changes:
   - cost: 1

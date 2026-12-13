@@ -61,6 +61,7 @@ module ArM.Character (
                           , chgCurrentAdv
                           , chgSQ
                           , chgRepeat
+                          , chgWrite
                           ) where
 
 import ArM.Types.Advancement

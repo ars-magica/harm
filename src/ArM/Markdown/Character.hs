@@ -30,6 +30,7 @@ import ArM.Markdown.Output
 import ArM.Markdown.HList
 import ArM.Markdown.Advancements
 import ArM.Markdown.Traits
+import ArM.Markdown.Possession ( printPossessionsH )
 import ArM.Markdown.Magus
 import ArM.Markdown.Spell
 import ArM.Character
@@ -103,10 +104,18 @@ sheetSheetH c = HList ( "## Character Sheet " ++ (show $ gameSeason c) )
                         (map traitH ( sortTraits $ abilityList c ))
                , Just $ listVFH $ vfList c
                , Just $ listPossessionsH $ characterPossessions c
+               , characterBooksH c
                , jhlist ""
                ]
 combatSheetH  :: Character -> Saga -> HList
 combatSheetH  c saga = printCombatH saga c
+
+-- | The books owned by the character.  The library of a covenant has
+-- its own page, but books held by a character are listed on the
+-- sheet.
+characterBooksH :: Character -> Maybe HList
+characterBooksH c = printPossessionsH "### Books"
+                  $ filter isBook $ characterPossessions c
 
 instance HOutput CharacterConcept where
    printH = conceptPrintH "/images/"

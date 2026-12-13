@@ -150,11 +150,18 @@ covenMap f ctx st = st { covenants = M.map g $ covenants st }
 
 -- | Map an advancement step on every character.  Characters with no
 -- current advancement are left alone.
+--
+-- The step is applied only when the current advancement belongs to
+-- the season being processed.  A character waiting for their next
+-- advancement keeps the previous season's advancement as current,
+-- and applying a step to it again would repeat its trait changes
+-- and duplicate its validations.
 charMap :: ( AdvContext -> Character -> Character ) -> AdvContext -> Saga -> Saga
 charMap f ctx st = st { characters = M.map g $ characters st }
      where g c = h (mhead $ pastAdvancement c) c
-           h Nothing = id
-           h _ = f ctx
+           h Nothing c = c
+           h (Just a) c | season a == acSeason ctx = f ctx c
+                        | otherwise = c
 
 -- ** Advancement step
 
@@ -173,6 +180,7 @@ stepSaga hist saga0 = foldl step (bumpSagaSeason saga0) steps
                   , stepBook                    -- look up books and check for conflict
                   , charMap chgSQ               -- infer SQ on individual characters
                   , charMap chgRepeat           -- check for repeated reading of tractatus
+                  , charMap chgWrite            -- create new books on copying and authoring
                   , covenMap cvgStep            -- advance individual covenants
                   , charMap chgStep              -- advance individual characters
                   , charMap chgValidate          -- validate characters individually
@@ -258,8 +266,9 @@ updateCharMembership _ ch = addCharacterValidation val ch
 -- 4. Repeat reading of tractatus is checked by the character step
 --    `chgRepeat`; the `reread` count of the book stats gives the
 --    number of times the text can be read.
--- 5. **TODO** create new books on copying
--- 6. **TODO** create new books on authoring
+-- 5. New books are created when the character copies or writes one,
+--    by the character step `chgWrite`; the new text becomes a
+--    possession of the character.
 
 -- | Validation and inference concerning books.
 stepBook :: AdvContext -> Saga -> Saga

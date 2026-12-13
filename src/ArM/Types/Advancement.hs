@@ -49,7 +49,8 @@ module ArM.Types.Advancement ( Advancement(..)
                              , Augmented(..) 
                              , ContractAdvancement(..)
                              , AdvancementLike(..) 
-                             , AdvancementType(..) 
+                             , AdvancementType(..)
+                             , ExposureType(..)
                              , BonusSQ(..)
                              , addChange
                              -- * Covenant Advancement
@@ -196,6 +197,8 @@ data Advancement = Advancement
      , spellLevels :: Maybe Int   -- ^ spell level allowance
      , teacher :: Maybe HarmKey   -- ^ the teacher, for Taught advancements
      , teacherSQ :: Maybe XPType  -- ^ The SQ generated as teacher
+     , copies :: Maybe HarmKey    -- ^ the book copied, if any
+     , writes :: Maybe Book       -- ^ the book written, if any
      }
    deriving (Eq,Generic,Show)
 
@@ -218,6 +221,8 @@ defaultAdvancement = Advancement
      , spellLevels = Nothing
      , teacher = Nothing
      , teacherSQ = Nothing
+     , copies = Nothing
+     , writes = Nothing
      }
 
 
@@ -241,6 +246,8 @@ instance FromJSON Advancement where
         <*> v .:? "spellLevels"
         <*> v .:? "teacher"
         <*> v .:? "teacherSQ"
+        <*> v .:? "copies"
+        <*> v .:? "writes"
 
 instance Timed Advancement where
      season  = advSeason
@@ -294,6 +301,8 @@ instance ContractAdvancement Advancement where
           , spellLevels = ( fmlx spellLevels ) ad
           , teacher = ( fmlx teacher ) ad
           , teacherSQ = ( fmlx teacherSQ ) ad
+          , copies = ( fmlx copies ) ad
+          , writes = ( fmlx writes ) ad
           }
 
 -- |

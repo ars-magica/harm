@@ -12,6 +12,11 @@
         + Validated: Correctly spent 12 xp.
         + **Error:** Rereading tractatus: *Musings from the Edge of Twilight* by Serafinus of Criamon (No Time)
 + ## Autumn 1221
+    + Tessa Tanagh (Copying (Exposure))
+        + *Tessa offers to copy a summa for the library.*
+        + This is a test case for the limits of copying:  the summa is too large to copy in a single season, and the attempt must be reported as an error.
+        + Validated: Correctly spent 2 xp.
+        + **Error:** Copying *The Mind's Eye* by Sophia of Jerbiton (No Time) takes more than one season.
     + Hieronymus ex Jerbiton (Reading)
         + *Studies Maine's Mentem tractatus.*
         + Reads *Hibernian Musings on the Hermetic Arts - Volume 8 Mentem* by Maine Chleitigh ex Bonisagus (No Time)
@@ -21,6 +26,11 @@
         + Reads *Musings from the Edge of Twilight* by Serafinus of Criamon (No Time)
         + Validated: Correctly spent 12 xp.
 + ## Summer 1221
+    + Tessa Tanagh (Authoring (Exposure))
+        + *Tessa writes down her knowledge of the hunt.*
+        + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.
+        + Validated: Correctly spent 2 xp.
+        + Validated: Wrote *Tracks and Trails* by Tessa Tanagh (Summer 1221) (SQ 4).
     + Hieronymus ex Jerbiton (LabWork (Exposure))
         + *Enchant Bookstand of Hespera*
         + Validated: Correctly spent 2 xp.
@@ -28,6 +38,11 @@
         + *Enchant Bookstand of Hespera*
         + Validated: Correctly spent 2 xp.
 + ## Spring 1221
+    + Tessa Tanagh (Copying (Exposure))
+        + *Tessa carefully copies the damaged book on fast casting.*
+        + This is a test case for copying a book.  The copy should appear on the sheet with the same quality (11) as the damaged original.
+        + Validated: Correctly spent 2 xp.
+        + Validated: Copied *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221)
     + Hieronymus ex Jerbiton (Nothing)
         + **Error:** Underspent 0xp of 14.
         + **Error:** Book specified for non-reading season
@@ -39,10 +54,6 @@
 + ## Winter 1220
     + Tessa Tanagh (Practice)
         + *The long Winter nights were spent in the alehouse.*
-        + Validated: Correctly spent 4 xp.
-        + Validated: Correctly spent 4 xp.
-        + Validated: Correctly spent 4 xp.
-        + Validated: Correctly spent 4 xp.
         + Validated: Correctly spent 4 xp.
         + **Error:** Older than 35. Aging roll required.
     + Hieronymus ex Jerbiton (Reading)

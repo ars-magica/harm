@@ -108,3 +108,18 @@ Size
         + Validated: Correctly spent 5 xp.
         + Validated: Taught by Hieronymus ex Jerbiton (SQ 5).
 ## Future Advancement
++ Spring 1221 (2xp) Copying (Exposure)
+    + *Tessa carefully copies the damaged book on fast casting.*
+    + This is a test case for copying a book.  The copy should appear on the sheet with the same quality (11) as the damaged original.
+    + 
+        + Ability: Awareness 2xp; 
++ Summer 1221 (2xp) Authoring (Exposure)
+    + *Tessa writes down her knowledge of the hunt.*
+    + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.
+    + 
+        + Ability: Folk ken 2xp; 
++ Autumn 1221 (2xp) Copying (Exposure)
+    + *Tessa offers to copy a summa for the library.*
+    + This is a test case for the limits of copying:  the summa is too large to copy in a single season, and the attempt must be reported as an error.
+    + 
+        + Ability: Folk ken 2xp; 
