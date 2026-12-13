@@ -479,6 +479,7 @@ instance ContractAdvancement CovAdvancement where
      , bookFile = fmlx bookFile aug
      , acquired = fmls acquired aug
      , lost = fmls lost aug
+     , newLabs = fmls newLabs aug
      , caType = caType (explicitAdv aug)
      }
   noAdvancement t = noCovAdvancement { caSeason = t }

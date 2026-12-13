@@ -52,11 +52,27 @@ tags:
 	+ [ ] Link by name or ID.
 	+ [ ] Validation: check that the character is in game
 	+ [x] List members and covenfolk on page
++ [x] The covenant file
+    + [x] Three sections only:  concept, pregameAdvancement (the
+      design), and futureAdvancement (the in-game advancement), like
+      the character file.  The state of the covenant is not
+      recorded, but inferred by applying the design to the empty
+      covenant and by the in-game advancement:  covenfolk join and
+      leave, boons and hooks are taken, traits are changed,
+      possessions are acquired and lost, and labs are installed.
+    + [x] Design records of a real season, such as the pre-saga
+      history, show in the annals;  timeless design records, such
+      as the foundation, do not.
 + [ ] Advancement
 	+ [ ] Members coming and going
 	+ [ ] Books acquired
 
-+ [ ] Covenant traits
++ [x] Covenant traits
+    + [x] The traits of a covenant are changed by its advancement:
+      the design establishes them, the in-game advancement changes
+      them, and the score of a change adds to the score the
+      covenant has.
+    + [ ] Rendering of the covenant traits on the page.
     + [ ] OtherTrait
         + [ ] health
         + [ ] aura

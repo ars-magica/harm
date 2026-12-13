@@ -61,32 +61,28 @@ instance Timed Covenant where
 instance ToJSON Covenant where
     toJSON x = objectOmitting $
         [ Just ("concept" .= covenantConcept x)
-        , pairIf (covTime x /= GameStart) "season" (covTime x)
-        -- covenfolk keys are read from a plain list of strings
-        , pairIf (not (null (covenFolkID x)))
-                "covenfolk" [ s | CharacterKey s <- covenFolkID x ]
-        , pairIf (not (null (caTraits x))) "traits" (caTraits x)
-        , pairIf (not (null (boonhook x))) "boonhook" (boonhook x)
-        , pairIf (not (null (possessions x))) "possessions" (possessions x)
-        , pairIf (not (null (labs x))) "labs" (labs x)
-        , pairIf (not (null (pastCovAdvancement x))) "history" (pastCovAdvancement x)
-        , pairIf (not (null (futureCovAdvancement x))) "plan" (futureCovAdvancement x)
-        , pairIf (not (null (covenantDesign x))) "design" (covenantDesign x)
-        , pairIf (not (null (covenantPregame x))) "pregame" (covenantPregame x)
+        , pairIf (not (null (covenantDesign x)))
+                "pregameAdvancement" (covenantDesign x)
+        , pairIf (not (null (futureCovAdvancement x)))
+                "futureAdvancement" (futureCovAdvancement x)
         ]
+-- | The covenant file records the concept and the advancement, and
+-- nothing else:  the state of the covenant is inferred by applying
+-- the design to the empty covenant, in `covGen`, and by the in-game
+-- advancement thereafter.  The keys mirror the character file.
 instance FromJSON Covenant where
     parseJSON = withObject "Covenant" $ \v -> Covenant
         <$> v .: "concept"
-        <*> v .:? "season" .!= GameStart
-        <*> fmap ( map CharacterKey ) ( v `parseCollapsedList` "covenfolk" )
-        <*> v `parseCollapsedList` "traits"
-        <*> v `parseCollapsedList` "boonhook"
-        <*> v `parseCollapsedList` "possessions"
-        <*> v `parseCollapsedList` "labs"
-        <*> v .:? "history" .!= []
-        <*> v .:? "plan" .!= []
-        <*> v .:? "design" .!= []
-        <*> v .:? "pregame" .!= []
+        <*> pure GameStart
+        <*> pure []
+        <*> pure []
+        <*> pure []
+        <*> pure []
+        <*> pure []
+        <*> pure []
+        <*> v .:? "futureAdvancement" .!= []
+        <*> v .:? "pregameAdvancement" .!= []
+        <*> pure []
 
 instance BookLookup Covenant where
    lookupBook k = lookupBook k . possessions

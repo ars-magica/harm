@@ -42,6 +42,7 @@ data CovAdvancement = CovAdvancement
      , bookFile :: Maybe String
      , acquired :: [ Possession ]
      , lost :: [ Possession ]
+     , newLabs :: [ Lab ]
      , caType :: String
      }
    deriving (Eq,Generic,Show)
@@ -49,7 +50,7 @@ data CovAdvancement = CovAdvancement
 
 -- | Empty `CovAdvancement` object for use as a default
 noCovAdvancement :: CovAdvancement
-noCovAdvancement = CovAdvancement NoTime [] [] [] [] [] [] Nothing [] [] "No Advancement"
+noCovAdvancement = CovAdvancement NoTime [] [] [] [] [] [] Nothing [] [] [] "No Advancement"
 
 instance ToJSON CovAdvancement where
     toJSON a = objectOmitting $
@@ -63,6 +64,7 @@ instance ToJSON CovAdvancement where
         , Just ("bookFile" .= bookFile a)
         , pairIf (not (null (acquired a))) "acquired" (acquired a)
         , pairIf (not (null (lost a))) "lost" (lost a)
+        , pairIf (not (null (newLabs a))) "labs" (newLabs a)
         , pairIf (caType a /= "In Game") "type" (caType a)
         ]
       -- joining and leaving hold character keys, which are read
@@ -80,6 +82,7 @@ instance FromJSON CovAdvancement where
         <*> v .:? "bookFile"
         <*> v `parseCollapsedList` "acquired"
         <*> v `parseCollapsedList` "lost"
+        <*> v `parseCollapsedList` "labs"
         <*> v .:? "type" .!= "In Game"
 
 instance Timed CovAdvancement where

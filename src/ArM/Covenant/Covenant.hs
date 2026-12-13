@@ -23,6 +23,8 @@ module ArM.Covenant.Covenant (
          , stepCovState
          , stepCovenFolk
          , stepBH
+         , stepTraits
+         , stepLabs
          , stepPossessions
        ) where
 
@@ -45,7 +47,8 @@ covGen cov = foldl genStep cov' as
 -- | Apply one CovAdvancement object to the `Covenant`.
 -- This is the same for pre-game and in-game advancement.
 stepCovState :: Covenant -> CovAdvancement -> Covenant
-stepCovState st adv = stepBH adv $ stepPossessions adv $ stepCovenFolk adv st
+stepCovState st adv = stepBH adv $ stepPossessions adv $ stepLabs adv
+                    $ stepTraits adv $ stepCovenFolk adv st
 
 -- | Apply one pre-game CovAdvancement to the `Covenant`.
 -- This is an auxiliary for `covGen`.
@@ -86,3 +89,25 @@ stepPossessions :: CovAdvancement -> Covenant -> Covenant
 stepPossessions aa st = st { possessions = bid }
    where bid1 = sort $ acquired aa ++ possessions st 
          bid = bid1 -= ( sort $ lost aa )
+
+-- | Advance the `caTraits` attribute of the `Covenant`.  Each trait
+-- of the entry adds its score to the covenant's trait of the same
+-- name, or establishes the trait if the covenant does not have it.
+stepTraits :: CovAdvancement -> Covenant -> Covenant
+stepTraits aa st = st { caTraits = foldr addCovTrait (caTraits st)
+                                  $ caChanges aa ++ newTraits aa }
+
+-- | Add one trait to a list of traits, summing the score and the
+-- excess of traits of the same name.  Auxiliary for `stepTraits`.
+addCovTrait :: OtherTrait -> [ OtherTrait ] -> [ OtherTrait ]
+addCovTrait x [] = [x]
+addCovTrait x (y:ys) | trait x == trait y = mergeOT x y:ys
+                     | otherwise = y:addCovTrait x ys
+    where mergeOT x' y' = x' { otherScore = otherScore x' + otherScore y'
+                             , otherExcess = otherExcess x' + otherExcess y' }
+
+-- | Advance the `labs` attribute of the `Covenant`.  A lab of the
+-- same name is gained only once.
+stepLabs :: CovAdvancement -> Covenant -> Covenant
+stepLabs aa st = st { labs = sort $ nubBy sameName (newLabs aa ++ labs st) }
+   where sameName x y = name x == name y

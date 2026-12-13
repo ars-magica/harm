@@ -12,135 +12,124 @@ concept:
   founded: 1170
   name: Elk's Run
   tribunal: Hibernia
-season: Game Start
-covenfolk:
-- Tessa
-traits:
-- trait: Reputation of the Covenant
-  otherScore: 2
-  otherExcess: 0
-boonhook:
-- name: Castle
-  cost: -3
-  narrative: The castle was raised with the leave of the old king, and the
-    barons of Munster have not forgotten it.
-- name: Hermetic Politics
-  cost: -1
-  narrative: The covenant owes favors to three covenants of the tribunal,
-    and is owed three favors in turn.
-- name: Protector
-  cost: -1
-  narrative: The covenant protects the villages of the valley below, and
-    the villagers call on the magi when the herds are plagued.
-possessions:
-- a chest of ancient gold coins
-labs:
-- name: The Guest Lab
-  narrative: A small spare laboratory kept for visiting magi, and for
-    covenfolk with a gift for magic.
-history:
-- explicitAdv:
-    season: Winter 1219
-    story:
-      title: The Winter of the Deep Snow
-      narrative: The founders' annals record the deep snow of the winter
-        of 1219, when the valley was cut off from the world for three
-        months and the council was held by letter.
-  inferredAdv: {}
-  validation: []
-pregame:
-- explicitAdv:
-    type: Foundation
-    story:
-      title: The Founding of Elk's Run
-      narrative: English magi crossed the sea and settled the warm valley
-        above the river Elk, raising first the tower and then the covenant.
-  inferredAdv: {}
-  validation: []
-design:
-  - type: Boons and Hooks
-    boonhook:
-      - name: Aura
-        cost: 1
-        count: 2
-      - name: Edifice
-        cost: 1
-        narrative: The tower rises over the warm valley, built to inspire
-          awe in visiting Redcaps.
-      - name: Prestige
-        cost: 1
-      - name: Important Building
-        cost: 1
-  - type: Build Points
-    bookFile: Data/books.yaml
-    acquired:
-    - staff: labourer
-      count: 3
-    - name: The cattle manager
-      staff:
-        specialist:
-        - ability: 'Profession: Cattle Herd'
-          score: 5
-        - ability: 'Leadership'
-          score: 4
-    - name: Cattle
-      income: 100
-    - name: Savings
-      silver: 64
-    - name: The flowers of vis
-      art: Herbam
-      yield: 3
-      harvest: Summer
-      narrative: When the daffodills flower in the field behind the covenant,
-         there is always three large specimens, each bearing one pawn of Herbam vis.
-         The vis dissipates when they flowers decay, but can be transferred to another
-         vessel in the lab in the usual way.
-    - name: The seasonal spring
-      art: Aquam
-      yield: 2
-      narrative: A spring above the covenant never freezes.  On the eve of each
-         new year, two drops of water from its basin hold one pawn of Aquam
-         vis each, and the vis dissipates with the morning.
-    - art: Creo
-      count: 5
-      pawns: 1
-      description: Bright read gems with 1p vis each.
-    - acTo: The pine tree copse in the Pennines
-      comment: Darius collected this when he first met Lise.
-    - weapon: Shortspear
-    - weapon: Longbow
-      comment: Cieran brought this from Wales.
-    - name: Jewelled Longsword
-      weapon: Longsword
-      comment: This is pretty and expensive, but the combat properties are ordinary.
-    - labtexts:
+pregameAdvancement:
+- type: Foundation
+  story:
+    title: The Founding of Elk's Run
+    narrative: English magi crossed the sea and settled the warm valley
+      above the river Elk, raising first the tower and then the covenant.
+  joining:
+  - Tessa
+- season: Winter 1219
+  story:
+    title: The Winter of the Deep Snow
+    narrative: The founders' annals record the deep snow of the winter
+      of 1219, when the valley was cut off from the world for three
+      months and the council was held by letter.
+- type: Boons and Hooks
+  boonhook:
+  - name: Castle
+    cost: -3
+    narrative: The castle was raised with the leave of the old king, and the
+      barons of Munster have not forgotten it.
+  - name: Hermetic Politics
+    cost: -1
+    narrative: The covenant owes favors to three covenants of the tribunal,
+      and is owed three favors in turn.
+  - name: Protector
+    cost: -1
+    narrative: The covenant protects the villages of the valley below, and
+      the villagers call on the magi when the herds are plagued.
+  - name: Aura
+    cost: 1
+    count: 2
+  - name: Edifice
+    cost: 1
+    narrative: The tower rises over the warm valley, built to inspire
+      awe in visiting Redcaps.
+  - name: Prestige
+    cost: 1
+  - name: Important Building
+    cost: 1
+- type: Build Points
+  bookFile: Data/books.yaml
+  traits:
+  - trait: Reputation of the Covenant
+    otherScore: 2
+    otherExcess: 0
+  acquired:
+  - staff: labourer
+    count: 3
+  - name: The cattle manager
+    staff:
+      specialist:
+      - ability: 'Profession: Cattle Herd'
+        score: 5
+      - ability: 'Leadership'
+        score: 4
+  - name: Cattle
+    income: 100
+  - name: Savings
+    silver: 64
+  - name: The flowers of vis
+    art: Herbam
+    yield: 3
+    harvest: Summer
+    narrative: When the daffodills flower in the field behind the covenant,
+       there is always three large specimens, each bearing one pawn of Herbam vis.
+       The vis dissipates when they flowers decay, but can be transferred to another
+       vessel in the lab in the usual way.
+  - name: The seasonal spring
+    art: Aquam
+    yield: 2
+    narrative: A spring above the covenant never freezes.  On the eve of each
+       new year, two drops of water from its basin hold one pawn of Aquam
+       vis each, and the vis dissipates with the morning.
+  - art: Creo
+    count: 5
+    pawns: 1
+    description: Bright read gems with 1p vis each.
+  - acTo: The pine tree copse in the Pennines
+    comment: Darius collected this when he first met Lise.
+  - weapon: Shortspear
+  - weapon: Longbow
+    comment: Cieran brought this from Wales.
+  - name: Jewelled Longsword
+    weapon: Longsword
+    comment: This is pretty and expensive, but the combat properties are ordinary.
+  - labtexts:
+    - spell:
+        spell: Invisible Sling
+        level: 20
+        technique: Rego
+        form: Terram
+        comment: Example lab text
+  - name: The Duck
+    books:
+    - bookID: duck01
+      title: Controlling the water
+      stats:
+        - topic:
+             art: Rego
+          quality: 9
+    - bookID: duck02
+      title: The water controlled
+      stats:
+        - topic:
+             art: Aquam
+          quality: 9
+    labtexts:
       - spell:
-          spell: Invisible Sling
-          level: 20
-          technique: Rego
-          form: Terram
-          comment: Example lab text
-    - name: The Duck
-      books:
-      - bookID: duck01
-        title: Controlling the water
-        stats:
-          - topic:
-               art: Rego
-            quality: 9
-      - bookID: duck02
-        title: The water controlled
-        stats:
-          - topic:
-               art: Aquam
-            quality: 9
-      labtexts:
-        - spell:
-              spell: "Cloak of Duck's Feathers"
-              level: 5
-              technique: Rego
-              form: Aquam
-plan:
+            spell: "Cloak of Duck's Feathers"
+            level: 5
+            technique: Rego
+            form: Aquam
+  - a chest of ancient gold coins
+  labs:
+  - name: The Guest Lab
+    narrative: A small spare laboratory kept for visiting magi, and for
+      covenfolk with a gift for magic.
+futureAdvancement:
 - season: Spring 1220
   changes:
   - trait: Inhabitants
@@ -163,7 +152,7 @@ plan:
         title: Fundamental Fast Casting
   - labtexts:
     - device:
-        name: The Blanket of Healing Sleep 
+        name: The Blanket of Healing Sleep
         range: Touch
         target: Ind
         duration: Sun
@@ -202,7 +191,7 @@ plan:
     - 'Point Cost 40. The copyist accumulates 6+Prof: Scribe points per season if
       he copies carefully.'
     labtexts:
-    - device: 
+    - device:
         name: The Blanket of Healing Sleep
         range: Touch
         target: Ind
@@ -214,13 +203,13 @@ plan:
         - 'The Blanket of Healing Sleep +15 recover, provided the patient is in bed,
           covered by the blanket at sunset and sunrise. Side effect: psychedelic, but
           pleasant dreams. Base 10 +1 touch +2 sun +1 lvl for 2 uses.'
-    - device: 
+    - device:
         name: The Vim Bin
         level: 40
         technique: Perdo
         form: Vim
         description:
-        - 'The Vim Bin (lab item) +3 Safety, +1 Warping PeVi40 (PeVi30 + 
+        - 'The Vim Bin (lab item) +3 Safety, +1 Warping PeVi40 (PeVi30 +
           unlimited uses).
           Dispel any magical effect on any item or substance which enters the bin
           up to level 22 + stress die.'
@@ -232,7 +221,7 @@ plan:
         description:
         - 'Safe Cauldron +1 GQ, +1 Experimentation CrIg30. The cauldron gently heats
           the contents, and the temperature can easily be adjusted by concentrating.
-          Side effect: the cauldron gives off a smell of saffron, with intensity 
+          Side effect: the cauldron gives off a smell of saffron, with intensity
           increasing with the heat.'
   joining:
   - Eogan mac Eogan

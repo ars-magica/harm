@@ -125,7 +125,11 @@ getAug st = ( chrh, covh )
           chrh = map chAdv  $ characterList st
 
 covAdv :: Covenant -> [ CovAug ]
-covAdv c =  map (CovAug c) $ pastCovAdvancement c
+covAdv c =  map (CovAug c) $ pastCovAdvancement c ++ pregame
+   where -- the design records of a season enter the annals like
+         -- the in-game records;  the timeless design records, such
+         -- as the foundation, do not
+         pregame = [ a | a <- covenantPregame c, season a /= NoTime ]
 chAdv :: Character -> [ CharAug ]
 chAdv c =  map (CharAug c) $ pastAdvancement c
  

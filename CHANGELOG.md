@@ -13,9 +13,7 @@ formats and the advancement pipeline are listed below.
   of its pre-saga history, whose story shows in the annals, a
   guest laboratory that counts in the yearly expenditure, and
   Tessa as a member from the start;  Eogan mac Eogan leaves in
-  Winter 1221, taking the Jewelled Longsword with him, and the
-  gold chest and the Castle hook are given as covenant state
-  rather than design.
+  Winter 1221, taking the Jewelled Longsword with him.
 * The boons and hooks of the covenant follow the rules:  hooks
   taken for their stories, a balanced budget of boons paid for by
   hooks, and an in-game pair gained with the story of the beast.
@@ -204,6 +202,20 @@ formats and the advancement pipeline are listed below.
 * All input is YAML or JSON; the CSV loaders are gone.  There is a
   central book catalogue, and parse errors report file name and line
   number.
+* The covenant file holds three sections only, like the character
+  file:  concept, pregameAdvancement (the design), and
+  futureAdvancement (the in-game advancement).  This is a breaking
+  change:  the state sections of the old format -- season,
+  covenfolk, traits, boonhook, possessions, and labs -- and the old
+  design, plan, history, and pregame keys are no longer read.  The
+  state of the covenant is inferred:  the design is applied to the
+  empty covenant, as the in-game advancement is applied to the
+  game-start state.  Design entries gain two ways to build the
+  state that were missing:  the traits of a covenant are changed
+  by the changes and traits keys, the score of a change adding to
+  the score the covenant has, and laboratories are installed by
+  the labs key.  Design records of a real season, such as the
+  pre-saga history, show in the annals like in-game records.
 * Output files are written with explicit LF newlines.
 * The data model can be written back to YAML through
   `ArM.IO.YAML`, for interactive applications.  The `ToJSON`
