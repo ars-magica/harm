@@ -58,6 +58,7 @@ module ArM.Trait (
          , AgingOutcome(..)
          , noAgingOutcome
          , agingTable
+         , crisisTable
          , advanceAge
          , toAge
          , agingLimit
@@ -69,6 +70,7 @@ module ArM.Trait (
          , agingRoll
          , agingRolls
          , agingCharacteristic
+         , crisisDie
          , longevity
 
          -- * TraitKey

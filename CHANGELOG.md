@@ -42,8 +42,13 @@ inferences add messages.
   behind on low rolls, aging points are placed on the
   characteristics named by the table or, on results of 10 to 12,
   chosen by the player, and the matching Decrepitude points are
-  inferred.  A crisis is reported as a warning and spends the
-  Longevity Ritual, which also gives one warping point per year.
+  inferred.  A crisis, on totals of 13 and 22 or more, calls for
+  aging points sufficient to reach the next level in Decrepitude,
+  which are recorded on the characteristics and checked against the
+  number the table requires;  the crisis die recorded with the roll
+  is required, and the crisis table is applied to it and the
+  outcome reported.  The crisis spends the Longevity Ritual, which
+  also gives one warping point per year.
 
 ### Robustness
 

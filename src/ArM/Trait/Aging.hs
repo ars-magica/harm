@@ -29,7 +29,9 @@ module ArM.Trait.Aging ( Age(..)
                        , agingRoll
                        , agingRolls
                        , agingCharacteristic
+                       , crisisDie
                        , longevity
+                       , crisisTable
                        , advanceAge
                        , toAge
                        , agingLimit
@@ -85,6 +87,7 @@ defaultAging = Aging
     , agingComment   = []
     , agingRolls     = []
     , agingCharacteristic = Nothing
+    , crisisDie      = Nothing
     }
 -- | The `Aging` is a `ProtoTrait` representing changes to the
 -- `Age` trait.
@@ -101,6 +104,8 @@ data Aging = Aging
     , agingRolls     :: [ AgingRoll ] -- ^ aging rolls for multi-year advancements
     , agingCharacteristic :: Maybe String
         -- ^ characteristic chosen for aging points from a single roll
+    , crisisDie      :: Maybe Int
+        -- ^ die of the crisis roll, required when the aging table gives a crisis
     } deriving (Ord,Eq,Generic)
 
 -- | A single aging roll [ArM].  The result of the stress die is
@@ -109,25 +114,30 @@ data Aging = Aging
 -- directly as 'rollTotal'.  For results of 10 to 12 on the aging
 -- table, the player chooses the characteristic that takes the
 -- aging point;  the choice is given as 'rollCharacteristic'.
+-- A crisis, on totals of 13 and 22 or more, calls for a roll on
+-- the crisis table, whose die is given as 'rollCrisisDie'.
 data AgingRoll = AgingRoll
     { rollDie            :: Maybe Int    -- ^ result of the stress die
     , rollTotal          :: Maybe Int    -- ^ total of the aging roll
     , rollCharacteristic :: Maybe String -- ^ chosen characteristic
+    , rollCrisisDie      :: Maybe Int    -- ^ die of the crisis roll
     } deriving (Ord,Eq,Generic)
 instance ToJSON AgingRoll where
     toJSON x = objectOmittingNull . catMaybes $
         [ pairIf (isJust (rollDie x)) "die" (rollDie x)
         , pairIf (isJust (rollTotal x)) "roll" (rollTotal x)
         , pairIf (isJust (rollCharacteristic x)) "characteristic" (rollCharacteristic x)
+        , pairIf (isJust (rollCrisisDie x)) "crisisDie" (rollCrisisDie x)
         ]
 instance FromJSON AgingRoll where
     parseJSON = withObject "AgingRoll" $ \v -> AgingRoll
         <$> v .:? "die"
         <*> v .:? "roll"
         <*> v .:? "characteristic"
+        <*> v .:? "crisisDie"
 
 instance Show AgingRoll where
-    show x = t ++ f (rollCharacteristic x)
+    show x = t ++ f (rollCharacteristic x) ++ cr (rollCrisisDie x)
       where t = case (rollTotal x, rollDie x) of
                   (Just r, Just d)  -> "Rolled " ++ show r ++ " (" ++ show d ++ ")"
                   (Just r, Nothing) -> "Rolled " ++ show r
@@ -135,6 +145,8 @@ instance Show AgingRoll where
                   (Nothing, Nothing) -> "No roll"
             f Nothing = ""
             f (Just c) = " in " ++ c
+            cr Nothing = ""
+            cr (Just d) = " crisis " ++ show d
 instance ToJSON Aging where
     toJSON x = objectOmittingNull . catMaybes $
         [ pairIf (addYears x /= 0) "years" (addYears x)
@@ -146,6 +158,7 @@ instance ToJSON Aging where
         , Just ("agingRollBonus" .= agingBonus x)
         , pairIf (not (null (agingRolls x))) "rolls" (agingRolls x)
         , pairIf (isJust (agingCharacteristic x)) "characteristic" (agingCharacteristic x)
+        , pairIf (isJust (crisisDie x)) "crisisDie" (crisisDie x)
         , pairIf (not (null (agingComment x))) "comment" (agingComment x)
         ]
 instance FromJSON Aging where
@@ -160,6 +173,7 @@ instance FromJSON Aging where
         <*> v `parseCollapsedList` "comment"  
         <*> v .:? "rolls" .!= []
         <*> v .:? "characteristic"
+        <*> v .:? "crisisDie"
 
 instance Show Aging where
     show x = "Aging " ++ y ++ lr ++ roll ++ lim ++ b 
@@ -179,10 +193,13 @@ instance Show Aging where
                            ++ show (fromMaybe (-1) $ agingRollDie x) ++ ")"
                            ++ fc (agingCharacteristic x) ++ " "
                   | Just d <- agingRollDie x
-                      = " Die " ++ show d ++ fc (agingCharacteristic x) ++ " "
+                      = " Die " ++ show d ++ fc (agingCharacteristic x)
+                            ++ cc (crisisDie x) ++ " "
                   | otherwise = " No roll. "
              fc Nothing = ""
              fc (Just c) = " in " ++ c
+             cc Nothing = ""
+             cc (Just d) = " crisis " ++ show d
              f [] = ""
              f xs = " [" ++ intercalate ", " xs ++ "]"
              rrs | null (agingRolls x) = ""
@@ -229,6 +246,21 @@ agingTable r
    | r == 21 = AgingOutcome 0 [ ("Int",1), ("Per",1) ] False
    | otherwise = AgingOutcome 0 [] True
    where pt c = AgingOutcome 0 [ (c,1) ] False
+
+-- | The Crisis table [ArM]:  the effect of the total of the crisis
+-- roll made when the aging table gives a crisis.  The outcome is
+-- reported on the character sheet;  surviving an illness is a
+-- matter for the storyguide.
+crisisTable :: Int            -- ^ total of the crisis roll
+            -> String
+crisisTable r
+   | r <= 8  = "Bedridden for a week."
+   | r <= 14 = "Bedridden for a month."
+   | r == 15 = "Minor illness:  Stamina stress roll of 3+ or CrCo 20 to survive."
+   | r == 16 = "Serious illness:  Stamina stress roll of 6+ or CrCo 25 to survive."
+   | r == 17 = "Major illness:  Stamina stress roll of 9+ or CrCo 30 to survive."
+   | r == 18 = "Critical illness:  Stamina stress roll of 12+ or CrCo 35 to survive."
+   | otherwise = "Terminal illness:  CrCo 40 required to survive."
 
 advanceAge :: Aging -> Age -> Age
 advanceAge ag x = trace "[advanceAge]"

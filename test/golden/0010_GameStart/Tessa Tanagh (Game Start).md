@@ -38,8 +38,8 @@ Size
 
 + **Confidence**: 0 (0)
 
-+ **Decrepitude**: 0 (1)
-+ **Characteristics:** Int 0, Per +2, Pre 0, Com -2, Str -1, Sta +1, Dex +5, Qik +1 (1 aging points)
++ **Decrepitude**: 1 (0)
++ **Characteristics:** Int 0, Per +2, Pre 0, Com -2 (2 aging points), Str -2, Sta +1, Dex +5, Qik +1 (1 aging points)
 + **Personality Traits:** Curious 3, Helpful 1
 + **Virtues and Flaws:** Great Characteristic [Dex] (1x2), Overconfident (-1), Small Frame (-1), Social handicap [Easily stressed and evasive in social contact] (-1), Warrior (1)
 + **Abilities:**
@@ -98,13 +98,20 @@ Size
         + Ability: Survival [Hills] 45xp; 
         + Ability: Swim [survival] 5xp; 
         + Ability: Thrown [Shortbow] 75xp; 
+        + Characteristic: Com 0 (2 aging points)
+        + Characteristic: Str 0 (2 aging points)
         + Characteristic: Qik 0 (1 aging points)
         + Decrepitude 1
-        + Aging 32 years; apparent 32 years. No roll.  Rolls: Rolled 7 (3), Rolled 14 (10). [The later life passes the age limit of 35, so an aging roll is due for every year past it.]
+        + Aging 32 years; apparent 32 years. No roll.  Rolls: Rolled 14 (10), Rolled 13 (9) crisis 4. [The later life passes the age limit of 35, so an aging roll is due for every year past it.  The second roll is a crisis, and the aging points it calls for are recorded on the characteristics.]
+    + Inferred traits
+        + Decrepitude 2
+        + Decrepitude 2
     + Validation
         + Validated: Correctly spent 530 xp.
-        + Validated: Aging roll 7 (3) at age 36.
-        + Validated: Aging roll 14 (10) at age 37.
+        + Validated: Aging roll 14 (10) at age 36.
+        + Validated: Aging roll 13 (9) at age 37.
+        + *Warning:* Crisis at age 37 (aging roll 13).
+        + Validated: Crisis roll 9 (4) at age 37: Bedridden for a month.
 + Early Childhood (120xp) (5 years)
     + Changing traits
         + Ability: Awareness [Good ears] 15xp; 

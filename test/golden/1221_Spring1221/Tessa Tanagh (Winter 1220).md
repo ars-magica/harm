@@ -38,8 +38,8 @@ Size
 
 + **Confidence**: 0 (0)
 
-+ **Decrepitude**: 0 (1)
-+ **Characteristics:** Int 0, Per +2, Pre 0, Com -2, Str -1, Sta +1, Dex +5, Qik +1 (1 aging points)
++ **Decrepitude**: 1 (0)
++ **Characteristics:** Int 0, Per +2, Pre 0, Com -2 (2 aging points), Str -2, Sta +1, Dex +5, Qik +1 (1 aging points)
 + **Personality Traits:** Curious 3, Helpful 1
 + **Virtues and Flaws:** Great Characteristic [Dex] (1x2), Overconfident (-1), Small Frame (-1), Social handicap [Easily stressed and evasive in social contact] (-1), Warrior (1)
 + **Abilities:**

@@ -102,13 +102,21 @@ inferProtoTraits cs xs =  g xs ++ f xs  ++ h xs
 -- behind on totals of 2 or less;  aging points are added to the
 -- characteristics named by the table, or, for totals of 10 to 12,
 -- to the characteristic chosen by the player;  and the matching
--- Decrepitude points are inferred.  A crisis, on totals of 13 and
--- 22 or more, is reported as a warning and spends the Longevity
--- Ritual;  its remaining effects are resolved by hand.
+-- Decrepitude points are inferred.
+--
+-- A crisis, on totals of 13 and 22 or more, calls for aging
+-- points sufficient to reach the next level in Decrepitude, in
+-- any characteristics [ArM].  The number is computed from the
+-- character's Decrepitude and checked against the points recorded
+-- by hand on the characteristics.  The crisis die recorded with
+-- the roll is required, and the crisis table is applied to it:
+-- the total of the crisis roll and its outcome are reported.
+-- The crisis spends the Longevity Ritual;  surviving an illness
+-- is a matter for the storyguide.
 agingInference :: Character -> Augmented Advancement -> Augmented Advancement
 agingInference cs ad
   | yr <= 0 = ad
-  | otherwise = addValidation (dueVal ++ vals)
+  | otherwise = addValidation (dueVal ++ vals ++ allocVal)
                $ ad { explicitAdv = (explicitAdv ad) { changes = newChanges } }
   where
     yr = years $ contractAdvancement ad
@@ -137,25 +145,30 @@ agingInference cs ad
     -- the 'die' and 'roll' fields, which applies to the last year
     legacyRoll = case (agingRollDie ag0, agingRoll ag0) of
         (Nothing, Nothing) -> []
-        (d, t) -> [ AgingRoll d t (agingCharacteristic ag0) ]
+        (d, t) -> [ AgingRoll d t (agingCharacteristic ag0) (crisisDie ag0) ]
     rs = agingRolls ag0 ++ legacyRoll
     n = length rs
     rollAges = [ a1 - n + i | i <- [1 .. n] ]
 
-    -- apply the aging table to each roll
-    (apper, cpts, crisis, vals, rs') = applyRolls (zip rs rollAges)
-    applyRolls [] = ( 0, [], False, [], [] )
-    applyRolls ((r,a):rest) = ( ap + ap', cp ++ cp', cr || cr', v ++ vs, r' : rs'' )
-      where (ap, cp, cr, vs, rs'') = applyRolls rest
-            (ap', cp', cr', v, r') = oneRoll r a
-    oneRoll r a = case totalOf r a of
+    -- apply the aging table to each roll;  the Decrepitude score
+    -- and points are carried from one roll to the next, so that a
+    -- second crisis reaches the level after the first
+    (apper, cpts, crisis, vals, rs', decrF) = applyRolls decr0 (zip rs rollAges)
+    applyRolls st [] = ( 0, [], False, [], [], st )
+    applyRolls st ((r,a):rest) =
+        ( ap + ap', cp ++ cp', cr || cr', v ++ vs, r' : rs'', stF )
+      where (ap, cp, cr, v, r', st') = oneRoll st r a
+            (ap', cp', cr', vs, rs'', stF) = applyRolls st' rest
+    oneRoll st r a = case totalOf r a of
         Nothing -> ( 0, [], False
                   , [ ValidationError $ "Aging roll for age " ++ show a
-                      ++ " has neither die nor roll." ], r )
+                      ++ " has neither die nor roll." ], r, st )
         Just (t, capped) -> ( agingApparent oc, cp, agingCrisis oc
-                  , Validated okmsg : vs, r { rollTotal = Just t } )
+                  , Validated okmsg : crVals ++ pvs
+                  , r { rollTotal = Just t }, st' )
           where oc = agingTable t
-                (cp, vs)
+                isCrisis = agingCrisis oc
+                (cp, pvs)
                   | t >= 10 && t <= 12 = case rollCharacteristic r of
                         Nothing -> ( [], [ ValidationError $
                               "Aging roll " ++ show t ++ " at age " ++ show a
@@ -169,6 +182,26 @@ agingInference cs ad
                        | otherwise = ""
                 showDie (Just d) = show d
                 showDie Nothing = "no die"
+                -- the crisis:  aging points to reach the next level
+                -- in Decrepitude, and a roll on the crisis table [ArM]
+                (ds, de) = st
+                need | isCrisis = 5 * (ds+1) - de
+                     | otherwise = 0
+                st' | isCrisis = addDecr need st
+                    | otherwise = addDecr (sum $ map snd cp) st
+                crVals | not isCrisis = []
+                       | otherwise = ValidationWarning crisisMsg : crisisRoll
+                crisisMsg = "Crisis at age " ++ show a ++ " (aging roll "
+                      ++ show t ++ ")." ++ ritualMsg
+                ritualMsg | lr > 0 = "  The Longevity Ritual is spent."
+                          | otherwise = ""
+                crisisRoll = case rollCrisisDie r of
+                    Nothing -> [ ValidationError $ "Crisis at age " ++ show a
+                                 ++ ": the crisis die is not recorded." ]
+                    Just d -> [ Validated $ "Crisis roll " ++ show c
+                                 ++ " (" ++ show d ++ ") at age " ++ show a
+                                 ++ ": " ++ crisisTable c ]
+                      where c = d + a // 10 + (ds+1)
     -- the total of a roll, with a flag telling whether it was
     -- capped:  the total is given directly, or inferred from the
     -- die and the aging roll bonus of the character at that age
@@ -179,6 +212,41 @@ agingInference cs ad
     cap a t | lr > 0 && a <= yl = (min t 9, t > 9)
             | otherwise = (t, False)
     lr = fromMaybe 0 $ fmap longevityRitual $ ageObject cs
+
+    -- the Decrepitude of the character:  score and points [ArM]
+    decr0 = maybe (0,0) (\t -> (otherScore t, otherExcess t))
+           $ listToMaybe [ x | OtherTraitTrait x <- traits cs
+                         , trait x == "Decrepitude" ]
+    -- aging points added to the Decrepitude state
+    addDecr k (s,e) | k + e < 5*(s+1) = (s, k+e)
+                    | otherwise = addDecr (k + e - 5*(s+1)) (s+1, 0)
+
+    -- the aging points recorded by hand on the characteristics,
+    -- which are the points the table lets the player place on a
+    -- crisis;  the system places every other point itself
+    alloc = sum [ fromMaybe 0 (agingPts p) | p <- others
+               , CharacteristicKey _ <- [traitKey p] ]
+    -- the points the crises call for, computed from the Decrepitude
+    -- carried through the rolls less the points placed by the table
+    (dsF, deF) = decrF
+    neededCrisis = 5 * pyramidScore dsF + deF
+                 - (5 * pyramidScore ds0 + de0) - sum (map snd cpts)
+    (ds0, de0) = decr0
+    -- the recorded points are checked against the table:  they are
+    -- required on a crisis, and contradict it on any other roll
+    hasRolls = not (null (agingRolls ag0))
+            || isJust (agingRollDie ag0) || isJust (agingRoll ag0)
+    allocVal | not hasRolls = []
+             | crisis && alloc == neededCrisis = []
+             | crisis = [ ValidationError $ "The crisis requires "
+                  ++ show neededCrisis
+                  ++ " aging points, in any characteristics, to reach the next level in Decrepitude; "
+                  ++ given ++ " are recorded on the characteristics." ]
+             | alloc > 0 = [ ValidationError
+                  "Aging points recorded without a crisis on the aging table." ]
+             | otherwise = []
+      where given | alloc == 0 = "none"
+                  | otherwise = show alloc
 
     -- a crisis spends the Longevity Ritual [ArM]
     longevity' | crisis && lr > 0 && isNothing (longevity ag0) = Just 0

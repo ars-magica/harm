@@ -160,10 +160,16 @@ pregameAdvancement:
   changes:
   - aging:
       comment: The later life passes the age limit of 35, so an aging roll
-        is due for every year past it.
+        is due for every year past it.  The second roll is a crisis, and the
+        aging points it calls for are recorded on the characteristics.
       rolls:
-      - die: 3
       - die: 10
+      - crisisDie: 4
+        die: 9
+  - characteristic: Str
+    agingPts: 2
+  - characteristic: Com
+    agingPts: 2
   - ability: Animal Handling
     spec: Dogs
     xp: 50

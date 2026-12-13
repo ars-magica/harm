@@ -131,8 +131,8 @@ prop_updateOther = forAll (choose (0, 10000)) $ \n ->
 -- unchanged, whether the totals are given or inferred.
 prop_agingRoundTrip :: Property
 prop_agingRoundTrip = forAll (choose (-3, 30)) $ \d ->
-    let rolls = [ AgingRoll (Just d) Nothing (Just "Str")
-               , AgingRoll (Just 2) (Just 9) Nothing ]
+    let rolls = [ AgingRoll (Just d) Nothing (Just "Str") Nothing
+               , AgingRoll (Just 2) (Just 9) Nothing Nothing ]
         ag = defaultAging { addYears = 2, agingRolls = rolls }
     in  case Aeson.fromJSON (Aeson.toJSON ag) of
             Aeson.Success x -> x === ag
@@ -145,16 +145,20 @@ prop_agingRoundTrip = forAll (choose (-3, 30)) $ \d ->
 -- entry point of both pre-game and in-game advancement.
 
 -- | A character of the given age, with a Longevity Ritual of the
--- given score and no other aging modifiers.
-mkChar :: Int -> Int -> Character
-mkChar a lr = Character
+-- given score, the given Decrepitude score and points, and no
+-- other aging modifiers.
+mkChar :: Int -> Int -> (Int, Int) -> Character
+mkChar a lr (ds, de) = Character
     { charID = "Test", concept = mkConcept, charTime = NoTime
-    , memberOf = Nothing, traits = [ AgeTrait age0' ], entryTime = NoTime
+    , memberOf = Nothing
+    , traits = [ AgeTrait age0', OtherTraitTrait decr ]
+    , entryTime = NoTime
     , pregameDesign = [], pregameAdvancement = []
     , pastAdvancement = [], futureAdvancement = []
     }
   where
     age0' = age0 { ageYears = a, longevityRitual = lr }
+    decr = OtherTrait "Decrepitude" ds de
 
 mkConcept :: CharacterConcept
 mkConcept = CharacterConcept "Test" Grog Nothing Nothing Nothing
@@ -175,7 +179,7 @@ mkAdv y chs = defaultAdvancement
 -- | Run the aging inference for a character of the given age on
 -- the given advancement.
 runAging :: Int -> Int -> Advancement -> Augmented Advancement
-runAging a lr = addInference (mkChar a lr)
+runAging a lr = addInference (mkChar a lr (0,0))
 
 -- | The total of the aging roll recorded in the aging change of
 -- the advancement.
@@ -187,9 +191,11 @@ agingPTOf :: Augmented Advancement -> Maybe ProtoTrait
 agingPTOf ad = listToMaybe [ p | p <- changes (explicitAdv ad)
                            , traitKey p == AgeKey ]
 
--- | The changes of the given kind made by the inference.
+-- | The changes of the given kind made by the inference, whether
+-- recorded by hand in the advancement or inferred from them.
 changesOf :: TraitKey -> Augmented Advancement -> [ ProtoTrait ]
-changesOf k ad = [ p | p <- changes (explicitAdv ad), traitKey p == k ]
+changesOf k ad = [ p | p <- changes (explicitAdv ad) ++ changes (inferredAdv ad)
+                  , traitKey p == k ]
 
 -- | A winter roll for a character of 37 years:  the total of 9 is
 -- inferred from the die of 5 and the bonus of 4, the year is added
@@ -237,7 +243,7 @@ prop_inferAgingDue =
         , Validated "Aging roll 7 (3) at age 37." ]
   where ad = runAging 5 0 $ mkAdv 32
             [ defaultPT { aging = Just defaultAging
-                            { agingRolls = [ AgingRoll (Just 3) Nothing Nothing ] } } ]
+                            { agingRolls = [ AgingRoll (Just 3) Nothing Nothing Nothing ] } } ]
 
 -- | A character with a Longevity Ritual rolls on the table no
 -- matter his age, but the roll is capped at 9 before the age
@@ -286,6 +292,96 @@ prop_inferAgingTotalOverride =
                             { agingRollDie = Just 5
                             , agingRoll = Just 20 } } ]
 
+-- |
+-- = Crises
+
+-- | The crisis table, at the boundaries between outcomes.
+prop_crisisTable :: Bool
+prop_crisisTable =
+    and [ crisisTable r == msg | (r, msg) <- rows ]
+  where
+    rows :: [ (Int, String) ]
+    rows = [ (7, "Bedridden for a week.")
+           , (8, "Bedridden for a week.")
+           , (9, "Bedridden for a month.")
+           , (14, "Bedridden for a month.")
+           , (15, "Minor illness:  Stamina stress roll of 3+ or CrCo 20 to survive.")
+           , (16, "Serious illness:  Stamina stress roll of 6+ or CrCo 25 to survive.")
+           , (17, "Major illness:  Stamina stress roll of 9+ or CrCo 30 to survive.")
+           , (18, "Critical illness:  Stamina stress roll of 12+ or CrCo 35 to survive.")
+           , (19, "Terminal illness:  CrCo 40 required to survive.") ]
+
+-- | A crisis on the aging table requires a crisis die and aging
+-- points;  both are checked and reported when missing.
+prop_inferCrisisMissing :: Property
+prop_inferCrisisMissing =
+    validation ad ===
+      [ Validated "Aging roll 13 (8) at age 46."
+      , ValidationWarning "Crisis at age 46 (aging roll 13)."
+      , ValidationError "Crisis at age 46: the crisis die is not recorded."
+      , ValidationError "The crisis requires 5 aging points, in any characteristics, to reach the next level in Decrepitude; none are recorded on the characteristics." ]
+  where ad = runAging 45 0 $ mkAdv 0
+            [ defaultPT { aging = Just defaultAging { agingRollDie = Just 8 } } ]
+
+-- | A crisis with the die and the aging points recorded:  the
+-- crisis table is applied to the die, using the Decrepitude score
+-- reached by the points.
+prop_inferCrisisResolved :: Property
+prop_inferCrisisResolved =
+    validation ad ===
+      [ Validated "Aging roll 13 (8) at age 46."
+      , ValidationWarning "Crisis at age 46 (aging roll 13)."
+      , Validated "Crisis roll 9 (3) at age 46: Bedridden for a month." ]
+    .&&. agingRollOf ad === Just 13
+    .&&. [ points p | p <- changesOf (OtherTraitKey "Decrepitude") ad ]
+        === [ Just 5 ]
+  where ad = runAging 45 0 $ mkAdv 0
+            [ defaultPT { aging = Just defaultAging { agingRollDie = Just 8
+                                                    , crisisDie = Just 3 } }
+            , defaultPT { protoTrait = CharacteristicKey "Com"
+                        , agingPts = Just 5 } ]
+
+-- | The aging points a crisis calls for bring Decrepitude to its
+-- next level, whatever the character's current score:  the points
+-- needed and the crisis roll both use the new level.
+prop_inferCrisisDecrepitude :: Property
+prop_inferCrisisDecrepitude =
+    validation ad ===
+      [ Validated "Aging roll 13 (8) at age 46."
+      , ValidationWarning "Crisis at age 46 (aging roll 13)."
+      , Validated "Crisis roll 18 (10) at age 46: Critical illness:  Stamina stress roll of 12+ or CrCo 35 to survive." ]
+  where ad = addInference (mkChar 45 0 (2,3)) $ mkAdv 0
+            [ defaultPT { aging = Just defaultAging { agingRollDie = Just 8
+                                                    , crisisDie = Just 10 } }
+            , defaultPT { protoTrait = CharacteristicKey "Com"
+                        , agingPts = Just 12 } ]
+
+-- | The aging points recorded on a crisis must total the number
+-- the table calls for.
+prop_inferCrisisPointsWrong :: Property
+prop_inferCrisisPointsWrong =
+    validation ad ===
+      [ Validated "Aging roll 13 (8) at age 46."
+      , ValidationWarning "Crisis at age 46 (aging roll 13)."
+      , ValidationError "Crisis at age 46: the crisis die is not recorded."
+      , ValidationError "The crisis requires 5 aging points, in any characteristics, to reach the next level in Decrepitude; 3 are recorded on the characteristics." ]
+  where ad = runAging 45 0 $ mkAdv 0
+            [ defaultPT { aging = Just defaultAging { agingRollDie = Just 8 } }
+            , defaultPT { protoTrait = CharacteristicKey "Com"
+                        , agingPts = Just 3 } ]
+
+-- | Aging points recorded without a crisis contradict the table,
+-- which places the points itself.
+prop_inferAgingPointsSpurious :: Property
+prop_inferAgingPointsSpurious =
+    validation ad ===
+      [ Validated "Aging roll 9 (5) at age 38."
+      , ValidationError "Aging points recorded without a crisis on the aging table." ]
+  where ad = runAging 37 0 $ mkAdv 0
+            [ defaultPT { aging = Just defaultAging { agingRollDie = Just 5 } }
+            , defaultPT { protoTrait = CharacteristicKey "Com"
+                        , agingPts = Just 1 } ]
+
 agingTests :: [(String, Property)]
 agingTests =
     [ ("ArM.Trait.Aging: no apparent aging on 2 or less", property prop_agingTable_noApparentAging)
@@ -308,4 +404,10 @@ agingTests =
     , ("aging inference moves apparent age under a ritual", property prop_inferAgingRitualApparent)
     , ("aging inference keeps a total given without a die", property prop_inferAgingGivenTotal)
     , ("aging inference keeps a total given with the die", property prop_inferAgingTotalOverride)
+    , ("ArM.Trait.Aging: the crisis table", property prop_crisisTable)
+    , ("aging inference requires the crisis die", property prop_inferCrisisMissing)
+    , ("aging inference resolves the crisis roll", property prop_inferCrisisResolved)
+    , ("aging inference reaches the next Decrepitude level", property prop_inferCrisisDecrepitude)
+    , ("aging inference checks the crisis points", property prop_inferCrisisPointsWrong)
+    , ("aging inference rejects points without a crisis", property prop_inferAgingPointsSpurious)
     ]
