@@ -58,7 +58,7 @@ advanceTrait a (EstateTrait x) = ( toTrait $ advanceLab a x, [] )
 advanceTrait a (CombatOptionTrait x) = ( CombatOptionTrait x', vs )
    where (x', vs) = advanceCombatOption a x
 advanceTrait a (AgeTrait x)
-   | Just ag <- aging a = ( AgeTrait $ advanceAge (ttrace ag) x, [] )
+   | Just ag <- aging a = ( AgeTrait $ advanceAge ag x, [] )
    | otherwise = ( AgeTrait x
                  , [ ValidationError "Advancing age with no aging object given" ] )
 
