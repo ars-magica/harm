@@ -40,15 +40,13 @@ instance HOutput Validation where
 
 instance HOutput Advancement where
    printH a = Just $ indentList $ HList (name a) $ narrativeH a ++ commentH a
-            ++ filterNothing
-            [ usesString
-            , f $ filterNothing $ map printH $ changes a
-            ]
+            ++ filterNothing [ usesString ]
+            ++ filterNothing ( map printH $ changes a )
+         -- the changes join the advancement bullet directly, for
+         -- an empty bullet cannot interrupt the paragraph above it
          where usesString | u == [] = Nothing
                           | otherwise = jhlist $ "Uses: " ++ intercalate ", " u
                u = map show $ readsBook a
-               f [] = Nothing
-               f xs = Just $ HList "" xs
 
 -- | Render the advancement log.
 -- This is two lists of past and future advancement objects

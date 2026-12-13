@@ -390,14 +390,11 @@ Due to Experimentation this spell can detect both Magic and Faerie regiones
 ## Future Advancement
 + Spring 1222 Taught
     + *Taught by Dijana*
-    + 
-        + Ability: Parma Magica 18xp; 
+    + Ability: Parma Magica 18xp; 
 + Summer 1222 LabWork (Exposure)
     + *Make Lesser Enchanted Devices from lab texts (ReTe)*
     + The tribunal also convened this season.
-    + 
-        + Ability: Magic Theory 2xp; 
+    + Ability: Magic Theory 2xp; 
 + Spring 1224 Taught
     + *Taught by Aurorus*
-    + 
-        + Ability: Magic Theory 20xp; 
+    + Ability: Magic Theory 20xp; 

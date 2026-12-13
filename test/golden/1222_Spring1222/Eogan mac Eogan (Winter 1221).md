@@ -169,18 +169,14 @@ Size
     + Lymer 3. Loyal +1.
     + Greyhound 1-2. Loyal +1.
     + Mastiff 1. Loyal +1.
-    + 
-        + Ability: Hunt 2xp; 
+    + Ability: Hunt 2xp; 
 + Summer 1222 (4xp) Practice
-    + 
-        + Ability: Storytelling 6xp; 
+    + Ability: Storytelling 6xp; 
 + Autumn 1222 (4xp) Practice
-    + 
-        + Ability: Survival 6xp; 
+    + Ability: Survival 6xp; 
 + Winter 1223 (2xp) Training (Exposure)
     + *Train one lymer in hunt +8 xp (+24 total).*
-    + 
-        + Ability: Hunt 2xp; 
+    + Ability: Hunt 2xp; 
 + Spring 1223 (2xp) Training (Exposure)
     + *Train one lymer in hunt +8 xp (+32 total).*
     + Lymer 1. Loyal +2.  Hunt 32xp.
@@ -188,23 +184,18 @@ Size
     + Lymer 3. Loyal +1.
     + Greyhound 1-2. Loyal +1.
     + Mastiff 1. Loyal +1.
-    + 
-        + Ability: Hunt 2xp; 
+    + Ability: Hunt 2xp; 
 + Summer 1223 (4xp) Practice
-    + 
-        + Ability: Survival 6xp; 
+    + Ability: Survival 6xp; 
 + Autumn 1223 (4xp) Practice
-    + 
-        + Ability: Survival 6xp; 
+    + Ability: Survival 6xp; 
 + Winter 1224 (2xp) Training (Exposure)
     + *Train second lymer in hunt +8 xp (+24 total).*
-    + 
-        + Ability: Hunt 2xp; 
+    + Ability: Hunt 2xp; 
 + Spring 1224 (2xp) Training (Exposure)
     + *Train second lymer in hunt +8 xp (+32 total).*
     + Lymer 1-2. Loyal +2.  Hunt 32xp.
     + Lymer 3. Loyal +1.
     + Greyhound 1-2. Loyal +1.
     + Mastiff 1. Loyal +1.
-    + 
-        + Ability: Hunt 2xp; 
+    + Ability: Hunt 2xp; 

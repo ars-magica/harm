@@ -361,34 +361,27 @@ Due to Experimentation this spell can detect both Magic and Faerie regiones
 + Spring 1221 Reading
     + *Reads the Mentem Summa L16Q13.*
     + Uses: Book: MentemL16Q13
-    + 
-        + Art: Me 13xp; 
+    + Art: Me 13xp; 
 + Summer 1221 (10xp) Adventure
     + *Odyssevs attends the tribunal meeting at Circulus Ruber, trading favors with the covenants of Hibernia in the Tremere fashion.*
-    + 
-        + Ability: Intrigue [Hibernia] 5xp; 
-        + Ability: Hermes Lore [Hibernia] 5xp; 
+    + Ability: Intrigue [Hibernia] 5xp; 
+    + Ability: Hermes Lore [Hibernia] 5xp; 
 + Autumn 1221 Reading
     + *Reads the Mentem Summa L16Q13.*
     + Uses: Book: MentemL16Q13
-    + 
-        + Art: Me 13xp; 
+    + Art: Me 13xp; 
 + Winter 1221 Reading
     + *Reads the Mentem Summa L16Q13.*
     + Uses: Book: MentemL16Q13
-    + 
-        + Aging  Die 6 
-        + Art: Me 13xp; 
+    + Aging  Die 6 
+    + Art: Me 13xp; 
 + Spring 1222 Taught
     + *Taught by Dijana*
-    + 
-        + Ability: Parma Magica 18xp; 
+    + Ability: Parma Magica 18xp; 
 + Summer 1222 LabWork (Exposure)
     + *Make Lesser Enchanted Devices from lab texts (ReTe)*
     + The tribunal also convened this season.
-    + 
-        + Ability: Magic Theory 2xp; 
+    + Ability: Magic Theory 2xp; 
 + Spring 1224 Taught
     + *Taught by Aurorus*
-    + 
-        + Ability: Magic Theory 20xp; 
+    + Ability: Magic Theory 20xp; 

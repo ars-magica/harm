@@ -91,12 +91,17 @@ instance HOutput CharAug where
        where a = contractAdvancement a'
              bk = fmap (hlist . ("Reads "++) . name ) $ bookRead  a
 instance HOutput CovAug where
-   printH (CovAug c a') = f $ filterNothing [ printH a, valH ]
+   printH (CovAug c a') = f $ splice (printH a) ++ filterNothing [ valH ]
      where a = contractAdvancement a'
            valH | null vs = Nothing
                 | otherwise = Just $ HList "Validation"
                            $ filterNothing $ map printH vs
            vs = validation a'
+           -- the advancement renders as a group without a header;  its
+           -- children join the covenant bullet directly, for an empty
+           -- bullet cannot interrupt the paragraph above it
+           splice Nothing = []
+           splice (Just (HList _ xs)) = xs
            f [] = Nothing
            f xs = Just $ HList (name c) xs
 instance HOutput EitherAug where

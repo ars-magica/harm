@@ -1,14 +1,13 @@
 # Annals
 + ## Winter 1221
     + Elk's Run
-        + 
-            + The Beast of the Winter Pastures (SQ 15)
-                + *A beast plagued the herds of the covenant through the winter, and Tessa tracked it through the snow.*
-            + Changes
-                + leaving: Character: Eogan mac Eogan
-                + boonhook: Monster, Hidden Resources
-                + acquired: *Tracks and Trails* by Tessa Tanagh (Summer 1221)
-                + lost: Jewelled Longsword
+        + The Beast of the Winter Pastures (SQ 15)
+            + *A beast plagued the herds of the covenant through the winter, and Tessa tracked it through the snow.*
+        + Changes
+            + leaving: Character: Eogan mac Eogan
+            + boonhook: Monster, Hidden Resources
+            + acquired: *Tracks and Trails* by Tessa Tanagh (Summer 1221)
+            + lost: Jewelled Longsword
         + Validation
             + Validated: Hooks and boons balance at 6 points.
             + Validated: Harvested 2 pawns of Aquam vis from The seasonal spring.
@@ -88,9 +87,8 @@
         + Validated: Correctly spent 2 xp.
 + ## Spring 1221
     + Elk's Run
-        + 
-            + Changes
-                + acquired: *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221)
+        + Changes
+            + acquired: *Fundamental Fast Casting* by Tessa Tanagh (Spring 1221)
     + Tessa Tanagh (Copying (Exposure))
         + *Tessa carefully copies the damaged book on fast casting for the covenant library.*
         + This is a test case for copying a book.  The copy keeps the quality (11) of the damaged original, and is delivered to the covenant library by default:  it appears among the acquisitions of Elk's Run and not on Tessa's sheet.
@@ -114,9 +112,8 @@
         + **Error:** Book not found
 + ## Winter 1220
     + Elk's Run
-        + 
-            + Changes
-                + acquired: Writing Materials
+        + Changes
+            + acquired: Writing Materials
         + Validation
             + Validated: Harvested 2 pawns of Aquam vis from The seasonal spring.
             + Validated: Income: 100 pounds per year from Cattle.
@@ -172,13 +169,12 @@
         + **Error:** Underspent 0xp of 2.
 + ## Summer 1220
     + Elk's Run
-        + 
-            + The Folio of 1109 (no source quality)
-                + *A pedlar turned up at the covenant with a folio of loose quires, claiming it was salvaged from a burned covenant in Wales. The magi let him keep his tongue about where it truly came from.*
-                + The folio is a Magic Theory summa of quality 13, bought for 40 build points.
-            + Changes
-                + joining: Character: Eogan mac Eogan
-                + acquired: The Folio of 1109
+        + The Folio of 1109 (no source quality)
+            + *A pedlar turned up at the covenant with a folio of loose quires, claiming it was salvaged from a burned covenant in Wales. The magi let him keep his tongue about where it truly came from.*
+            + The folio is a Magic Theory summa of quality 13, bought for 40 build points.
+        + Changes
+            + joining: Character: Eogan mac Eogan
+            + acquired: The Folio of 1109
         + Validation
             + Validated: Harvested 3 pawns of Herbam vis from The flowers of vis.
     + Tessa Tanagh (Adventure)
@@ -201,10 +197,9 @@
         + **Error:** Underspent 0xp of 16.
 + ## Spring 1220
     + Elk's Run
-        + 
-            + Changes
-                + joining: Character: Cieran, Character: Hieronymus, Character: Odyssevs
-                + acquired: *Fundamental Fast Casting* by Chief Librarian at Elk's Run (No Time), Unnamed Item, a dragon hide, Three mysterious black gems
+        + Changes
+            + joining: Character: Cieran, Character: Hieronymus, Character: Odyssevs
+            + acquired: *Fundamental Fast Casting* by Chief Librarian at Elk's Run (No Time), Unnamed Item, a dragon hide, Three mysterious black gems
     + Tessa Tanagh (Taught)
         + *Hieronymus teaches Tessa the arts of courtly scheming.*
         + Validated: Correctly spent 5 xp.
@@ -223,6 +218,5 @@
         + Validated: Correctly spent 24 xp.
 + ## Winter 1219
     + Elk's Run
-        + 
-            + The Winter of the Deep Snow (no source quality)
-                + *The founders' annals record the deep snow of the winter of 1219, when the valley was cut off from the world for three months and the council was held by letter.*
+        + The Winter of the Deep Snow (no source quality)
+            + *The founders' annals record the deep snow of the winter of 1219, when the valley was cut off from the world for three months and the council was held by letter.*

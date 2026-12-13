@@ -240,6 +240,13 @@ formats and the advancement pipeline are listed below.
   name, the object form of the author name of MyST, for hArM is a
   program and not a person:  the build no longer warns that the
   name has no given name to parse.
+* The advancement records no longer nest under an empty bullet.
+  An empty list item cannot interrupt the paragraph above it, so
+  the markdown renderers read the bullets of the record as plain
+  text and left their plus signs in the pages:  the stories,
+  changes, and validation of a covenant season now join the
+  covenant bullet in the annals directly, and the changes of an
+  advancement join its bullet on the character sheets.
 * The data model can be written back to YAML through
   `ArM.IO.YAML`, for interactive applications.  The `ToJSON`
   instances are rewritten to mirror the input parsers, writing the

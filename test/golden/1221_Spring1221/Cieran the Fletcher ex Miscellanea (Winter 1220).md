@@ -337,21 +337,17 @@ Total: 150 levels of spells.
 + Spring 1221 (14xp) Reading
     + *Studies book found in Jerome's Tower*
     + Uses: Book: socpL4Q14
-    + 
-        + Ability: SOCP Lore [Self initiation] 17xp; 
+    + Ability: SOCP Lore [Self initiation] 17xp; 
 + Summer 1221 (2xp) LabWork (Exposure)
     + *Enchant Bookstand of Hespera*
-    + 
-        + Ability: Parma Magica 2xp; 
-        + Possession: AC to Te (3)
+    + Ability: Parma Magica 2xp; 
+    + Possession: AC to Te (3)
 + Autumn 1221 Reading
     + *Studies Serafinus's Vim tractatus.*
     + Uses: Book: VimQ9Serafinus
-    + 
-        + Art: Vi 12xp; 
+    + Art: Vi 12xp; 
 + Winter 1221 Reading
     + *Returns to Serafinus's Vim tractatus.*
     + This is a test case for rereading a tractatus.  The volume counts as a single tractatus, so the second reading is invalid and must be reported as an error.
     + Uses: Book: VimQ9Serafinus
-    + 
-        + Art: Vi 12xp; 
+    + Art: Vi 12xp; 

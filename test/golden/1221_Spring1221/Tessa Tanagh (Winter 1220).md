@@ -125,24 +125,20 @@ Size
 + Spring 1221 (2xp) Copying (Exposure)
     + *Tessa carefully copies the damaged book on fast casting for the covenant library.*
     + This is a test case for copying a book.  The copy keeps the quality (11) of the damaged original, and is delivered to the covenant library by default:  it appears among the acquisitions of Elk's Run and not on Tessa's sheet.
-    + 
-        + Ability: Awareness 2xp; 
+    + Ability: Awareness 2xp; 
 + Summer 1221 (2xp) Authoring (Exposure)
     + *Tessa writes down her knowledge of the hunt.*
     + This is a test case for authoring a book.  The tractatus quality is computed from her Communication (-2) plus 6, that is 4.  The keep option leaves the book with Tessa instead of the covenant library; she gives it to Elk's Run in Winter 1221.
-    + 
-        + Ability: Folk ken 2xp; 
+    + Ability: Folk ken 2xp; 
 + Autumn 1221 (2xp) Copying (Exposure)
     + *Tessa offers to copy a summa for the library.*
     + This is a test case for the limits of copying:  the summa is too large to copy in a single season, and the attempt must be reported as an error.
-    + 
-        + Ability: Folk ken 2xp; 
+    + Ability: Folk ken 2xp; 
 + Winter 1221 Adventure
     + *Tessa tracks a beast that plagues the covenant's herds.*
     + This is a test case for inferring the adventure SQ from the covenant.  Elk's Run plans the story of the beast for Winter 1221, with SQ 15, and no source quality is given here.  The aging roll of 7 with bonus 4 gives a total of 11 on the aging table, for one aging point in a characteristic chosen by the player.  The give change hands the tractatus written in Summer 1221 over to the covenant library.
-    + 
-        + Aging  Die 7 in Str 
-        + Gives Tracks and Trails to Covenant: Elk's Run
-        + Ability: Hunt 5xp; 
-        + Ability: Awareness 5xp; 
-        + Ability: Survival 5xp; 
+    + Aging  Die 7 in Str 
+    + Gives Tracks and Trails to Covenant: Elk's Run
+    + Ability: Hunt 5xp; 
+    + Ability: Awareness 5xp; 
+    + Ability: Survival 5xp; 
