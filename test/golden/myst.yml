@@ -46,6 +46,18 @@ project:
     - file: "1222_Spring1222/Tessa Tanagh (Winter 1221).md"
     - file: "1222_Spring1222/Elk's Run (Winter 1221).md"
     - file: "1222_Spring1222/Library at Elk's Run (Winter 1221).md"
+  - file: "1222_Autumn1222/index.md"
+    title: "Autumn 1222"
+    children:
+    - file: "1222_Autumn1222/Cieran the Fletcher ex Miscellanea (Winter 1221).md"
+    - file: "1222_Autumn1222/Eogan mac Eogan (Summer 1222).md"
+    - file: "1222_Autumn1222/Hieronymus ex Jerbiton (Winter 1221).md"
+    - file: "1222_Autumn1222/Odyssevs ex Tremere (Summer 1222).md"
+    - file: "1222_Autumn1222/Tessa Tanagh (Winter 1221).md"
+    - file: "1222_Autumn1222/Elk's Run (Summer 1222).md"
+    - file: "1222_Autumn1222/Library at Elk's Run (Summer 1222).md"
   - file: "Library/Folio-1109.md"
 site:
   template: "book-theme"
+  options:
+    style: "styles.css"

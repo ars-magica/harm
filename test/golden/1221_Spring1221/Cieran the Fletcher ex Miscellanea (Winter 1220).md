@@ -11,7 +11,11 @@ exports:
 
 
 # Cieran the Fletcher ex Miscellanea
-![Cieran the Fletcher ex Miscellanea](/images/cieran.jpeg)
+:::{image} /images/cieran.jpeg
+:alt: Cieran the Fletcher ex Miscellanea
+:width: 40%
+:class: portrait
+:::
 
 Magus
 : Rusticanus Fletcher

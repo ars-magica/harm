@@ -19,7 +19,8 @@
 --   'myst.yml'.  Keys which harm generates itself (@id@, @title@,
 --   @toc@) are used unless given here, so they can be overridden.
 -- + @site@ is merged into the @site@ section, where @template@
---   defaults to @book-theme@.
+--   defaults to @book-theme@ and @options.style@ to the style
+--   sheet which harm writes for the book project.
 --
 -- Any other keys are copied to the top level of 'myst.yml'.
 --

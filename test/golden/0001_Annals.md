@@ -1,4 +1,26 @@
 # Annals
++ ## Summer 1222
+    + Elk's Run
+        + Validation
+            + Validated: Harvested 3 pawns of Herbam vis from The flowers of vis.
+    + Odyssevs ex Tremere (LabWork (Exposure))
+        + *Make Lesser Enchanted Devices from lab texts (ReTe)*
+        + The tribunal also convened this season.
+        + Validated: Correctly spent 2 xp.
+    + Eogan mac Eogan (Practice)
+        + Validated: Correctly spent 6 xp.
++ ## Spring 1222
+    + Odyssevs ex Tremere (Taught)
+        + *Taught by Dijana*
+        + *Warning:* Undefined Source Quality. Spent 18xp.
+        + *Warning:* No teacher for taught season.
+    + Eogan mac Eogan (Training (Exposure))
+        + *Train second lymer in hunt +8 xp (+16 total).*
+        + Lymer 1-2. Loyal +2.  Hunt 16xp.
+        + Lymer 3. Loyal +1.
+        + Greyhound 1-2. Loyal +1.
+        + Mastiff 1. Loyal +1.
+        + Validated: Correctly spent 2 xp.
 + ## Winter 1221
     + Elk's Run
         + The Beast of the Winter Pastures (SQ 15)

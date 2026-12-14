@@ -123,6 +123,13 @@ instance HOutput CharacterConcept where
    printS cov = get >>= return . fromMaybe "/images/" . imagePath
                     >>= ( \ x -> return ( conceptPrintH x cov ) )
 
+-- | Render the concept header of a character: the title, the
+-- portrait, and the summary data of the concept.  The portrait is
+-- rendered as a MyST image directive with the CSS class @portrait@;
+-- the style sheet written by `ArM.IO.Write.writeStylesheet` floats
+-- it in the running text at 40% of the page width, while the
+-- @:width:@ option gives the same width in exports, such as PDF,
+-- where the style sheet does not apply.
 conceptPrintH :: String -> CharacterConcept -> Maybe HList
 conceptPrintH dir c = Just $ HList ("# " ++ nm )
                $ [ img, hlist "" ]
@@ -136,7 +143,12 @@ conceptPrintH dir c = Just $ HList ("# " ++ nm )
                  , fromMaybe (hlist "") ( printH $ charData c )
                  ]
           where img = maybe (hlist "") (hlist . f) (portrait c)
-                f pt = "![" ++ nm ++ "](" ++ dir ++ pt ++ ")"
+                f pt = intercalate "\n"
+                     [ ":::{image} " ++ dir ++ pt
+                     , ":alt: " ++ nm
+                     , ":width: 40%"
+                     , ":class: portrait"
+                     , ":::" ]
                 nm = fullConceptName c
                 -- free-text paragraphs, italic for the narrative,
                 -- omitted entirely when empty

@@ -251,6 +251,13 @@ formats and the advancement pipeline are listed below.
   their address on the pages, and the portraits used by the
   characters land under that address in the output.  The golden
   tests track the copied images.
+* The portraits are rendered as MyST images with the CSS class
+  `portrait`, floated in the running text at 40% of the page
+  width.  A style sheet written into the book project positions
+  them, and the generated `myst.yml` registers it with MyST as
+  the `site.options.style`;  the style key of the myst section
+  overrides the generated entry, like the id, the title, the toc,
+  and the bibliography.  The golden tests track the style sheet.
 * The bibliography files listed in the saga file are copied into
   the book and registered with MyST, so the citations of the pages,
   such as the rules books cited in the demo, resolve.  The

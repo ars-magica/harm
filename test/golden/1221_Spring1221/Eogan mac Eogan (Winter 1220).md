@@ -11,7 +11,11 @@ exports:
 
 
 # Eogan mac Eogan
-![Eogan mac Eogan](/images/eogan.jpeg)
+:::{image} /images/eogan.jpeg
+:alt: Eogan mac Eogan
+:width: 40%
+:class: portrait
+:::
 
 Companion
 : Kennel Master

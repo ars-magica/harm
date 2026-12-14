@@ -12,7 +12,8 @@
 -- selected output files with golden copies in @test\/golden@.  The
 -- files cover every markdown generator: character, covenant, and
 -- library sheets, the saga index page, the season index pages, the
--- annals, and the generated @myst.yml@ file for Jupyter Book.
+-- annals, the generated @myst.yml@ file for Jupyter Book, and the
+-- style sheet shipped with the book project.
 --
 -- The harm executable is made available through the
 -- @build-tool-depends@ of the test suite.
@@ -53,6 +54,7 @@ goldenFiles =
     [ "index.md"
     , "0001_Annals.md"
     , "myst.yml"
+    , "styles.css"
     , "references.bib"
     , "images/cieran.jpeg"
     , "images/eogan.jpeg"
@@ -74,6 +76,14 @@ goldenFiles =
     , "1222_Spring1222/Hieronymus ex Jerbiton (Winter 1221).md"
     , "1222_Spring1222/Odyssevs ex Tremere (Winter 1221).md"
     , "1222_Spring1222/Eogan mac Eogan (Winter 1221).md"
+    , "1222_Autumn1222/index.md"
+    , "1222_Autumn1222/Cieran the Fletcher ex Miscellanea (Winter 1221).md"
+    , "1222_Autumn1222/Tessa Tanagh (Winter 1221).md"
+    , "1222_Autumn1222/Odyssevs ex Tremere (Summer 1222).md"
+    , "1222_Autumn1222/Eogan mac Eogan (Summer 1222).md"
+    , "1222_Autumn1222/Hieronymus ex Jerbiton (Winter 1221).md"
+    , "1222_Autumn1222/Elk's Run (Summer 1222).md"
+    , "1222_Autumn1222/Library at Elk's Run (Summer 1222).md"
     ]
 
 -- | Regression tests for the markdown output.
